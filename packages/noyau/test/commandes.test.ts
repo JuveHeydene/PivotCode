@@ -36,17 +36,18 @@ function codesErreur(resultat: ResultatCommande): string[] {
 }
 
 describe('creerDocumentInitial', () => {
-  it('contient seulement une racine Zone libre avec ses valeurs par défaut (phase 5, D83)', () => {
+  it('une Application qui contient une page « Accueil » (phase 8, D104)', () => {
     const doc = creerDocumentInitial(catalogue, nouvelId);
     expect(doc).toEqual({
       versionMetamodele: 1,
       racineId: 'n1',
       noeuds: {
-        n1: {
-          id: 'n1',
-          composant: 'ZoneLibre',
-          proprietes: { hauteur: 480, fond: 'aucun', bordure: false, arrondi: 0, marge: 0 },
-          parentId: null,
+        n1: { id: 'n1', composant: 'Application', proprietes: { nom: 'Mon application' }, parentId: null, enfants: ['n2'] },
+        n2: {
+          id: 'n2',
+          composant: 'Page',
+          proprietes: { titre: 'Accueil', chemin: '/', hauteur: 480, fond: 'aucun' },
+          parentId: 'n1',
           enfants: [],
         },
       },
@@ -61,7 +62,7 @@ describe('ajouter-noeud', () => {
     expect(document.noeuds['n1']).toEqual({
       id: 'n1',
       composant: 'Bouton',
-      proprietes: { libelle: 'Bouton', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, marge: 0 },
+      proprietes: { libelle: 'Bouton', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, versPage: '', marge: 0 },
       parentId: 'racine',
       enfants: [],
     });

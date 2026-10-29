@@ -15,6 +15,7 @@ docs/
 ├── 05-phase-5-composants-et-zone-libre/   ← COMMENT on a réalisé la phase 5 (historique, figé)
 ├── 06-phase-6-placement-fin/              ← COMMENT on a réalisé la phase 6 (historique, figé)
 ├── 07-phase-7-redimensionnement/          ← COMMENT on a réalisé la phase 7 (historique, figé)
+├── 08-phase-8-pages-et-navigation/        ← COMMENT on a réalisé la phase 8 (historique, figé)
 ├── 0N-phase-N-…/                          ← les phases suivantes, même ossature
 └── reference/                             ← L'ÉTAT ACTUEL du système (toujours à jour)
 ```
@@ -22,7 +23,7 @@ docs/
 | Dossier | Nature | Question à laquelle il répond | Évolue ? |
 |---|---|---|---|
 | [00-analyse-et-conception/](00-analyse-et-conception/) | Analyse | Quels besoins ? Que fait l'existant ? Que veut-on construire, dans quel ordre ? | Rarement (à chaque changement de cap) |
-| [01-phase-1-…/](01-phase-1-modele-pivot-et-editeur/), [02-phase-2-…/](02-phase-2-generateurs-react-vue/), [03-phase-3-…/](03-phase-3-deplacement-et-json-schema/), [04-phase-4-…/](04-phase-4-format-d-echange-imbrique/), [05-phase-5-…/](05-phase-5-composants-et-zone-libre/), [06-phase-6-…/](06-phase-6-placement-fin/), [07-phase-7-…/](07-phase-7-redimensionnement/) | **Historique** | Qu'a-t-on fait dans chaque phase, comment, avec quels problèmes, quelle architecture **à ce moment-là** ? | **Non**, une fois la phase close (on n'ajoute que des liens « Évolutions ultérieures ») |
+| [01-phase-1-…/](01-phase-1-modele-pivot-et-editeur/), [02-phase-2-…/](02-phase-2-generateurs-react-vue/), [03-phase-3-…/](03-phase-3-deplacement-et-json-schema/), [04-phase-4-…/](04-phase-4-format-d-echange-imbrique/), [05-phase-5-…/](05-phase-5-composants-et-zone-libre/), [06-phase-6-…/](06-phase-6-placement-fin/), [07-phase-7-…/](07-phase-7-redimensionnement/), [08-phase-8-…/](08-phase-8-pages-et-navigation/) | **Historique** | Qu'a-t-on fait dans chaque phase, comment, avec quels problèmes, quelle architecture **à ce moment-là** ? | **Non**, une fois la phase close (on n'ajoute que des liens « Évolutions ultérieures ») |
 | [reference/](reference/) | **Vivant** | Comment le système fonctionne-t-il **aujourd'hui** ? | **Oui**, à la fin de chaque phase |
 
 ## 2. État d'avancement
@@ -37,6 +38,7 @@ docs/
 | **5** | **23 composants** par rubriques ; **zone libre** (l'élément reste où on le lâche) ; propriétés attachées ; parité sur tous les composants | ✅ **Close le 29/10/2026** | [05-phase…/00-objectifs-et-bilan.md](05-phase-5-composants-et-zone-libre/00-objectifs-et-bilan.md) |
 | **6** | **Placement fin** : au pixel près, grille de 8 px en option (Alt), flèches 1 px | ✅ **Close le 29/10/2026** | [06-phase…/00-objectifs-et-bilan.md](06-phase-6-placement-fin/00-objectifs-et-bilan.md) |
 | **7** | **Redimensionner en tirant** (poignées, une commande, un Ctrl+Z) | ✅ **Close le 30/10/2026** | [07-phase…/00-objectifs-et-bilan.md](07-phase-7-redimensionnement/00-objectifs-et-bilan.md) |
+| **8** | **Plusieurs pages et navigation** (imbrication, références, unicité ; navigation `#/chemin` en React et Vue) | ✅ **Close le 30/10/2026** | [08-phase…/00-objectifs-et-bilan.md](08-phase-8-pages-et-navigation/00-objectifs-et-bilan.md) |
 
 ## 3. Conventions
 
@@ -66,7 +68,7 @@ Quand on améliore en phase N quelque chose qui avait été fait en phase M (ave
 > Ainsi, chaque phase montre l'architecture **de son époque**, et la comparaison de phases successives montre l'**évolution** du système, ce qui est utile pour le mémoire. `reference/` montre où l'on en est.
 
 ### 3.4 Les numéros de décisions et de problèmes
-- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7 ; la phase 8 commencera à D104. Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
+- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7, D104 à D116 en phase 8 ; la phase 9 commencera à D117. Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
 - Les problèmes du journal sont préfixés par la phase : `P1-07` désigne le problème 7 de la phase 1 (noté simplement P7 dans le journal de la phase 1).
 - [reference/05-decisions-en-vigueur.md](reference/05-decisions-en-vigueur.md) indique, pour chaque décision, si elle est **en vigueur** ou **révisée**, et où.
 
@@ -106,7 +108,7 @@ Les documents de conception se citent entre eux par leurs anciens numéros (« l
 ```bash
 pnpm install     # une fois
 pnpm dev         # éditeur sur http://localhost:5173
-pnpm test        # tous les tests (400)
-pnpm recette          # recettes des phases 1, 3, 4 et 5 dans Chrome (30 scénarios, dont le glisser-déposer, la zone libre au pixel, le redimensionnement et le format imbriqué) ; captures → docs/reference/captures/
-pnpm recette:export   # recette des phases 2 et 5 : export React et Vue de la démo et de la vitrine (23 composants), installation, construction, parité
+pnpm test        # tous les tests (452)
+pnpm recette          # recettes des phases 1, 3, 4 et 5 dans Chrome (34 scénarios, dont le glisser-déposer, la zone libre, le redimensionnement, les pages et le format imbriqué) ; captures → docs/reference/captures/
+pnpm recette:export   # recette des phases 2, 5 et 8 : export React et Vue de la démo, de la vitrine et du site (navigation), installation, construction, parité
 ```

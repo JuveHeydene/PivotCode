@@ -111,3 +111,28 @@ describe('phase 5 : placement libre', () => {
     expect(positionEnCascade(zone(10), 'z')).toEqual({ x: 216, y: 16 });
   });
 });
+
+describe('phase 8 : règles d’imbrication dans le glisser-déposer', () => {
+  const indexComplet = indexerCatalogue(composantsDeBase);
+  const site: DocumentPivot = {
+    versionMetamodele: 1,
+    racineId: 'app',
+    noeuds: {
+      app: { id: 'app', composant: 'Application', proprietes: { nom: 'A' }, parentId: null, enfants: ['p1', 'p2'] },
+      p1: { id: 'p1', composant: 'Page', proprietes: { titre: 'A', chemin: '/' }, parentId: 'app', enfants: ['t'] },
+      p2: { id: 'p2', composant: 'Page', proprietes: { titre: 'B', chemin: '/b' }, parentId: 'app', enfants: [] },
+      t: { id: 't', composant: 'Texte', proprietes: { contenu: 'x' }, parentId: 'p1', enfants: [] },
+    },
+  };
+
+  it('un Texte ne se dépose pas dans l’Application, mais dans une page', () => {
+    expect(depotPermis(site, indexComplet, { type: 'deplacer', id: 't' }, 'app')).toBe(false);
+    expect(depotPermis(site, indexComplet, { type: 'deplacer', id: 't' }, 'p2')).toBe(true);
+    expect(depotPermis(site, indexComplet, { type: 'nouveau', composant: 'Bouton' }, 'app')).toBe(false);
+  });
+
+  it('une Page se réordonne dans l’Application, mais ne va pas dans une autre page', () => {
+    expect(depotPermis(site, indexComplet, { type: 'deplacer', id: 'p2' }, 'app')).toBe(true);
+    expect(depotPermis(site, indexComplet, { type: 'deplacer', id: 'p2' }, 'p1')).toBe(false);
+  });
+});

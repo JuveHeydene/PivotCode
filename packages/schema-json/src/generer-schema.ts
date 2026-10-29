@@ -10,6 +10,7 @@
 // noyau vérifie) : la clé d'un nœud égale à son id, l'existence de la racine, la
 // cohérence parentId / enfants, l'absence de cycle. Voir la théorie de la phase 3.
 // Le format IMBRIQUÉ (en bas du fichier) fait disparaître ces limites (phase 4).
+import { enfantPermis, racinePermise } from '@plateforme/noyau';
 import type { Catalogue, DefinitionComposant, DefinitionPropriete } from '@plateforme/noyau';
 import { FORMAT_IMBRIQUE } from '@plateforme/format-imbrique';
 
@@ -23,7 +24,12 @@ function schemaPropriete(p: DefinitionPropriete): SchemaJson {
   const commun = { title: p.libelle, default: p.defaut };
   switch (p.type) {
     case 'texte':
-      return { type: 'string', ...commun };
+      // Phase 8 : une forme imposée (chemin d'une page) est une contrainte LOCALE : exprimable.
+      // L'unicité (`unique`), elle, compare des nœuds entre eux : non exprimable (R10).
+      return { type: 'string', ...(p.motif === undefined ? {} : { pattern: p.motif }), ...commun };
+    case 'reference':
+      // Phase 8 : l'existence du nœud visé est une règle RÉFÉRENTIELLE (R9) : non exprimable.
+      return { type: 'string', description: `Identifiant d’un nœud ${p.cible}, ou "" (aucun).`, ...commun };
     case 'nombre':
       return {
         type: 'number',
@@ -138,11 +144,20 @@ export function genererSchemaJson(catalogue: Catalogue): SchemaJson {
 // racine absente : JSON Schema vérifie TOUT, sauf l'unicité des `id` facultatifs.
 
 /**
- * Les enfants d'un parent : des `Noeud`, ou des `Noeud_dans_<Parent>` si ce
- * parent attache des propriétés à ses enfants (phase 5).
+ * Un parent a-t-il besoin de sa PROPRE définition d'enfant ? Oui s'il attache des
+ * propriétés (phase 5 : x, y…) ou s'il restreint ses enfants (phase 8 : une
+ * Application ne contient que des Pages, une Page n'est que dans une Application).
  */
-const refEnfants = (catalogue: Catalogue, parent: string): string =>
-  catalogue.proprietesAttachees(parent).length > 0 ? `#/$defs/Noeud_dans_${parent}` : '#/$defs/Noeud';
+function enfantsParticuliers(catalogue: Catalogue, parent: DefinitionComposant): boolean {
+  const ordinaires = catalogue.lister().filter((d) => d.parentsPermis === undefined);
+  const permis = catalogue.lister().filter((d) => enfantPermis(parent, d));
+  const memes = permis.length === ordinaires.length && permis.every((d) => d.parentsPermis === undefined);
+  return catalogue.proprietesAttachees(parent.nom).length > 0 || !memes;
+}
+
+/** Les enfants d'un parent : des `Noeud` ordinaires, ou des `Noeud_dans_<Parent>`. */
+const refEnfants = (catalogue: Catalogue, parent: DefinitionComposant): string =>
+  enfantsParticuliers(catalogue, parent) ? `#/$defs/Noeud_dans_${parent.nom}` : '#/$defs/Noeud';
 
 function schemaComposantImbrique(catalogue: Catalogue, d: DefinitionComposant, attachees: readonly DefinitionPropriete[] = []): SchemaJson {
   return {
@@ -157,7 +172,7 @@ function schemaComposantImbrique(catalogue: Catalogue, d: DefinitionComposant, a
       proprietes: schemaProprietes(d, attachees),
       // Un composant sans enfants n'a PAS de champ « enfants » (additionalProperties: false).
       ...(d.accepteEnfants
-        ? { enfants: { type: 'array', items: { $ref: refEnfants(catalogue, d.nom) }, description: 'Les enfants, dans l’ordre d’affichage. Absent = aucun.' } }
+        ? { enfants: { type: 'array', items: { $ref: refEnfants(catalogue, d) }, description: 'Les enfants, dans l’ordre d’affichage. Absent = aucun.' } }
         : {}),
     },
   };
@@ -178,21 +193,27 @@ export function genererSchemaImbrique(catalogue: Catalogue): SchemaJson {
     properties: {
       format: { const: FORMAT_IMBRIQUE },
       versionMetamodele: { const: 1 },
-      racine: { $ref: '#/$defs/Noeud' },
+      racine: { $ref: '#/$defs/Racine' },
     },
     $defs: {
-      Noeud: aiguillage(definitions),
+      // Phase 8 : la racine ne peut être qu'un composant permis à la racine (pas une Page).
+      Racine: aiguillage(definitions.filter(racinePermise)),
+      // Un nœud ORDINAIRE : tous les composants sans parent imposé.
+      Noeud: aiguillage(definitions.filter((d) => d.parentsPermis === undefined)),
       ...Object.fromEntries(definitions.map((d) => [d.nom, schemaComposantImbrique(catalogue, d)])),
-      // Imbriqué, le PARENT est connu localement : les enfants d'une Zone libre ont
-      // leurs propres définitions, avec x et y ; ailleurs, x et y sont refusés (D92).
+      // Imbriqué, le PARENT est connu localement : chaque parent particulier a sa
+      // définition d'enfant. Zone libre, Page : x, y… (D92) ; Application : seulement
+      // des Pages (phase 8). Ces règles, invérifiables à plat, deviennent exactes.
       ...Object.fromEntries(
         definitions
-          .filter((parent) => catalogue.proprietesAttachees(parent.nom).length > 0)
+          .filter((parent) => parent.accepteEnfants && enfantsParticuliers(catalogue, parent))
           .flatMap((parent) => {
             const attachees = catalogue.proprietesAttachees(parent.nom);
+            const permis = definitions.filter((d) => enfantPermis(parent, d));
+            if (attachees.length === 0) return [[`Noeud_dans_${parent.nom}`, aiguillage(permis)]];
             return [
-              [`Noeud_dans_${parent.nom}`, aiguillage(definitions, `_dans_${parent.nom}`)],
-              ...definitions.map((d) => [`${d.nom}_dans_${parent.nom}`, schemaComposantImbrique(catalogue, d, attachees)]),
+              [`Noeud_dans_${parent.nom}`, aiguillage(permis, `_dans_${parent.nom}`)],
+              ...permis.map((d) => [`${d.nom}_dans_${parent.nom}`, schemaComposantImbrique(catalogue, d, attachees)]),
             ];
           }),
       ),

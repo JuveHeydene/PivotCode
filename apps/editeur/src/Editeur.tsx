@@ -1,11 +1,11 @@
 // Adaptateur entrant : l'interface graphique. Elle LIT le document (useDocument)
 // et ÉCRIT uniquement en envoyant des commandes au service (décision D2).
 import { useEffect, useMemo, useState } from 'react';
-import { Catalogue, trouverNoeud } from '@plateforme/noyau';
+import { Catalogue, COMPOSANT_PAGE, pageDuNoeud, pagesDuDocument, trouverNoeud } from '@plateforme/noyau';
 import type { Commande, ErreurModele, NoeudId, ServiceEditeur, ValeurPropriete } from '@plateforme/noyau';
 import { genererProjetReact } from '@plateforme/generateur-react';
 import { genererProjetVue } from '@plateforme/generateur-vue';
-import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
+import { documentDemonstration, documentSite, documentVitrine } from '@plateforme/rendu-web';
 import { genererSchemaJson } from '@plateforme/schema-json';
 import { telechargerFichier, telechargerZip } from './adaptateurs/telechargement';
 import { useGlisserDeposer } from './glisser-deposer/use-glisser-deposer';
@@ -13,11 +13,12 @@ import { estLibre, GRILLE } from './glisser-deposer/regles-depot';
 import type { FichierAExporter, Telecharger, TelechargerFichier } from './adaptateurs/telechargement';
 import { useDocument } from './adaptateurs/use-document';
 import { Arbre } from './composants/Arbre';
+import { BarrePages } from './composants/BarrePages';
 import { Canevas } from './composants/Canevas';
 import { PanneauProprietes } from './composants/PanneauProprietes';
 import { Palette } from './composants/Palette';
 import { VueModelePivot } from './composants/VueModelePivot';
-import { cibleAjout, documentExemple, documentVide, indexerCatalogue } from './outils-editeur';
+import { cibleAjout, documentExemple, documentVide, indexerCatalogue, nouvellePage } from './outils-editeur';
 
 type Props = {
   service: ServiceEditeur;
@@ -55,6 +56,43 @@ export function Editeur({
   const selectionId = selectionBrute !== null && trouverNoeud(document, selectionBrute) ? selectionBrute : null;
   const selection = selectionId === null ? undefined : trouverNoeud(document, selectionId);
 
+  // Phase 8 : la PAGE affichée. C'est celle qui contient la sélection (sélectionner
+  // un élément d'une autre page dans l'arbre l'affiche), sinon la page choisie dans
+  // la barre, sinon la première. Un document sans pages (racine Conteneur…) s'affiche entier.
+  const [pageChoisie, setPageChoisie] = useState<NoeudId | null>(null);
+  const pages = pagesDuDocument(document);
+  const pageDeLaSelection = selectionId === null ? undefined : pageDuNoeud(document, selectionId);
+  const pageCourante =
+    pages.length === 0
+      ? undefined
+      : (pageDeLaSelection ?? (pages.some((p) => p.id === pageChoisie) ? (pageChoisie as NoeudId) : pages[0]?.id));
+
+  function choisirPage(id: NoeudId) {
+    setPageChoisie(id);
+    setSelection(id); // le panneau montre la page : titre, chemin, suppression
+  }
+
+  function ajouterPage() {
+    const r = executer({ type: 'ajouter-noeud', parentId: document.racineId, composant: COMPOSANT_PAGE, proprietes: nouvellePage(document) });
+    const ajout = r.succes ? r.evenements.find((e) => e.type === 'noeud-ajoute') : undefined;
+    if (ajout !== undefined) choisirPage(ajout.id);
+  }
+
+  // En aperçu, un bouton ou un lien vers une page affiche cette page.
+  function naviguer(chemin: string) {
+    const page = pages.find((p) => p.proprietes['chemin'] === chemin);
+    if (page === undefined) return;
+    setPageChoisie(page.id);
+    setSelection(null);
+  }
+
+  /** Les nœuds qu'une référence peut viser (les pages, avec leur titre et leur chemin). */
+  function cibles(composant: string) {
+    return Object.values(document.noeuds)
+      .filter((n) => n.composant === composant)
+      .map((n) => ({ id: n.id, libelle: `${String(n.proprietes['titre'] ?? n.id)} (${String(n.proprietes['chemin'] ?? '')})` }));
+  }
+
   function executer(commande: Commande) {
     const resultat = service.executer(commande);
     setErreurs(resultat.succes ? [] : resultat.erreurs);
@@ -76,7 +114,7 @@ export function Editeur({
   // Ajout par un clic dans la palette. Une variante (« Ligne ») apporte ses valeurs
   // de départ ; dans une zone libre, la cible ajoute une position en cascade.
   function ajouter(composant: string, depart: Readonly<Record<string, ValeurPropriete>> = {}) {
-    const { proprietes: placement, ...cible } = cibleAjout(document, selectionId, index);
+    const { proprietes: placement, ...cible } = cibleAjout(document, selectionId, index, { composant, ...(pageCourante === undefined ? {} : { racine: pageCourante }) });
     const proprietes = { ...depart, ...placement };
     const resultat = executer({ type: 'ajouter-noeud', composant, ...cible, ...(Object.keys(proprietes).length > 0 ? { proprietes } : {}) });
     if (resultat.succes) {
@@ -173,7 +211,7 @@ export function Editeur({
           <button type="button" onClick={() => executer({ type: 'remplacer-document', document: documentExemple })}>
             Charger l’exemple
           </button>
-          <button type="button" onClick={() => executer({ type: 'remplacer-document', document: documentVide(index, nouvelId()) })}>
+          <button type="button" onClick={() => executer({ type: 'remplacer-document', document: documentVide(index, nouvelId(), nouvelId()) })}>
             Nouveau document
           </button>
           <button type="button" onClick={() => executer({ type: 'remplacer-document', document: documentDemonstration })}>
@@ -185,6 +223,13 @@ export function Editeur({
             onClick={() => executer({ type: 'remplacer-document', document: documentVitrine })}
           >
             Charger la vitrine
+          </button>
+          <button
+            type="button"
+            title="Une application de trois pages reliées par des boutons et des liens"
+            onClick={() => executer({ type: 'remplacer-document', document: documentSite })}
+          >
+            Charger le site
           </button>
           <span className="separateur" aria-hidden="true" />
           <button type="button" className="principal" onClick={() => exporter('react')}>
@@ -259,6 +304,7 @@ export function Editeur({
             {apercu ? '✎ Revenir à l’édition' : '👁 Aperçu'}
           </button>
         </div>
+        {pages.length > 0 && <BarrePages pages={pages} pageCourante={pageCourante} onChoisir={choisirPage} onAjouter={ajouterPage} />}
         <Canevas
           document={document}
           catalogue={catalogue}
@@ -268,6 +314,8 @@ export function Editeur({
           glisser={apercu ? undefined : glisser}
           grille={grille}
           onRedimensionner={(id, valeurs) => executer({ type: 'modifier-proprietes', id, valeurs })}
+          pageId={pageCourante}
+          onNaviguer={naviguer}
         />
       </main>
 
@@ -286,6 +334,8 @@ export function Editeur({
                   : { parent: index.get(parentSelection.composant)?.libelle ?? parentSelection.composant, proprietes: catalogue.proprietesAttachees(parentSelection.composant) }
               }
               estRacine={selection.id === document.racineId}
+              supprimable={!(selection.composant === COMPOSANT_PAGE && pages.length <= 1)}
+              cibles={cibles}
               onModifier={(nom, valeur) => executer({ type: 'modifier-propriete', id: selection.id, nom, valeur })}
               onSupprimer={() => executer({ type: 'supprimer-noeud', id: selection.id })}
               onMonter={rangSelection > 0 ? () => deplacerDe(-1) : undefined}

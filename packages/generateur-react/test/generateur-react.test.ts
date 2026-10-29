@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
-import { CSS_DE_BASE, documentDemonstration, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
+import { CSS_DE_BASE, documentDemonstration, documentSite, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
 import { attributsReact, chaineJs, genererApp, genererProjetReact, texteJsx } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -168,5 +168,32 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
       ['aria-label', 'b'],
     ]);
     expect(attributsReact({ balise: 'a', style: {}, attributs: { href: 'x"y' } })).toEqual([['href', 'x"y']]);
+  });
+});
+
+describe('phase 8 : plusieurs pages (document site)', () => {
+  const code = genererApp(documentSite, catalogue);
+
+  it('une fonction par page ; l’accueil est la page par défaut', () => {
+    expect(code).toContain('function Page1({ naviguer }) {');
+    expect(code).toContain('function Page3({ naviguer }) {');
+    expect(code).toMatch(/case '\/services':\n\s+return <Page2 naviguer=\{naviguer\} \/>;/);
+    expect(code).toMatch(/default:\n\s+return <Page1 naviguer=\{naviguer\} \/>;/);
+  });
+
+  it('navigation par l’adresse : hashchange, sans bibliothèque', () => {
+    expect(code).toContain("import { useEffect, useState } from 'react';");
+    expect(code).toContain("window.addEventListener('hashchange', suivre)");
+    expect(code).not.toMatch(/react-router/);
+  });
+
+  it('un bouton mène à une page ; un lien a une adresse interne', () => {
+    expect(code).toContain("onClick={() => naviguer('/services')}");
+    expect(code).toContain('href="#/contact"');
+    expect(code).not.toMatch(/<a[^>]*onClick/); // un lien n'a pas besoin de onClick
+  });
+
+  it('est déterministe', () => {
+    expect(genererApp(documentSite, catalogue)).toBe(code);
   });
 });

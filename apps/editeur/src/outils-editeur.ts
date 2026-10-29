@@ -1,6 +1,6 @@
 // Fonctions pures propres à l'ÉDITEUR (pas au modèle) : elles décident
 // comment l'interface se comporte, à partir du document et du catalogue.
-import { COMPOSANT_RACINE, trouverNoeud } from '@plateforme/noyau';
+import { COMPOSANT_PAGE, COMPOSANT_RACINE, enfantPermis, trouverNoeud } from '@plateforme/noyau';
 import type { DefinitionComposant, DocumentPivot, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import { estLibre, positionEnCascade } from './glisser-deposer/regles-depot';
 
@@ -21,21 +21,38 @@ export function cibleAjout(
   document: DocumentPivot,
   selectionId: NoeudId | null,
   index: IndexCatalogue,
+  options: { composant?: string; racine?: NoeudId } = {},
 ): { parentId: NoeudId; position?: number; proprietes?: Record<string, ValeurPropriete> } {
-  const cible = cibleSansPlacement(document, selectionId, index);
+  const cible = cibleSansPlacement(document, selectionId, index, options.composant, options.racine ?? document.racineId);
   // Phase 5 : dans une zone libre, il faut aussi une position x / y (en cascade).
   const parent = trouverNoeud(document, cible.parentId);
   return estLibre(index, parent?.composant) ? { ...cible, proprietes: { ...positionEnCascade(document, cible.parentId) } } : cible;
 }
 
-function cibleSansPlacement(document: DocumentPivot, selectionId: NoeudId | null, index: IndexCatalogue): { parentId: NoeudId; position?: number } {
+/**
+ * `racine` : là où l'on ajoute sans sélection (la PAGE affichée, phase 8).
+ * `composant` : ce qu'on ajoute ; s'il est donné, les règles d'imbrication
+ * (enfantPermis) décident : on n'ajoute pas un Texte dans une Application.
+ */
+function cibleSansPlacement(
+  document: DocumentPivot,
+  selectionId: NoeudId | null,
+  index: IndexCatalogue,
+  composant: string | undefined,
+  racine: NoeudId,
+): { parentId: NoeudId; position?: number } {
+  const accepte = (parent: Noeud) => {
+    const dParent = index.get(parent.composant);
+    const dEnfant = composant === undefined ? undefined : index.get(composant);
+    if (dParent === undefined) return false;
+    return dEnfant === undefined ? dParent.accepteEnfants : enfantPermis(dParent, dEnfant);
+  };
   const selection = selectionId === null ? undefined : trouverNoeud(document, selectionId);
-  if (selection === undefined) return { parentId: document.racineId };
-  if (index.get(selection.composant)?.accepteEnfants) return { parentId: selection.id };
-  if (selection.parentId === null) return { parentId: document.racineId };
-  const parent = trouverNoeud(document, selection.parentId);
-  const position = parent === undefined ? undefined : parent.enfants.indexOf(selection.id) + 1;
-  return position === undefined ? { parentId: selection.parentId } : { parentId: selection.parentId, position };
+  if (selection === undefined) return { parentId: racine };
+  if (accepte(selection)) return { parentId: selection.id };
+  const parent = selection.parentId === null ? undefined : trouverNoeud(document, selection.parentId);
+  if (parent === undefined || !accepte(parent)) return { parentId: racine };
+  return { parentId: parent.id, position: parent.enfants.indexOf(selection.id) + 1 };
 }
 
 /**
@@ -55,15 +72,29 @@ export function resume(noeud: Noeud, index: IndexCatalogue, longueur = 24): stri
   return valeur.length > longueur ? `${valeur.slice(0, longueur - 1)}…` : valeur;
 }
 
-/** Un document qui ne contient qu'une racine, construit à partir du catalogue. */
-export function documentVide(index: IndexCatalogue, id: NoeudId): DocumentPivot {
-  const definition = index.get(COMPOSANT_RACINE);
-  const proprietes = Object.fromEntries((definition?.proprietes ?? []).map((p) => [p.nom, p.defaut]));
+/** Les valeurs par défaut d'un composant, lues dans le catalogue. */
+function defauts(index: IndexCatalogue, composant: string): Record<string, ValeurPropriete> {
+  return Object.fromEntries((index.get(composant)?.proprietes ?? []).map((p) => [p.nom, p.defaut]));
+}
+
+/** Un document neuf : une Application et sa page « Accueil » (phase 8), construit à partir du catalogue. */
+export function documentVide(index: IndexCatalogue, id: NoeudId, idPage: NoeudId): DocumentPivot {
   return {
     versionMetamodele: 1,
     racineId: id,
-    noeuds: { [id]: { id, composant: COMPOSANT_RACINE, proprietes, parentId: null, enfants: [] } },
+    noeuds: {
+      [id]: { id, composant: COMPOSANT_RACINE, proprietes: defauts(index, COMPOSANT_RACINE), parentId: null, enfants: [idPage] },
+      [idPage]: { id: idPage, composant: COMPOSANT_PAGE, proprietes: defauts(index, COMPOSANT_PAGE), parentId: id, enfants: [] },
+    },
   };
+}
+
+/** Phase 8 : un chemin de page libre (« /page-2 », « /page-3 »…) et son titre. */
+export function nouvellePage(document: DocumentPivot): { titre: string; chemin: string } {
+  const pris = new Set(Object.values(document.noeuds).filter((n) => n.composant === COMPOSANT_PAGE).map((n) => n.proprietes['chemin']));
+  let k = 2;
+  while (pris.has(`/page-${k}`)) k++;
+  return { titre: `Page ${k}`, chemin: `/page-${k}` };
 }
 
 /** Le document de l'étape 2 : sert de démonstration (bouton « Charger l'exemple »). */

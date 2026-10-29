@@ -13,7 +13,7 @@ import type { CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
 import { trouverNoeud } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import { attributsReact, texteReact } from '@plateforme/generateur-react';
-import { arbreWeb, BALISES_VIDES } from '@plateforme/rendu-web';
+import { arbreWeb, arbreWebPage, BALISES_VIDES } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
 import { CadreRedimensionnement } from './CadreRedimensionnement';
@@ -29,10 +29,15 @@ type Props = {
   grille?: boolean;
   /** Redimensionner un élément de zone libre (phase 7) : une seule commande. */
   onRedimensionner?: (id: NoeudId, valeurs: Record<string, ValeurPropriete>) => void;
+  /** Phase 8 : la PAGE affichée (absent : tout le document, s'il n'a qu'une page). */
+  pageId?: NoeudId | undefined;
+  /** Phase 8 : en aperçu, un bouton ou un lien vers une page la fait afficher. */
+  onNaviguer?: (chemin: string) => void;
 };
 
-export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner }: Props) {
-  const arbre = arbreWeb(document, catalogue, { inconnu: 'remplacer' });
+export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner, pageId, onNaviguer }: Props) {
+  const arbre =
+    pageId === undefined ? arbreWeb(document, catalogue, { inconnu: 'remplacer' }) : arbreWebPage(document, catalogue, pageId, { inconnu: 'remplacer' });
   const conteneur = useRef<HTMLDivElement>(null);
   // Le cadre de redimensionnement apparaît si le PARENT de la sélection lui attache
   // une taille de cadre (lu dans le catalogue : aucun nom de composant ici).
@@ -47,7 +52,16 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
       data-testid="canevas"
       onClick={apercu ? undefined : () => onSelectionner(null)}
     >
-      <RenduWeb noeud={arbre} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} catalogue={catalogue} estRacine />
+      <RenduWeb
+        noeud={arbre}
+        selectionId={selectionId}
+        onSelectionner={onSelectionner}
+        apercu={apercu}
+        glisser={glisser}
+        catalogue={catalogue}
+        onNaviguer={onNaviguer}
+        estRacine
+      />
       {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
         <CadreRedimensionnement conteneur={conteneur} id={selectionId} grille={grille} onRedimensionner={onRedimensionner} version={document} />
       )}
@@ -62,6 +76,7 @@ type PropsRendu = {
   apercu: boolean;
   glisser?: GestionGlisser | undefined;
   catalogue: Catalogue;
+  onNaviguer?: ((chemin: string) => void) | undefined;
   estRacine?: boolean;
 };
 
@@ -94,11 +109,13 @@ function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolea
   return creer(element, props, contenu);
 }
 
-function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, estRacine = false }: PropsRendu) {
+function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, onNaviguer, estRacine = false }: PropsRendu) {
   const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true) };
-  // Un lien ne fait jamais quitter l'éditeur, même en aperçu.
+  // Un lien ne fait jamais quitter l'éditeur, même en aperçu. Phase 8 : un bouton ou
+  // un lien vers une PAGE de l'application affiche cette page (aperçu seulement).
   const sansNavigation = (e: MouseEvent) => {
     if (noeud.balise === 'a') e.preventDefault();
+    if (noeud.navigation !== undefined && !(noeud.desactive ?? false)) onNaviguer?.(noeud.navigation);
   };
   if (apercu) {
     attributs['onClick'] = sansNavigation;
@@ -139,7 +156,16 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
   const internes = (noeud.interne ?? []).map((i, rang) => <RenduInterne key={`i${rang}`} element={i} apercu={apercu} />);
   const enfants = noeud.enfants.map((enfant) => {
     const rendu = (
-      <RenduWeb key={enfant.id} noeud={enfant} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} catalogue={catalogue} />
+      <RenduWeb
+        key={enfant.id}
+        noeud={enfant}
+        selectionId={selectionId}
+        onSelectionner={onSelectionner}
+        apercu={apercu}
+        glisser={glisser}
+        catalogue={catalogue}
+        onNaviguer={onNaviguer}
+      />
     );
     // Enveloppe (les <li> d'une Liste) : la même que dans le code généré.
     return noeud.enveloppe === undefined ? rendu : createElement(noeud.enveloppe.balise, { key: enfant.id, style: noeud.enveloppe.style }, rendu);

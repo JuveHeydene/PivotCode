@@ -7,7 +7,7 @@
 // leur vérification lit le parent : c'est une contrainte RÉFÉRENTIELLE.
 
 import type { Catalogue } from './composant';
-import { verifierValeur } from './composant';
+import { enfantPermis, racinePermise, verifierValeur } from './composant';
 import type { ErreurModele } from './erreur';
 import { erreur } from './erreur';
 import type { DocumentPivot, Noeud, NoeudId } from './noeud';
@@ -84,7 +84,17 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
     erreurs.push(erreur('RACINE_INVALIDE', `La racine « ${racineId} » n'existe pas dans noeuds.`));
   } else if (racine.parentId !== null) {
     erreurs.push(erreur('RACINE_INVALIDE', 'La racine doit avoir parentId: null.', racineId));
+  } else {
+    // R3 bis (phase 8) : ce composant peut-il être une racine ? (une Page ne le peut pas)
+    const definitionRacine = catalogue.trouver(racine.composant);
+    if (definitionRacine !== undefined && !racinePermise(definitionRacine)) {
+      erreurs.push(erreur('RACINE_NON_PERMISE', `Un composant ${racine.composant} ne peut pas être la racine d'un document.`, racineId));
+    }
   }
+
+  // R10 (phase 8) : valeurs UNIQUES. Pour chaque « composant.propriété » unique,
+  // la première occurrence de chaque valeur. Règle GLOBALE : elle compare des nœuds entre eux.
+  const premieres = new Map<string, NoeudId>();
 
   for (const noeud of noeuds.values()) {
     // R4 — le composant existe dans le catalogue.
@@ -135,6 +145,31 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
               noeud.id,
             ),
           );
+          continue;
+        }
+        // R9 (phase 8) : une référence désigne un nœud qui EXISTE, du bon composant.
+        if (definitionPropriete.type === 'reference' && valeur !== '') {
+          const vise = noeuds.get(valeur as NoeudId);
+          if (vise === undefined || vise.composant !== definitionPropriete.cible) {
+            erreurs.push(
+              erreur(
+                'REFERENCE_INVALIDE',
+                `${noeud.composant}.${nom} : « ${String(valeur)} » ne désigne aucun nœud ${definitionPropriete.cible}.`,
+                noeud.id,
+              ),
+            );
+          }
+        }
+        // R10 : unicité.
+        if (definitionPropriete.type === 'texte' && definitionPropriete.unique === true) {
+          const cle = `${noeud.composant}.${nom}\u0000${String(valeur)}`;
+          const premier = premieres.get(cle);
+          if (premier === undefined) premieres.set(cle, noeud.id);
+          else {
+            erreurs.push(
+              erreur('VALEUR_EN_DOUBLE', `${noeud.composant}.${nom} : « ${String(valeur)} » est déjà utilisé par « ${premier} ».`, noeud.id),
+            );
+          }
         }
       }
 
@@ -161,6 +196,16 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
             enfantId,
           ),
         );
+      } else {
+        // R6 bis (phase 8) : règles d'imbrication (une Application ne contient que des
+        // Pages ; une Page n'est que dans une Application). R6 traite déjà accepteEnfants.
+        const dParent = catalogue.trouver(noeud.composant);
+        const dEnfant = catalogue.trouver(enfant.composant);
+        if (dParent?.accepteEnfants && dEnfant !== undefined && !enfantPermis(dParent, dEnfant)) {
+          erreurs.push(
+            erreur('ENFANT_NON_PERMIS', `Un composant ${enfant.composant} ne peut pas être placé dans un ${noeud.composant}.`, enfantId),
+          );
+        }
       }
     }
   }

@@ -1,7 +1,7 @@
 # Architecture actuelle du système
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 03](../01-phase-1-modele-pivot-et-editeur/03-conception-architecture.md), [phase 2 › 02](../02-phase-2-generateurs-react-vue/02-conception-architecture.md), [phase 3 › 02](../03-phase-3-deplacement-et-json-schema/02-conception-architecture.md) ; comparer montre l'évolution.
 
 > Ce document décrit **comment le système est construit**, avec des diagrammes UML.
@@ -26,6 +26,7 @@
 | **JSON Schema** *(phase 3)* | Clique « ⤓ JSON Schema » | Le métamodèle au format standard, produit à partir du catalogue | ✅ |
 | **Format imbriqué** *(phase 4)* | « Imbriqué » dans le panneau JSON ; colle un document imbriqué | Le même document en poupées russes ; import validé | ✅ |
 | **23 composants** *(phase 5)* | Palette par rubriques (Conteneurs, Typographie, Formulaires, Actions, Données, Structure) | Chaque composant s'ajoute, s'affiche, se règle et s'exporte à l'identique en React et en Vue | ✅ |
+| **Plusieurs pages** *(phase 8)* | Onglets des pages, « + Page » ; un bouton ou un lien « Aller à la page » | L'application exportée navigue entre ses pages (adresse `#/chemin`, bouton « précédent ») ; même rendu sur chaque page | ✅ |
 | **Redimensionner** *(phase 7)* | Sélectionne un élément d'une zone libre et tire une poignée (bord droit, bord bas, coin) | L'élément change de taille ; un seul Ctrl+Z annule ; même taille dans le code exporté | ✅ |
 | **Zone libre** *(phase 5)* | Glisse un élément dans une zone libre (la racine d'un nouveau document), ou utilise les flèches | L’élément **reste où on le lâche**, au pixel près ; grille de 8 px en option (phase 6) ; Ctrl+Z annule | ✅ |
 

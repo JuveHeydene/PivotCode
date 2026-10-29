@@ -57,7 +57,9 @@
             "Badge",
             "Avatar",
             "Separateur",
-            "BarreProgression"
+            "BarreProgression",
+            "Application",
+            "Page"
           ]
         }
       },
@@ -336,6 +338,30 @@
           },
           "then": {
             "$ref": "#/$defs/BarreProgression"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Application"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Application"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Page"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Page"
           }
         }
       ]
@@ -1217,6 +1243,12 @@
               "title": "Souligné",
               "default": true
             },
+            "versPage": {
+              "type": "string",
+              "description": "Identifiant d’un nœud Page, ou \"\" (aucun).",
+              "title": "Aller à la page (remplace l’adresse)",
+              "default": ""
+            },
             "marge": {
               "type": "number",
               "minimum": 0,
@@ -1860,6 +1892,12 @@
               "type": "boolean",
               "title": "Désactivé",
               "default": false
+            },
+            "versPage": {
+              "type": "string",
+              "description": "Identifiant d’un nœud Page, ou \"\" (aucun).",
+              "title": "Aller à la page (au clic)",
+              "default": ""
             },
             "marge": {
               "type": "number",
@@ -2824,6 +2862,191 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Application": {
+      "type": "object",
+      "title": "Application",
+      "description": "Un nœud de type Application.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Application"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nom"
+          ],
+          "properties": {
+            "nom": {
+              "type": "string",
+              "title": "Nom de l’application",
+              "default": "Mon application"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Page": {
+      "type": "object",
+      "title": "Page",
+      "description": "Un nœud de type Page.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Page"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titre",
+            "chemin"
+          ],
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre de la page",
+              "default": "Accueil"
+            },
+            "chemin": {
+              "type": "string",
+              "pattern": "^/[a-z0-9/-]*$",
+              "title": "Chemin (adresse)",
+              "default": "/"
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 40,
+              "title": "Hauteur minimale (px)",
+              "default": 480
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "aucun",
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",

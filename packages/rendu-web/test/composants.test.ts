@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase, ICONES, validerDocument } from '@plateforme/noyau';
 import type { Noeud, ValeurPropriete } from '@plateforme/noyau';
-import { aUneRegle, arbreWeb, decrireNoeud, documentVitrine, ICONES_SVG } from '../src/index';
+import { aUneRegle, arbreWeb, arbreWebPage, decrireNoeud, documentSite, documentVitrine, ICONES_SVG } from '../src/index';
 import type { ElementWeb, NoeudWeb } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -146,10 +146,13 @@ describe('actions et données', () => {
 });
 
 describe('le document vitrine', () => {
-  it('est valide pour le noyau et utilise les 23 composants', () => {
+  it('est valide pour le noyau et utilise les 23 composants de la palette', () => {
     expect(validerDocument(documentVitrine, catalogue)).toEqual([]);
     const utilises = new Set(Object.values(documentVitrine.noeuds).map((n) => n.composant));
-    expect([...utilises].sort()).toEqual(catalogue.lister().map((d) => d.nom).sort());
+    // Application et Page (phase 8) ne sont pas dans la palette : parents imposés.
+    const palette = catalogue.lister().filter((d) => d.parentsPermis === undefined).map((d) => d.nom);
+    expect(palette).toHaveLength(23);
+    expect([...utilises].sort()).toEqual(palette.sort());
   });
 
   it('se traduit entièrement en arbre web, enfants de la Zone libre placés', () => {
@@ -163,5 +166,34 @@ describe('le document vitrine', () => {
     }
     expect(tous).toHaveLength(Object.keys(documentVitrine.noeuds).length);
     expect(tous.find((n) => n.id === 'v-l-badge')?.style).toMatchObject({ position: 'absolute', left: '320px', top: '120px' });
+  });
+});
+
+describe('phase 8 : pages et navigation', () => {
+  it('le site est valide', () => {
+    expect(validerDocument(documentSite, catalogue)).toEqual([]);
+  });
+
+  it('une Page place ses enfants librement, comme une Zone libre', () => {
+    expect(decrire('Page', { hauteur: 300 }).style).toMatchObject({ position: 'relative', minHeight: '300px' });
+    expect(decrire('Bouton', { x: 5, y: 6 }, 'Page').style).toMatchObject({ position: 'absolute', left: '5px', top: '6px' });
+  });
+
+  it('arbreWebPage : une seule page ; un bouton qui mène à une page porte son CHEMIN', () => {
+    const accueil = arbreWebPage(documentSite, catalogue, 'p-accueil', { inconnu: 'erreur' });
+    expect(accueil.id).toBe('p-accueil');
+    const bouton = accueil.enfants.find((e) => e.id === 'a-bouton');
+    expect(bouton?.navigation).toBe('/services');
+  });
+
+  it('un lien vers une page : adresse interne « #/chemin », sans nouvel onglet', () => {
+    const accueil = arbreWebPage(documentSite, catalogue, 'p-accueil', { inconnu: 'erreur' });
+    const lien = accueil.enfants[0]?.enfants.find((e) => e.id === 'p-accueil-l-contact');
+    expect(lien).toMatchObject({ balise: 'a', navigation: '/contact', attributs: { href: '#/contact' } });
+  });
+
+  it('sans page visée (ou page inconnue) : aucune navigation', () => {
+    expect(decrire('Bouton', { versPage: '' }).navigation).toBeUndefined();
+    expect(decrireNoeud(noeud('Bouton', { versPage: 'x' }), catalogue, undefined, { cheminDePage: () => undefined })?.navigation).toBeUndefined();
   });
 });

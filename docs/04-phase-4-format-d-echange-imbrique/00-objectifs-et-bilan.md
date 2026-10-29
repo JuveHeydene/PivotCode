@@ -88,3 +88,4 @@ Phase courte : les structures de données et les patrons sont regroupés dans le
 | Élément de la phase 4 | Révisé en | Lien |
 |---|---|---|
 | Le schéma imbriqué : `Noeud` = `oneOf`, mêmes définitions partout | Phase 5 (**D92, D93**) : définitions `X_dans_ZoneLibre` (propriétés attachées **exactes**), aiguillage `if` / `then` | [phase 5 › 04 §3](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md) |
+| D72 : identifiants **facultatifs** dans l'imbriqué | Précisé en phase 8 : sans identifiants, un document qui contient des **références** (un bouton → une page) ne peut plus être importé (`REFERENCE_INVALIDE`) ; il faut garder les identifiants | [phase 8 › 03 §2](../08-phase-8-pages-et-navigation/03-theorie-imbrication-references-unicite.md) |

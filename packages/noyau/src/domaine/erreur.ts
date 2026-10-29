@@ -15,6 +15,11 @@ export type CodeErreur =
   | 'LIEN_INCOHERENT'
   | 'NOEUD_ORPHELIN'
   | 'CYCLE_OU_PARTAGE'
+  // Phase 8 : imbrication, références, unicité
+  | 'ENFANT_NON_PERMIS'
+  | 'RACINE_NON_PERMISE'
+  | 'REFERENCE_INVALIDE'
+  | 'VALEUR_EN_DOUBLE'
   // Commandes
   | 'NOEUD_INTROUVABLE'
   | 'SUPPRESSION_RACINE'

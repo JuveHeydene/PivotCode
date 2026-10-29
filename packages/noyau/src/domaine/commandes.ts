@@ -7,7 +7,7 @@
 // Tous les autres nœuds sont PARTAGÉS entre l'ancien et le nouveau document.
 
 import type { Catalogue } from './composant';
-import { valeursParDefaut, verifierValeur } from './composant';
+import { enfantPermis, valeursParDefaut, verifierValeur } from './composant';
 import type { ErreurModele } from './erreur';
 import { erreur } from './erreur';
 import type { DocumentPivot, Noeud, NoeudId, ValeurPropriete } from './noeud';
@@ -70,7 +70,7 @@ export function appliquerCommande(
     case 'ajouter-noeud':
       return ajouterNoeud(document, commande, catalogue, nouvelId);
     case 'supprimer-noeud':
-      return supprimerNoeud(document, commande);
+      return supprimerNoeud(document, commande, catalogue);
     case 'deplacer-noeud':
       return deplacerNoeud(document, commande, catalogue);
     case 'modifier-propriete':
@@ -100,6 +100,10 @@ function ajouterNoeud(
   if (definition === undefined) {
     return echec(erreur('COMPOSANT_INCONNU', `Le composant « ${composant} » n'existe pas dans le catalogue.`));
   }
+  // Phase 8 : règles d'imbrication (une Application ne reçoit que des Pages…).
+  if (!enfantPermis(definitionParent, definition)) {
+    return echec(erreur('ENFANT_NON_PERMIS', `Un composant ${composant} ne peut pas être placé dans un ${parent.composant}.`, parentId));
+  }
   // Valeurs de départ : chacune doit être une propriété du composant, ou une
   // propriété attachée par le parent, avec une valeur permise.
   const depart = verifierProprietes(catalogue, composant, parent.composant, proprietes ?? {}, false);
@@ -120,6 +124,9 @@ function ajouterNoeud(
     parentId,
     enfants: [],
   };
+  // Phase 8 : références existantes, valeurs uniques (deux pages n'ont pas le même chemin).
+  const globales = verifierReferencesEtUnicite(document, nouveau, catalogue);
+  if (globales.length > 0) return echec(...globales);
   return {
     succes: true,
     document: {
@@ -133,6 +140,7 @@ function ajouterNoeud(
 function supprimerNoeud(
   document: DocumentPivot,
   { id }: Extract<Commande, { type: 'supprimer-noeud' }>,
+  catalogue: Catalogue,
 ): ResultatCommande {
   const noeud = trouverNoeud(document, id);
   if (noeud === undefined) {
@@ -156,16 +164,24 @@ function supprimerNoeud(
   }
 
   // Nouvelle table sans le sous-arbre : O(n). Object.fromEntries crée des clés propres.
-  const noeuds = {
+  const noeuds: Record<NoeudId, Noeud> = {
     ...Object.fromEntries(Object.entries(document.noeuds).filter(([cle]) => !aSupprimer.has(cle))),
     [parent.id]: { ...parent, enfants: parent.enfants.filter((enfantId) => enfantId !== id) },
   };
 
-  return {
-    succes: true,
-    document: { ...document, noeuds },
-    evenements: [...aSupprimer].map((supprime) => ({ type: 'noeud-supprime', id: supprime })),
-  };
+  // Phase 8 : les RÉFÉRENCES vers un nœud supprimé sont vidées (comme « ON DELETE SET NULL »
+  // en base de données) : un bouton qui menait à une page supprimée ne mène plus nulle part.
+  const evenements: Evenement[] = [...aSupprimer].map((supprime) => ({ type: 'noeud-supprime', id: supprime }));
+  for (const [cle, n] of Object.entries(noeuds)) {
+    for (const [nom, valeur] of Object.entries(n.proprietes)) {
+      if (typeof valeur !== 'string' || !aSupprimer.has(valeur)) continue;
+      if (catalogue.trouverPropriete(n.composant, nom)?.type !== 'reference') continue;
+      noeuds[cle] = { ...n, proprietes: { ...noeuds[cle]!.proprietes, [nom]: '' } };
+      evenements.push({ type: 'propriete-modifiee', id: cle, nom });
+    }
+  }
+
+  return { succes: true, document: { ...document, noeuds }, evenements };
 }
 
 /**
@@ -200,6 +216,34 @@ function verifierProprietes(
   return erreurs.length > 0 ? erreurs : Object.fromEntries(copie);
 }
 
+/**
+ * Phase 8 : les règles qui dépendent d'AUTRES nœuds, pour un nœud dont les
+ * propriétés viennent de changer : chaque référence désigne un nœud existant du
+ * bon composant (R9), chaque valeur « unique » n'est pas déjà prise (R10).
+ * Coût : O(n) pour l'unicité (on regarde les nœuds du même composant).
+ */
+function verifierReferencesEtUnicite(document: DocumentPivot, noeud: Noeud, catalogue: Catalogue): ErreurModele[] {
+  const erreurs: ErreurModele[] = [];
+  for (const [nom, valeur] of Object.entries(noeud.proprietes)) {
+    const definition = catalogue.trouverPropriete(noeud.composant, nom);
+    if (definition?.type === 'reference' && valeur !== '') {
+      const vise = typeof valeur === 'string' ? trouverNoeud(document, valeur) : undefined;
+      if (vise === undefined || vise.composant !== definition.cible) {
+        erreurs.push(erreur('REFERENCE_INVALIDE', `${noeud.composant}.${nom} : « ${String(valeur)} » ne désigne aucun nœud ${definition.cible}.`, noeud.id));
+      }
+    }
+    if (definition?.type === 'texte' && definition.unique === true) {
+      const autre = Object.values(document.noeuds).find(
+        (n) => n.id !== noeud.id && n.composant === noeud.composant && n.proprietes[nom] === valeur,
+      );
+      if (autre !== undefined) {
+        erreurs.push(erreur('VALEUR_EN_DOUBLE', `${noeud.composant}.${nom} : « ${String(valeur)} » est déjà utilisé par « ${autre.id} ».`, noeud.id));
+      }
+    }
+  }
+  return erreurs;
+}
+
 /** Position ramenée dans [0, n] ; absente ou non finie = n (à la fin). */
 function borner(position: number | undefined, n: number): number {
   return position === undefined || !Number.isFinite(position) ? n : Math.min(Math.max(0, Math.trunc(position)), n);
@@ -222,8 +266,14 @@ function deplacerNoeud(
   if (ancienParent === undefined || nouveauParent === undefined) {
     return echec(erreur('NOEUD_INTROUVABLE', `Le parent « ${nouveauParentId} » n'existe pas.`, nouveauParentId));
   }
-  if (!catalogue.trouver(nouveauParent.composant)?.accepteEnfants) {
+  const definitionNouveauParent = catalogue.trouver(nouveauParent.composant);
+  if (!definitionNouveauParent?.accepteEnfants) {
     return echec(erreur('ENFANTS_INTERDITS', `Le composant ${nouveauParent.composant} n'accepte pas d'enfants.`, nouveauParentId));
+  }
+  // Phase 8 : règles d'imbrication.
+  const definitionNoeud = catalogue.trouver(noeud.composant);
+  if (definitionNoeud !== undefined && !enfantPermis(definitionNouveauParent, definitionNoeud)) {
+    return echec(erreur('ENFANT_NON_PERMIS', `Un composant ${noeud.composant} ne peut pas être placé dans un ${nouveauParent.composant}.`, id));
   }
   // Interdit : déplacer un nœud dans lui-même ou dans un de ses descendants (cycle).
   if (estDansSousArbre(document, id, nouveauParentId)) {
@@ -299,6 +349,8 @@ function modifierPropriete(
   }
 
   const nouveau: Noeud = { ...noeud, proprietes: { ...noeud.proprietes, [nom]: valeur } };
+  const globales = verifierReferencesEtUnicite(document, nouveau, catalogue);
+  if (globales.length > 0) return echec(...globales);
   return {
     succes: true,
     document: { ...document, noeuds: { ...document.noeuds, [id]: nouveau } },
@@ -327,6 +379,8 @@ function modifierProprietes(
   // Rien ne change : LE MÊME document, sans événement (D18).
   if (changees.length === 0) return { succes: true, document, evenements: [] };
   const nouveau: Noeud = { ...noeud, proprietes: { ...noeud.proprietes, ...Object.fromEntries(changees) } };
+  const globales = verifierReferencesEtUnicite(document, nouveau, catalogue);
+  if (globales.length > 0) return echec(...globales);
   return {
     succes: true,
     document: { ...document, noeuds: { ...document.noeuds, [id]: nouveau } },

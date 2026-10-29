@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
+import { documentDemonstration, documentSite, documentVitrine } from '@plateforme/rendu-web';
 import type { DocumentPivot } from '@plateforme/noyau';
 import { depuisImbrique, estFormatImbrique, versImbrique, FORMAT_IMBRIQUE } from '../src/index';
 import { catalogue, copie } from './outils';
@@ -144,5 +144,17 @@ describe('phase 5 : la vitrine (23 composants, Zone libre)', () => {
     const r = depuisImbrique(doc({ composant: 'Conteneur', enfants: [{ composant: 'Bouton', proprietes: { libelle: 'a', x: 3 } }] }), catalogue);
     expect(r).toMatchObject({ succes: false, erreurs: [{ code: 'PROPRIETE_ATTACHEE_HORS_CONTEXTE' }] });
     expect(!r.succes && r.erreurs[0]!.message).toContain('racine.enfants[0]');
+  });
+});
+
+describe('phase 8 : une application de plusieurs pages', () => {
+  it('aller-retour exact du site (pages, références versPage comprises)', () => {
+    expect(depuisImbrique(copie(versImbrique(documentSite)), catalogue)).toEqual({ succes: true, document: documentSite });
+  });
+
+  it('SANS identifiants, une référence ne peut plus rien désigner : l’import le dit', () => {
+    // versPage contient un identifiant ; si l'on retire les id, la page visée en reçoit un nouveau.
+    const r = depuisImbrique(copie(versImbrique(documentSite, { ids: false })), catalogue);
+    expect(!r.succes && r.erreurs.every((e) => e.code === 'REFERENCE_INVALIDE')).toBe(true);
   });
 });

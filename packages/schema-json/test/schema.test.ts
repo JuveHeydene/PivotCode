@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { documentDemonstration } from '@plateforme/rendu-web';
+import { documentDemonstration, documentSite } from '@plateforme/rendu-web';
 import { catalogue, codesNoyau, copie, schema, schemaAccepte, validerParSchema } from './outils';
 
 type Doc = { versionMetamodele: unknown; racineId: string; noeuds: Record<string, Record<string, unknown> & { proprietes: Record<string, unknown>; enfants: string[] }> };
@@ -103,5 +103,43 @@ describe('phase 5 : propriétés attachées dans le format À PLAT', () => {
     const d = zone(true);
     d.noeuds.b.proprietes.x = -3;
     expect(schemaAccepte(d)).toBe(false);
+  });
+});
+
+describe('phase 8 : pages (format À PLAT)', () => {
+  type DocSite = { noeuds: Record<string, Record<string, unknown> & { proprietes: Record<string, unknown>; enfants: string[] }> };
+  const site = () => copie(documentSite) as unknown as DocSite;
+
+  it('le site est accepté par les deux', () => {
+    expect(schemaAccepte(documentSite)).toBe(true);
+    expect(codesNoyau(documentSite)).toEqual([]);
+  });
+
+  it('forme du chemin : refusée par les deux (pattern)', () => {
+    const d = site();
+    d.noeuds['p-contact']!.proprietes['chemin'] = 'contact';
+    expect(schemaAccepte(d)).toBe(false);
+    expect(codesNoyau(d)).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+  });
+
+  it('NOUVELLES LIMITES à plat : imbrication, référence, unicité (le schéma accepte, le noyau refuse)', () => {
+    const imbrication = site(); // un Texte directement dans l'Application
+    imbrication.noeuds['site']!.enfants.push('a-texte');
+    imbrication.noeuds['p-accueil']!.enfants = imbrication.noeuds['p-accueil']!.enfants.filter((e) => e !== 'a-texte');
+    imbrication.noeuds['a-texte']!['parentId'] = 'site';
+    delete imbrication.noeuds['a-texte']!.proprietes['x'];
+    delete imbrication.noeuds['a-texte']!.proprietes['y'];
+    expect(schemaAccepte(imbrication)).toBe(true);
+    expect(codesNoyau(imbrication)).toEqual(['ENFANT_NON_PERMIS']);
+
+    const reference = site();
+    reference.noeuds['a-bouton']!.proprietes['versPage'] = 'p-fantome';
+    expect(schemaAccepte(reference)).toBe(true);
+    expect(codesNoyau(reference)).toEqual(['REFERENCE_INVALIDE']);
+
+    const doublon = site();
+    doublon.noeuds['p-services']!.proprietes['chemin'] = '/';
+    expect(schemaAccepte(doublon)).toBe(true);
+    expect(codesNoyau(doublon)).toEqual(['VALEUR_EN_DOUBLE']);
   });
 });

@@ -3,7 +3,7 @@
 //   1. Où la souris se trouve-t-elle dans l'élément survolé ? (zone : avant, après, dedans)
 //   2. Qu'est-ce que cela veut dire dans le modèle ? (parent + position)
 //   3. Ce dépôt est-il permis ? (parent qui accepte des enfants, pas de cycle)
-import { estDansSousArbre, trouverNoeud } from '@plateforme/noyau';
+import { enfantPermis, estDansSousArbre, trouverNoeud } from '@plateforme/noyau';
 import type { DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import type { IndexCatalogue } from '../outils-editeur';
 
@@ -76,9 +76,13 @@ export function cibleDepot(document: DocumentPivot, cibleId: NoeudId, zone: Zone
 /** Le dépôt est-il permis ? Le parent doit accepter des enfants, et un déplacement ne doit pas créer de cycle. */
 export function depotPermis(document: DocumentPivot, index: IndexCatalogue, glisse: Glisse, parentId: NoeudId): boolean {
   const parent = trouverNoeud(document, parentId);
-  if (parent === undefined || !index.get(parent.composant)?.accepteEnfants) return false;
-  if (glisse.type === 'deplacer') return !estDansSousArbre(document, glisse.id, parentId);
-  return index.has(glisse.composant);
+  const dParent = parent === undefined ? undefined : index.get(parent.composant);
+  if (parent === undefined || dParent === undefined || !dParent.accepteEnfants) return false;
+  // Phase 8 : règles d'imbrication (une Page ne va que dans l'Application, et inversement).
+  const composant = glisse.type === 'deplacer' ? trouverNoeud(document, glisse.id)?.composant : glisse.composant;
+  const dEnfant = composant === undefined ? undefined : index.get(composant);
+  if (dEnfant === undefined || !enfantPermis(dParent, dEnfant)) return false;
+  return glisse.type === 'deplacer' ? !estDansSousArbre(document, glisse.id, parentId) : true;
 }
 
 // ---------------------------------------------------------------------------

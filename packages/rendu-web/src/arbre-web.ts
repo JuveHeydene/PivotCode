@@ -1,8 +1,9 @@
-import { trouverNoeud } from '@plateforme/noyau';
+import { COMPOSANT_PAGE, trouverNoeud } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, NoeudId } from '@plateforme/noyau';
 import type { NoeudWeb } from './element-web';
 import { PALETTE } from './palette';
 import { decrireNoeud } from './regles';
+import type { ContexteRendu } from './regles';
 
 export class ErreurRendu extends Error {}
 
@@ -17,7 +18,29 @@ export type OptionsArbre = {
 
 /** Traduit tout le document en arbre d'éléments web, depuis la racine. O(n). */
 export function arbreWeb(document: DocumentPivot, catalogue: Catalogue, options: OptionsArbre): NoeudWeb {
-  return traduire(document, document.racineId, catalogue, options, undefined);
+  return traduire(document, document.racineId, catalogue, options, undefined, contexteDu(document));
+}
+
+/**
+ * Phase 8 : traduit UNE page (ou n'importe quel sous-arbre) en arbre web. Le
+ * canevas et les générateurs affichent une page à la fois. O(taille de la page).
+ */
+export function arbreWebPage(document: DocumentPivot, catalogue: Catalogue, pageId: NoeudId, options: OptionsArbre): NoeudWeb {
+  const page = trouverNoeud(document, pageId);
+  if (page === undefined) throw new ErreurRendu(`La page « ${pageId} » n'existe pas.`);
+  const parent = page.parentId === null ? undefined : trouverNoeud(document, page.parentId);
+  return traduire(document, pageId, catalogue, options, parent?.composant, contexteDu(document));
+}
+
+/** Ce que les règles doivent savoir du document : le chemin de chaque page (pour la navigation). */
+function contexteDu(document: DocumentPivot): ContexteRendu {
+  return {
+    cheminDePage: (id) => {
+      const page = trouverNoeud(document, id);
+      const chemin = page?.composant === COMPOSANT_PAGE ? page.proprietes['chemin'] : undefined;
+      return typeof chemin === 'string' ? chemin : undefined;
+    },
+  };
 }
 
 function traduire(
@@ -26,12 +49,13 @@ function traduire(
   catalogue: Catalogue,
   options: OptionsArbre,
   composantParent: string | undefined,
+  contexte: ContexteRendu,
 ): NoeudWeb {
   const noeud = trouverNoeud(document, id);
   if (noeud === undefined) throw new ErreurRendu(`Le nœud « ${id} » n'existe pas.`);
-  const enfants = noeud.enfants.map((enfantId) => traduire(document, enfantId, catalogue, options, noeud.composant));
+  const enfants = noeud.enfants.map((enfantId) => traduire(document, enfantId, catalogue, options, noeud.composant, contexte));
   // Le parent est transmis : c'est lui qui place l'enfant (Zone libre, phase 5).
-  const element = decrireNoeud(noeud, catalogue, composantParent);
+  const element = decrireNoeud(noeud, catalogue, composantParent, contexte);
   if (element !== null) return { ...element, id, composant: noeud.composant, enfants };
   if (options.inconnu === 'erreur') {
     throw new ErreurRendu(`Aucune règle de rendu web pour le composant « ${noeud.composant} ».`);

@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -88,7 +88,7 @@
 | D80 | Ligne et Colonne = variantes du Conteneur | ✅ En vigueur | idem |
 | D81 | Une rubrique (`categorie`) par composant ; palette par rubriques | ✅ En vigueur | idem |
 | D82 | Propriétés attachées (`proprietesEnfants`) ; R5 bis ; `PROPRIETE_ATTACHEE_HORS_CONTEXTE` | ✅ En vigueur | idem |
-| D83 | Composant Zone libre ; racine des nouveaux documents | ✅ En vigueur | idem |
+| D83 | Composant Zone libre ; racine des nouveaux documents | 🔁 **Révisée en phase 8 par D109** : la racine d'un nouveau document est une Application avec une page (qui place librement) ; la Zone libre reste un composant | idem |
 | D84 | `ajouter-noeud` / `deplacer-noeud` avec `proprietes` ; nettoyage en changeant de parent | ✅ En vigueur | idem |
 | D85 | Glisser libre : prise, grille de 8 px, repère ; cascade ; flèches | 🔁 **Révisée en phase 6 par D96 à D98** : au pixel par défaut, grille en option, flèches 1 px (Maj : 8 px) | idem |
 | D86 | Représentation web : attributs, sous-éléments, enveloppe ; placement | ✅ En vigueur | idem |
@@ -109,3 +109,16 @@
 | D101 | Commande `modifier-proprietes` (plusieurs propriétés, une étape) | ✅ En vigueur | idem |
 | D102 | Redimensionnement : calque, Pointer Events, aperçu direct puis une commande | ✅ En vigueur | idem |
 | D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | ✅ En vigueur | idem |
+| D104 | Une page est un nœud : Application racine, Pages enfants ; aucune migration | ✅ En vigueur | [phase 8 › 04](../08-phase-8-pages-et-navigation/04-decisions.md) |
+| D105 | Règles d'imbrication (`enfantsPermis`, `parentsPermis`) ; R3 bis, R6 bis | ✅ En vigueur | idem |
+| D106 | Type de propriété référence ; R9 | ✅ En vigueur | idem |
+| D107 | Supprimer une page vide les références (ON DELETE SET NULL) | ✅ En vigueur | idem |
+| D108 | `unique` (R10) et `motif` ; chemin d'une page | ✅ En vigueur | idem |
+| D109 | La page place librement ; nouveau document = Application + « Accueil » | ✅ En vigueur | idem |
+| D110 | Navigation générée par l'adresse `#/chemin`, sans bibliothèque | ✅ En vigueur | idem |
+| D111 | `navigation`, contexte de rendu, `arbreWebPage` | ✅ En vigueur | idem |
+| D112 | Éditeur : barre des pages, page courante | ✅ En vigueur | idem |
+| D113 | Aperçu : navigation ; édition : sélection | ✅ En vigueur | idem |
+| D114 | Champ texte à brouillon | ✅ En vigueur | idem |
+| D115 | Schémas : `pattern` ; imbrication exacte en imbriqué | ✅ En vigueur | idem |
+| D116 | Recette de parité avec navigation | ✅ En vigueur | idem |

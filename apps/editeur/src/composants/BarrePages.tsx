@@ -1,0 +1,36 @@
+// Phase 8 : la BARRE DES PAGES, au-dessus du canevas. Un onglet par page de
+// l'application (titre et chemin) ; cliquer affiche la page et la sélectionne
+// (le panneau permet alors de la renommer, de changer son chemin ou de la
+// supprimer) ; « + Page » en ajoute une. L'ordre des pages se change dans l'arbre.
+import type { Noeud, NoeudId } from '@plateforme/noyau';
+
+type Props = {
+  pages: readonly Noeud[];
+  pageCourante: NoeudId | undefined;
+  onChoisir: (id: NoeudId) => void;
+  onAjouter: () => void;
+};
+
+export function BarrePages({ pages, pageCourante, onChoisir, onAjouter }: Props) {
+  return (
+    <div className="barre-pages" role="tablist" aria-label="Pages de l’application">
+      {pages.map((page) => (
+        <button
+          key={page.id}
+          type="button"
+          role="tab"
+          aria-selected={page.id === pageCourante}
+          className="onglet-page"
+          title={`Afficher la page ${String(page.proprietes['chemin'] ?? '')}`}
+          onClick={() => onChoisir(page.id)}
+        >
+          {String(page.proprietes['titre'] ?? page.id)}
+          <span className="chemin-page">{String(page.proprietes['chemin'] ?? '')}</span>
+        </button>
+      ))}
+      <button type="button" className="ajout-page" onClick={onAjouter} title="Ajouter une page à l’application">
+        + Page
+      </button>
+    </div>
+  );
+}

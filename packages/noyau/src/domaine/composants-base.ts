@@ -138,6 +138,16 @@ const positions: readonly DefinitionPropriete[] = [
   { nom: 'hauteurCadre', libelle: 'Hauteur (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
 ];
 
+/** Phase 8 : une RÉFÉRENCE vers une page de l'application ('' = aucune). */
+const versPage = (libelle: string): DefinitionPropriete => ({
+  nom: 'versPage',
+  libelle,
+  type: 'reference',
+  cible: 'Page',
+  defaut: '',
+  obligatoire: false,
+});
+
 /** Image par défaut : un dessin SVG intégré (aucune dépendance au réseau). */
 export const IMAGE_PAR_DEFAUT =
   'data:image/svg+xml,' +
@@ -295,6 +305,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'nouvelOnglet', libelle: 'Ouvrir dans un nouvel onglet', type: 'booleen', defaut: false, obligatoire: false },
       couleur('primaire'),
       { nom: 'souligne', libelle: 'Souligné', type: 'booleen', defaut: true, obligatoire: false },
+      versPage('Aller à la page (remplace l’adresse)'),
       marge,
     ],
   },
@@ -398,6 +409,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       couleur('primaire', COULEURS_ACCENT),
       pleineLargeur(false),
       desactive,
+      versPage('Aller à la page (au clic)'),
       marge,
     ],
   },
@@ -547,5 +559,40 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'description', libelle: 'Description (lecteurs d’écran)', type: 'texte', defaut: 'Progression', obligatoire: false },
       marge,
     ],
+  },
+
+  // ======================= Application (phase 8) =======================
+  // Ni l'un ni l'autre n'est dans la palette : ils ont des parents imposés.
+  {
+    nom: 'Application',
+    libelle: 'Application',
+    categorie: 'application',
+    accepteEnfants: true,
+    proprietes: [{ nom: 'nom', libelle: 'Nom de l’application', type: 'texte', defaut: 'Mon application', obligatoire: true }],
+    enfantsPermis: ['Page'], // une application ne contient QUE des pages
+    parentsPermis: [], // racine seulement
+  },
+  {
+    nom: 'Page',
+    libelle: 'Page',
+    categorie: 'application',
+    accepteEnfants: true,
+    proprietes: [
+      { nom: 'titre', libelle: 'Titre de la page', type: 'texte', defaut: 'Accueil', obligatoire: true },
+      {
+        nom: 'chemin',
+        libelle: 'Chemin (adresse)',
+        type: 'texte',
+        defaut: '/',
+        obligatoire: true,
+        motif: '^/[a-z0-9/-]*$',
+        unique: true,
+      },
+      { nom: 'hauteur', libelle: 'Hauteur minimale (px)', type: 'nombre', defaut: 480, min: 40, obligatoire: false },
+      fond,
+    ],
+    parentsPermis: ['Application'], // une page n'existe que dans une application
+    // Une page place ses enfants librement, comme une Zone libre.
+    proprietesEnfants: positions,
   },
 ];

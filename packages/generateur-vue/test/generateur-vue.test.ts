@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
-import { CSS_DE_BASE, documentDemonstration, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
+import { CSS_DE_BASE, documentDemonstration, documentSite, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
 import { genererApp, genererProjetVue, texteVue } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -133,5 +133,30 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
       },
     };
     expect(genererApp(doc, catalogue)).toContain('href="x&quot;&gt;&lt;script&gt;"');
+  });
+});
+
+describe('phase 8 : plusieurs pages (document site)', () => {
+  const code = genererApp(documentSite, catalogue);
+
+  it('<script setup> : le chemin suit l’adresse (hashchange)', () => {
+    expect(code).toContain('<script setup>');
+    expect(code).toContain("window.addEventListener('hashchange', suivre)");
+  });
+
+  it('une chaîne v-if / v-else-if / v-else : l’accueil en dernier, par défaut', () => {
+    expect(code).toMatch(/<div\s+v-if="chemin === '\/services'"/);
+    expect(code).toMatch(/<div\s+v-else-if="chemin === '\/contact'"/);
+    expect(code).toMatch(/<div v-else /);
+    expect(code.indexOf('v-else ')).toBeGreaterThan(code.indexOf('v-else-if'));
+  });
+
+  it('un bouton mène à une page ; un lien a une adresse interne', () => {
+    expect(code).toContain(`@click="naviguer('/services')"`);
+    expect(code).toContain('href="#/contact"');
+  });
+
+  it('est déterministe', () => {
+    expect(genererApp(documentSite, catalogue)).toBe(code);
   });
 });

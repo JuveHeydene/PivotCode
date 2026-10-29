@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -38,6 +38,7 @@
 | [F19](#f19--les-23-composants-et-la-palette-par-rubriques) | Les 23 composants et la palette par rubriques *(phase 5)* | éditeur → modèle → web |
 | [F20](#f20--la-zone-libre--poser-un-élément-où-lon-veut) | La zone libre : poser un élément où l'on veut *(phase 5)* | éditeur → modèle |
 | [F21](#f21--redimensionner-en-tirant) | Redimensionner en tirant *(phase 7)* | éditeur → modèle |
+| [F22](#f22--plusieurs-pages-et-la-navigation) | Plusieurs pages et la navigation *(phase 8)* | éditeur → modèle → code |
 
 ---
 
@@ -694,3 +695,18 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 **Le code** : `regles-redimensionnement.ts` (règle pure) ; `CadreRedimensionnement.tsx` (calque, Pointer Events, aperçu direct pendant le geste) ; au lâcher, `executer({ type: 'modifier-proprietes', id, valeurs: { largeurCadre, hauteurCadre } })`. Dans le modèle, ce sont deux **propriétés attachées** de la Zone libre, traduites en `width` / `height` par la règle de placement de `rendu-web`.
 
 **Tests** : 4 de commande, 1 de rendu, 3 de la règle pure, 5 d'interface ; recette Chrome P7-1, P7-2 (taille vérifiée à l'écran). Détails : [phase 7](../07-phase-7-redimensionnement/00-objectifs-et-bilan.md).
+
+---
+
+## F22 — Plusieurs pages et la navigation
+
+**Ce que voit l'utilisateur** : au-dessus du canevas, un onglet par page (titre et chemin) et « + Page ». Cliquer un onglet affiche la page et la sélectionne (titre, chemin, hauteur, fond, Supprimer dans le panneau). Un Bouton ou un Lien a « Aller à la page » : une liste des pages. En **aperçu**, cliquer un tel bouton affiche la page visée. « Charger le site » ouvre une application de trois pages.
+
+**Le modèle** : la racine est une **Application**, ses enfants sont des **Pages** (règles d'imbrication). `versPage` est une **référence** (l'identifiant d'une Page, vérifié par R9) ; le **chemin** d'une page est unique (R10) et de forme imposée. Supprimer une page vide les références vers elle.
+
+**Le code** :
+- `pagesDuDocument`, `pageDuNoeud` (noyau) ; `Editeur.pageCourante` ; `BarrePages.tsx` ; `Canevas` avec `pageId` (`arbreWebPage`) et `onNaviguer` ;
+- `rendu-web` : la règle du Bouton transforme `versPage` en `navigation: '/services'` grâce au contexte (`cheminDePage`) ;
+- générateurs : React (`switch` sur le chemin, une fonction `PageN` par page, `onClick={() => naviguer('/services')}`), Vue (chaîne `v-if`, `@click`) ; navigation par l'adresse `#/chemin`.
+
+**Tests** : 12 du noyau, 7 du rendu, 8 des générateurs, 8 des schémas, 15 de l'éditeur ; recette Chrome P8-1 à P8-4 ; recette d'export avec **clics réels** et « précédent ». Détails : [phase 8](../08-phase-8-pages-et-navigation/00-objectifs-et-bilan.md).

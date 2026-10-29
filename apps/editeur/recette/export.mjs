@@ -112,6 +112,20 @@ try {
   for (const doc of [
     { nom: 'démo', bouton: 'Charger la démo', racine: 'page', captures: ['10-apercu-canevas', '11-editeur-demo-apercu', '12-application-react-generee', '13-application-vue-generee'], ports: [4175, 4176] },
     { nom: 'vitrine', bouton: 'Charger la vitrine', racine: 'vitrine', captures: ['23-p5-vitrine-canevas', null, '24-p5-vitrine-react', '25-p5-vitrine-vue'], ports: [4177, 4178] },
+    // Phase 8 : une application de trois pages. Après la page d'accueil, on CLIQUE
+    // (bouton, puis lien) dans le canevas ET dans les applications générées, et
+    // l'on compare chaque page atteinte.
+    {
+      nom: 'site',
+      bouton: 'Charger le site',
+      racine: 'p-accueil',
+      captures: ['30-p8-site-canevas', null, '31-p8-site-react', '32-p8-site-vue'],
+      ports: [4179, 4180],
+      parcours: [
+        { role: 'button', nom: 'Découvrir nos services', racine: 'p-services', chemin: '/services' },
+        { role: 'link', nom: 'Contact', racine: 'p-contact', chemin: '/contact' },
+      ],
+    },
   ]) {
   // 1. L'éditeur, le document, le mode aperçu
   await page.getByRole('button', { name: doc.bouton }).click();
@@ -120,6 +134,17 @@ try {
   await racineCanevas.screenshot({ path: `${CAPTURES}/${doc.captures[0]}.png` });
   if (doc.captures[1] !== null) await page.screenshot({ path: `${CAPTURES}/${doc.captures[1]}.png` });
   ok(`[${doc.nom}] Canevas en aperçu : ${compter(reference)} éléments relevés`);
+  // Phase 8 : les pages atteintes en cliquant dans le CANEVAS (aperçu), puis retour à l'accueil.
+  const parcours = doc.parcours ?? [];
+  const references = [];
+  for (const etape of parcours) {
+    await page.locator('.canevas').getByRole(etape.role, { name: etape.nom, exact: true }).first().click();
+    references.push(await page.locator(`.canevas [data-noeud-id="${etape.racine}"]`).evaluate(signature, PROPRIETES));
+  }
+  if (parcours.length > 0) {
+    await page.locator('.canevas').getByRole('link', { name: 'Accueil', exact: true }).click();
+    ok(`[${doc.nom}] Canevas : ${parcours.length} navigation(s) suivie(s) en aperçu`);
+  }
 
   for (const cible of [
     { nom: 'React', bouton: '⤓ Exporter React', racine: '#root > *', port: doc.ports[0], capture: doc.captures[2] },
@@ -172,6 +197,24 @@ try {
     const ecarts = comparer(reference, obtenu);
     if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 4} critères`);
     else ko(`[${doc.nom}] ${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
+    // Phase 8 : la même navigation dans l'application GÉNÉRÉE, page par page.
+    for (const [i, etape] of parcours.entries()) {
+      await pageProjet.getByRole(etape.role, { name: etape.nom, exact: true }).first().click();
+      await pageProjet.waitForFunction((c) => window.location.hash === `#${c}`, etape.chemin);
+      // L'adresse change AVANT que React ou Vue n'affiche la nouvelle page : on attend
+      // deux images (requestAnimationFrame), sinon on mesurerait l'ancienne page détachée.
+      await pageProjet.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
+      const page2 = await pageProjet.locator(cible.racine).first().evaluate(signature, PROPRIETES);
+      const ecartsPage = comparer(references[i], page2);
+      if (ecartsPage.length === 0) ok(`[${doc.nom}] ${cible.nom} : clic « ${etape.nom} » → ${etape.chemin} ; PARITÉ sur ${compter(page2)} éléments`);
+      else ko(`[${doc.nom}] ${cible.nom} : navigation vers ${etape.chemin}`, `${ecartsPage.length} écart(s) :\n   ${ecartsPage.slice(0, 15).join('\n   ')}`);
+    }
+    if (parcours.length > 0) {
+      // Le bouton « précédent » du navigateur ramène à la page d'avant (navigation par l'adresse).
+      await pageProjet.goBack();
+      await pageProjet.waitForFunction((c) => window.location.hash === `#${c}`, parcours[0].chemin);
+      ok(`[${doc.nom}] ${cible.nom} : « précédent » ramène à ${parcours[0].chemin}`);
+    }
     if (erreursProjet.length === 0) ok(`[${doc.nom}] ${cible.nom} : aucune erreur dans la console`);
     else ko(`[${doc.nom}] ${cible.nom} : console`, erreursProjet.join(' | '));
     await pageProjet.screenshot({ path: `${CAPTURES}/${cible.capture}.png`, fullPage: true });

@@ -5,11 +5,12 @@
 export type { NoeudId, ValeurPropriete, Noeud, DocumentPivot } from './domaine/noeud';
 export { estDansSousArbre, trouverNoeud } from './domaine/noeud';
 export type { TypePropriete, DefinitionPropriete, DefinitionComposant, Categorie, Variante, ProprieteTrouvee } from './domaine/composant';
-export { Catalogue } from './domaine/composant';
+export { Catalogue, enfantPermis, racinePermise } from './domaine/composant';
 export { composantsDeBase, COULEURS, ICONES, IMAGE_PAR_DEFAUT } from './domaine/composants-base';
 export type { CodeErreur, ErreurModele } from './domaine/erreur';
 export { validerDocument } from './domaine/validation';
-export { COMPOSANT_RACINE } from './domaine/document-initial';
+export { COMPOSANT_RACINE, COMPOSANT_PAGE } from './domaine/document-initial';
+export { pagesDuDocument, pageDuNoeud } from './domaine/pages';
 export type { Commande, Evenement } from './domaine/commandes';
 
 export type { ServiceEditeur, ResultatExecution, Ecouteur } from './application/ports/service-editeur';

@@ -60,11 +60,11 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
-  await scenario('S0 Démarrage : une racine Zone libre avec un identifiant UUID', async () => {
+  await scenario('S0 Démarrage : une Application (identifiant UUID) et sa page d’accueil', async () => {
     const doc = await json();
-    verifier(Object.keys(doc.noeuds).length === 1, 'un seul nœud attendu');
+    verifier(Object.keys(doc.noeuds).length === 2, 'deux nœuds attendus : l’application et sa page (phase 8)');
     verifier(/^[0-9a-f-]{36}$/.test(doc.racineId), `UUID attendu, reçu ${doc.racineId}`);
-    verifier(doc.noeuds[doc.racineId].composant === 'ZoneLibre', 'racine Zone libre (phase 5)');
+    verifier(doc.noeuds[doc.racineId].composant === 'Application', 'racine Application (phase 8)');
     await capture('01-document-initial');
   });
 
@@ -172,7 +172,7 @@ try {
     await page.getByLabel('Libellé').fill('Plus tard');
     await page.getByLabel('Variante').selectOption('secondaire');
     const doc = await json();
-    verifier(Object.keys(doc.noeuds).length === 5, '5 nœuds attendus');
+    verifier(Object.keys(doc.noeuds).length === 6, '6 nœuds attendus (application, page et 4 éléments)');
     await capture('09-demo-construction-souris');
   });
 
@@ -280,13 +280,16 @@ try {
     verifier((await page.locator('.proprietes-entete strong').textContent()) === 'CaseACocher', 'case sélectionnée');
   });
 
-  /** Nouveau document (racine Zone libre) avec un Bouton ajouté par un clic : en (16, 16). */
+  /** La page affichée d'un document (phase 8 : la première page de l'application). */
+  const pageDe = (doc) => (doc.noeuds[doc.racineId].composant === 'Application' ? doc.noeuds[doc.racineId].enfants[0] : doc.racineId);
+
+  /** Nouveau document (une page qui place librement) avec un Bouton ajouté par un clic : en (16, 16). */
   async function zoneAvecBouton() {
     await page.getByRole('button', { name: 'Nouveau document' }).click();
     await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
-    return { zone: dansCanevas(doc.racineId), bouton: dansCanevas(id), id };
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
+    return { zone: dansCanevas(pageDe(doc)), bouton: dansCanevas(id), id };
   }
 
   await scenario('P5-3 Glisser un élément DÉJÀ posé : il reste là où on le lâche', async () => {
@@ -311,7 +314,7 @@ try {
 
   await scenario('P5-4 Glisser depuis la palette vers un point précis de la zone libre', async () => {
     const doc = await json();
-    const zone = dansCanevas(doc.racineId);
+    const zone = dansCanevas(pageDe(doc));
     const z = await zone.boundingBox();
     await page.getByRole('button', { name: '+ Image', exact: true }).dragTo(zone, { targetPosition: { x: 96, y: 240 } });
     const apres = await json();
@@ -322,7 +325,7 @@ try {
 
   await scenario('P5-5 Flèches du clavier : 1 px, Maj : 8 px (phase 6) ; le panneau montre la position', async () => {
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
     await dansCanevas(id).click();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
@@ -347,7 +350,7 @@ try {
 
   await scenario('P6-1 Un tout petit glissement (3 px à droite, 2 px en bas) déplace EXACTEMENT de 3 et 2 px', async () => {
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
     const avant = doc.noeuds[id].proprietes;
     const r1 = await dansCanevas(id).boundingBox();
     await glisserDe(dansCanevas(id), 3, 2);
@@ -359,7 +362,7 @@ try {
 
   await scenario('P6-2 « Grille 8 px » : le même glissement s’aligne sur la grille ; Alt l’annule', async () => {
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
     await page.getByRole('button', { name: '⌗ Grille 8 px' }).click();
     await glisserDe(dansCanevas(id), 3, 2);
     const p = (await json()).noeuds[id].proprietes;
@@ -387,7 +390,7 @@ try {
 
   await scenario('P7-1 Tirer le coin d’un bouton : +80 px en largeur, +30 px en hauteur, en un seul Ctrl+Z', async () => {
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
     await dansCanevas(id).click();
     const avant = await dansCanevas(id).boundingBox();
     await tirerPoignee('se', 80, 30);
@@ -404,7 +407,7 @@ try {
 
   await scenario('P7-2 Tirer le bord droit : seule la largeur change', async () => {
     const doc = await json();
-    const id = doc.noeuds[doc.racineId].enfants[0];
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
     await dansCanevas(id).click();
     const avant = await dansCanevas(id).boundingBox();
     await tirerPoignee('e', 57, 40);
@@ -412,6 +415,62 @@ try {
     verifier(Math.round(apres.width - avant.width) === 57 && Math.round(apres.height) === Math.round(avant.height), 'largeur +57, hauteur inchangée');
     const p = (await json()).noeuds[id].proprietes;
     verifier(p.hauteurCadre === undefined, 'aucune hauteur enregistrée');
+  });
+
+  // --- Phase 8 : plusieurs pages et navigation ---
+  const onglet = (nom) => page.getByRole('tab', { name: nom });
+
+  await scenario('P8-1 « Charger le site » : un onglet par page ; le canevas n’affiche que la page courante', async () => {
+    await page.getByRole('button', { name: 'Charger le site' }).click();
+    verifier((await page.getByRole('tab').count()) === 3, '3 onglets');
+    verifier((await onglet(/Accueil/).getAttribute('aria-selected')) === 'true', 'accueil affiché');
+    verifier((await dansCanevas('c-champ').count()) === 0, 'la page Contact n’est pas affichée');
+    await capture('28-p8-site-edition');
+    await onglet(/Services/).click();
+    verifier((await dansCanevas('s-titre').count()) === 1, 'page Services affichée');
+    verifier((await page.getByLabel(/^Chemin \(adresse\)/).inputValue()) === '/services', 'la page est sélectionnée');
+  });
+
+  await scenario('P8-2 En aperçu, les boutons et les liens mènent aux pages', async () => {
+    await onglet(/Accueil/).click();
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    await page.locator('.canevas').getByRole('button', { name: 'Découvrir nos services' }).click();
+    verifier((await dansCanevas('s-titre').count()) === 1, 'bouton → Services');
+    await page.locator('.canevas').getByRole('button', { name: 'Prendre rendez-vous' }).click();
+    verifier((await dansCanevas('c-champ').count()) === 1, 'bouton → Contact');
+    await page.locator('.canevas').getByRole('link', { name: 'Accueil' }).click();
+    verifier((await dansCanevas('a-bouton').count()) === 1, 'lien → Accueil');
+    verifier(page.url().indexOf('#') === -1, 'l’éditeur ne change pas d’adresse');
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
+  await scenario('P8-3 « + Page », puis un élément posé dans la nouvelle page, et un bouton qui y mène', async () => {
+    await page.getByRole('button', { name: '+ Page' }).click();
+    verifier((await onglet(/Page 2/).getAttribute('aria-selected')) === 'true', 'nouvelle page affichée');
+    await page.getByRole('button', { name: '+ Titre', exact: true }).click();
+    const doc = await json();
+    const nouvelle = Object.values(doc.noeuds).find((n) => n.proprietes.chemin === '/page-2');
+    const titre = Object.values(doc.noeuds).find((n) => n.composant === 'Titre' && n.parentId === nouvelle.id);
+    verifier(titre !== undefined, 'titre ajouté DANS la nouvelle page');
+    await onglet(/Accueil/).click();
+    await dansCanevas('a-bouton').click();
+    await page.getByLabel('Aller à la page (au clic)').selectOption({ label: 'Page 2 (/page-2)' });
+    verifier((await json()).noeuds['a-bouton'].proprietes.versPage === nouvelle.id, 'le bouton mène à la nouvelle page');
+  });
+
+  await scenario('P8-4 Taper un nouveau chemin (valeurs intermédiaires invalides) ; un chemin pris est refusé', async () => {
+    await onglet(/Page 2/).click();
+    const chemin = page.getByLabel(/^Chemin \(adresse\)/);
+    await chemin.fill('');
+    await chemin.pressSequentially('/equipe');
+    verifier((await chemin.inputValue()) === '/equipe', 'le champ garde la saisie');
+    const doc = await json();
+    verifier(Object.values(doc.noeuds).some((n) => n.proprietes.chemin === '/equipe'), 'chemin enregistré');
+    await chemin.fill('/contact');
+    verifier((await page.getByRole('alert').textContent()).includes('VALEUR_EN_DOUBLE'), 'chemin pris : message');
+    await capture('29-p8-chemin-en-double');
+    await page.locator('h1').click();
+    verifier((await chemin.inputValue()) === '/equipe', 'en quittant : la valeur du modèle revient');
   });
 
   // --- Phase 4 : format d'échange imbriqué ---

@@ -6,6 +6,9 @@ import { documentExemple } from './exemple';
 
 const catalogue = new Catalogue(composantsDeBase);
 
+/** La première page d'un document dont la racine est une Application (phase 8). */
+const pageDe = (doc: { racineId: string; noeuds: Record<string, { enfants: readonly string[] }> }): string => doc.noeuds[doc.racineId]!.enfants[0]!;
+
 function creerService(contenuDepot: unknown = null) {
   const depot = new DepotMemoire(contenuDepot);
   const service = new EditeurApplicatif(catalogue, new GenerateurSequentiel(), depot);
@@ -15,11 +18,12 @@ function creerService(contenuDepot: unknown = null) {
 }
 
 describe('EditeurApplicatif — démarrage', () => {
-  it('avec un dépôt vide : une seule racine (Zone libre), enregistrée', () => {
+  it('avec un dépôt vide : une Application avec une page « Accueil », enregistrée (phase 8)', () => {
     const { service, depot } = creerService();
     const doc = service.lireDocument();
-    expect(Object.keys(doc.noeuds)).toEqual(['n1']);
-    expect(doc.noeuds['n1']?.composant).toBe('ZoneLibre');
+    expect(Object.keys(doc.noeuds)).toEqual(['n1', 'n2']);
+    expect(doc.noeuds['n1']?.composant).toBe('Application');
+    expect(doc.noeuds['n2']).toMatchObject({ composant: 'Page', parentId: 'n1', proprietes: { titre: 'Accueil', chemin: '/' } });
     expect(depot.nombreEnregistrements).toBe(1);
   });
 
@@ -32,25 +36,25 @@ describe('EditeurApplicatif — démarrage', () => {
     const corrompu = copieProfonde(documentExemple) as unknown as { noeuds: { t1: { enfants: string[] } } };
     corrompu.noeuds.t1.enfants = ['b1'];
     const { service } = creerService(corrompu);
-    expect(Object.keys(service.lireDocument().noeuds)).toEqual(['n1']);
+    expect(Object.keys(service.lireDocument().noeuds)).toEqual(['n1', 'n2']);
   });
 
   it('expose le catalogue', () => {
     const { service } = creerService();
-    expect(service.lireCatalogue()).toHaveLength(23);
+    expect(service.lireCatalogue()).toHaveLength(25);
   });
 });
 
 describe('EditeurApplicatif — exécution des commandes', () => {
   it('commande réussie : document mis à jour, enregistré, abonnés prévenus', () => {
     const { service, depot, recus } = creerService();
-    const racineId = service.lireDocument().racineId;
-    const resultat = service.executer({ type: 'ajouter-noeud', parentId: racineId, composant: 'Bouton' });
-    expect(resultat).toEqual({ succes: true, evenements: [{ type: 'noeud-ajoute', id: 'n2', parentId: racineId }] });
-    expect(service.lireDocument().noeuds['n2']?.composant).toBe('Bouton');
+    const pageId = pageDe(service.lireDocument());
+    const resultat = service.executer({ type: 'ajouter-noeud', parentId: pageId, composant: 'Bouton' });
+    expect(resultat).toEqual({ succes: true, evenements: [{ type: 'noeud-ajoute', id: 'n3', parentId: pageId }] });
+    expect(service.lireDocument().noeuds['n3']?.composant).toBe('Bouton');
     expect(depot.contenu).toBe(service.lireDocument());
     expect(depot.nombreEnregistrements).toBe(2);
-    expect(recus).toEqual([[{ type: 'noeud-ajoute', id: 'n2', parentId: racineId }]]);
+    expect(recus).toEqual([[{ type: 'noeud-ajoute', id: 'n3', parentId: pageId }]]);
   });
 
   it('commande refusée : rien ne change, rien n’est enregistré, personne n’est prévenu', () => {
@@ -74,9 +78,9 @@ describe('EditeurApplicatif — exécution des commandes', () => {
     const { service } = creerService();
     let appels = 0;
     const desabonner = service.abonner(() => appels++);
-    service.executer({ type: 'ajouter-noeud', parentId: service.lireDocument().racineId, composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(service.lireDocument()), composant: 'Texte' });
     desabonner();
-    service.executer({ type: 'ajouter-noeud', parentId: service.lireDocument().racineId, composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(service.lireDocument()), composant: 'Texte' });
     expect(appels).toBe(1);
   });
 
@@ -88,8 +92,8 @@ describe('EditeurApplicatif — exécution des commandes', () => {
       desabonnerA();
     });
     service.abonner(() => appels.push('B'));
-    service.executer({ type: 'ajouter-noeud', parentId: service.lireDocument().racineId, composant: 'Texte' });
-    service.executer({ type: 'ajouter-noeud', parentId: service.lireDocument().racineId, composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(service.lireDocument()), composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(service.lireDocument()), composant: 'Texte' });
     expect(appels).toEqual(['A', 'B', 'B']);
   });
 
@@ -99,7 +103,7 @@ describe('EditeurApplicatif — exécution des commandes', () => {
     expect(service.lireDocument()).toBe(premier);
     service.executer({ type: 'supprimer-noeud', id: 'absent' });
     expect(service.lireDocument()).toBe(premier);
-    service.executer({ type: 'ajouter-noeud', parentId: premier.racineId, composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(premier), composant: 'Texte' });
     expect(service.lireDocument()).not.toBe(premier);
   });
 });
@@ -109,7 +113,7 @@ describe('EditeurApplicatif — annuler / rétablir', () => {
     const { service, recus } = creerService();
     const initial = service.lireDocument();
     expect(service.peutAnnuler()).toBe(false);
-    service.executer({ type: 'ajouter-noeud', parentId: initial.racineId, composant: 'Texte' });
+    service.executer({ type: 'ajouter-noeud', parentId: pageDe(initial), composant: 'Texte' });
     const apres = service.lireDocument();
     expect(service.peutAnnuler()).toBe(true);
 

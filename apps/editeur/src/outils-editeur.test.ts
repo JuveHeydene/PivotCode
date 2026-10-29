@@ -38,7 +38,7 @@ describe('documents fournis par l’éditeur', () => {
     expect(validerDocument(documentExemple, catalogue)).toEqual([]);
   });
   it('le document vide est valide', () => {
-    expect(validerDocument(documentVide(index, 'r'), catalogue)).toEqual([]);
+    expect(validerDocument(documentVide(index, 'r', 'p'), catalogue)).toEqual([]);
   });
 });
 

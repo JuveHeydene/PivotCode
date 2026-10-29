@@ -118,15 +118,16 @@ code {
 
 .barre-actions {
   display: flex;
-  gap: 6px;
+  gap: 4px;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
 }
 
 .barre-actions button {
-  font-size: 0.85rem;
-  padding: 4px 8px;
+  font-size: 0.8rem;
+  padding: 4px 7px;
+  white-space: nowrap;
 }
 
 .separateur {
@@ -568,4 +569,37 @@ code {
   right: -6px;
   bottom: -6px;
   cursor: nwse-resize;
+}
+
+/* Phase 8 : la barre des pages (onglets au-dessus du canevas) */
+.barre-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.onglet-page {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.onglet-page .chemin-page {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  color: var(--texte-doux);
+}
+
+.onglet-page[aria-selected='true'] {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ajout-page {
+  font-size: 0.85rem;
+  border-style: dashed;
 }

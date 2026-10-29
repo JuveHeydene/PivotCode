@@ -1,7 +1,7 @@
 // Le FORMAT D'ÉCHANGE IMBRIQUÉ (phase 4) : les limites de la phase 3 disparaissent.
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
+import { documentDemonstration, documentSite, documentVitrine } from '@plateforme/rendu-web';
 import { EditeurApplicatif } from '@plateforme/noyau';
 import type { DepotDocument } from '@plateforme/noyau';
 import { versImbrique } from '@plateforme/format-imbrique';
@@ -26,8 +26,10 @@ const parId = (d: D, id: string) => tous(d).find((n) => n['id'] === id)!;
 describe('le schéma imbriqué lui-même', () => {
   it('est récursif : un conteneur contient des Noeud ; Texte et Bouton n’ont pas de champ enfants', () => {
     const defs = schemaImbrique['$defs'] as Record<string, { properties: Record<string, unknown>; required: string[] }>;
-    const noms = catalogue.lister().map((d) => d.nom);
-    expect(Object.keys(defs)).toEqual(['Noeud', ...noms, 'Noeud_dans_ZoneLibre', ...noms.map((n) => `${n}_dans_ZoneLibre`)]);
+    const cles = Object.keys(defs);
+    for (const d of catalogue.lister()) expect(cles).toContain(d.nom);
+    for (const c of ['Racine', 'Noeud', 'Noeud_dans_ZoneLibre', 'Bouton_dans_ZoneLibre', 'Noeud_dans_Page', 'Noeud_dans_Application']) expect(cles).toContain(c);
+    expect(cles).not.toContain('Page_dans_ZoneLibre'); // une Page n'est jamais dans une Zone libre
     expect(defs['Conteneur']!.properties['enfants']).toMatchObject({ items: { $ref: '#/$defs/Noeud' } });
     expect(defs['Bouton']!.properties['enfants']).toBeUndefined();
     expect(defs['Bouton']!.required).toEqual(['composant', 'proprietes']);
@@ -145,7 +147,8 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
   );
 
   /** Le seul défaut que le schéma ne sait pas voir. */
-  const INEXPRIMABLES = new Set(['IDENTIFIANT_DEJA_UTILISE']);
+  // Phase 8 : références et unicité ne sont pas exprimables, même en imbriqué.
+  const INEXPRIMABLES = new Set(['IDENTIFIANT_DEJA_UTILISE', 'REFERENCE_INVALIDE', 'VALEUR_EN_DOUBLE']);
 
   it('schéma accepte ⇒ import accepte (sauf identifiant en double) ; import refuse ⇒ schéma refuse (idem)', () => {
     const compte = { lesDeuxRefusent: 0, lesDeuxAcceptent: 0, seulementIdDouble: 0, contradiction: 0 };
@@ -202,5 +205,43 @@ describe('phase 5 : propriétés attachées dans le format IMBRIQUÉ (exactes)',
     expect(codesImport(doc('ZoneLibre'))).toEqual([]);
     expect(schemaImbriqueAccepte(doc('Conteneur'))).toBe(false);
     expect(codesImport(doc('Conteneur'))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE', 'PROPRIETE_ATTACHEE_HORS_CONTEXTE']); // x et y
+  });
+});
+
+describe('phase 8 : pages, imbrication, références, unicité (format IMBRIQUÉ)', () => {
+  const site = () => copie(versImbrique(documentSite)) as unknown as D;
+
+  it('le site exporté est accepté par le schéma et par l’import', () => {
+    expect(schemaImbriqueAccepte(site())).toBe(true);
+    expect(codesImport(site())).toEqual([]);
+  });
+
+  it('IMBRICATION exacte : un Texte directement dans l’Application, ou une Page comme racine : refusés par les deux', () => {
+    const d = site();
+    d.racine.enfants!.push({ composant: 'Texte', proprietes: { contenu: 'x' } } as N);
+    expect(schemaImbriqueAccepte(d)).toBe(false);
+    expect(codesImport(d)).toContain('ENFANT_NON_PERMIS');
+    const pageRacine = { format: 'pivot-imbrique', versionMetamodele: 1, racine: { composant: 'Page', proprietes: { titre: 'A', chemin: '/' } } };
+    expect(schemaImbriqueAccepte(pageRacine)).toBe(false);
+    expect(codesImport(pageRacine)).toEqual(['RACINE_NON_PERMISE']);
+  });
+
+  it('forme du chemin : exprimable (pattern), refusée par les deux', () => {
+    const d = site();
+    d.racine.enfants![1]!.proprietes['chemin'] = 'Services';
+    expect(schemaImbriqueAccepte(d)).toBe(false);
+    expect(codesImport(d)).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+  });
+
+  it('LIMITES qui restent : référence vers une page absente, chemin en double (le schéma accepte, l’import refuse)', () => {
+    const d = site();
+    const bouton = d.racine.enfants![0]!.enfants!.find((e) => e['id'] === 'a-bouton')!;
+    bouton.proprietes['versPage'] = 'p-fantome';
+    expect(schemaImbriqueAccepte(d)).toBe(true);
+    expect(codesImport(d)).toEqual(['REFERENCE_INVALIDE']);
+    const e = site();
+    e.racine.enfants![1]!.proprietes['chemin'] = '/contact';
+    expect(schemaImbriqueAccepte(e)).toBe(true);
+    expect(codesImport(e)).toEqual(['VALEUR_EN_DOUBLE']);
   });
 });

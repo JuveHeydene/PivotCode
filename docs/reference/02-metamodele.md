@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.
@@ -132,6 +132,9 @@ Un métamodèle, ce n'est pas seulement une structure : ce sont aussi des **cont
 | R3 | La racine existe et n'a pas de parent | Structurelle (arbre) | `self.noeuds->includesKey(self.racineId) and racine.parentId->isEmpty()` |
 | R4 | Le composant de chaque nœud existe dans le catalogue | **Ontologique** | `Catalogue.allInstances()->exists(d \| d.nom = self.composant)` |
 | R5 | Propriétés : obligatoires présentes, bon type, choix permis, aucune inconnue | **Ontologique** | `def.proprietes->select(obligatoire)->forAll(p \| self.proprietes->includesKey(p.nom))` |
+| R3 bis, R6 bis *(phase 8)* | Règles d'imbrication : composant permis à la racine ; enfant permis par le parent | **Ontologique et relationnelle** | `parent.def.enfantsPermis->includes(self.composant)` |
+| R9 *(phase 8)* | Une référence désigne un nœud existant du composant cible | **Référentielle** | `self.versPage <> '' implies Noeud.allInstances()->exists(n \| n.id = self.versPage and n.composant = 'Page')` |
+| R10 *(phase 8)* | Valeur unique parmi les nœuds du même composant (chemin d'une page) | **Globale** | `Page.allInstances()->isUnique(chemin)` |
 | R5 bis *(phase 5)* | Une propriété peut aussi être **attachée par le parent** (x, y dans une Zone libre) ; ailleurs : `PROPRIETE_ATTACHEE_HORS_CONTEXTE` | **Ontologique et contextuelle** (dépend du parent) | `self.proprietes->keys()->forAll(k \| def.proprietes->exists(nom = k) or parent.def.proprietesEnfants->exists(nom = k))` |
 | R6 | Un composant sans enfants n'a pas d'enfants | **Ontologique** | `not def.accepteEnfants implies self.enfants->isEmpty()` |
 | R7 | Chaque enfant existe et pointe vers son parent | Structurelle (cohérence de la double liaison) | `self.enfants->forAll(e \| e.parentId = self.id)` |
@@ -230,6 +233,21 @@ Le langage qui décrit les composants (M2) s'est enrichi de quatre notions, sans
 `Catalogue.proprieteDuNoeud(composant, parent, nom)` donne, en O(1), la définition d'une propriété **pour un nœud donné** : la sienne, sinon celle attachée par son parent. La validation (R5 bis), les commandes, le rendu et le panneau posent tous cette question.
 
 **Une règle qui dépend du parent** : dans le format **à plat**, un nœud ne voit pas son parent localement, donc JSON Schema ne peut pas vérifier R5 bis (le noyau le fait). Dans le format **imbriqué**, si : le schéma est **exact** (définitions `X_dans_ZoneLibre`). Théorie complète : [phase 5 › 04](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md).
+
+---
+
+## 7 quinquies. Pages, imbrication, références, unicité *(phase 8)*
+
+Une **page** est un nœud : la racine **Application** contient des **Pages** (même forme de document, aucune migration). Quatre notions de plus dans le langage des composants (M2) :
+
+| Notion | Champ | Exemple | Règle | Nature |
+|---|---|---|---|---|
+| Imbrication | `enfantsPermis`, `parentsPermis` | Application → seulement des Pages ; Page → seulement dans une Application ; `[]` = racine seulement | R3 bis, R6 bis | Relationnelle (enfant ↔ parent) |
+| Référence | type `reference`, `cible` | `Bouton.versPage` → l'identifiant d'une Page, ou `''` | R9 | Référentielle |
+| Unicité | `unique` (texte) | `Page.chemin` | R10 | Globale |
+| Motif | `motif` (texte) | `Page.chemin` : `^/[a-z0-9/-]*$` | R5 | Locale |
+
+Supprimer une page **vide** les références vers elle (`ON DELETE SET NULL`). JSON Schema : le motif est exprimable ; l'imbrication l'est **en imbriqué seulement** ; la référence et l'unicité ne le sont dans **aucun** format. Théorie : [phase 8 › 03](../08-phase-8-pages-et-navigation/03-theorie-imbrication-references-unicite.md).
 
 ---
 

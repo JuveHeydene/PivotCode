@@ -6,6 +6,7 @@ import { cleanup, createEvent, render, screen, within, fireEvent } from '@testin
 import userEvent from '@testing-library/user-event';
 import { Catalogue, EditeurApplicatif, composantsDeBase } from '@plateforme/noyau';
 import type { DepotDocument, DocumentPivot, GenerateurIdentifiants } from '@plateforme/noyau';
+import { documentSite } from '@plateforme/rendu-web';
 import { Editeur } from './Editeur';
 import { documentExemple } from './outils-editeur';
 
@@ -32,6 +33,12 @@ class DepotMemoire implements DepotDocument {
 
 const catalogue = new Catalogue(composantsDeBase);
 
+/** « Nouveau document » demande deux identifiants (phase 8) : la racine, puis sa page. */
+function identifiantsDeTest() {
+  let k = 0;
+  return () => ['nouvelle-racine', 'nouvelle-page'][k++] ?? `id-${k}`;
+}
+
 function monter(contenu: unknown = JSON.parse(JSON.stringify(documentExemple))) {
   const depot = new DepotMemoire(contenu);
   const service = new EditeurApplicatif(catalogue, new GenerateurSequentiel(), depot);
@@ -39,7 +46,7 @@ function monter(contenu: unknown = JSON.parse(JSON.stringify(documentExemple))) 
   const telecharger = vi.fn();
   const telechargerUnFichier = vi.fn();
   const vue = render(
-    <Editeur service={service} nouvelId={() => 'nouvelle-racine'} telecharger={telecharger} telechargerUnFichier={telechargerUnFichier} />,
+    <Editeur service={service} nouvelId={identifiantsDeTest()} telecharger={telecharger} telechargerUnFichier={telechargerUnFichier} />,
   );
   return { service, depot, utilisateur, vue, telecharger, telechargerUnFichier };
 }
@@ -239,13 +246,13 @@ describe('Persistance et historique', () => {
 
   it('un document corrompu dans le stockage est ignoré au démarrage', () => {
     monter({ versionMetamodele: 1, racineId: 'x', noeuds: { x: 'cassé' } });
-    expect(Object.keys(jsonAffiche().noeuds)).toEqual(['n1']);
+    expect(Object.keys(jsonAffiche().noeuds)).toEqual(['n1', 'n2']); // une Application et sa page (phase 8)
   });
 
   it('« Nouveau document » et « Charger l’exemple » passent par la commande remplacer-document', async () => {
     const { utilisateur, service } = monter();
     await utilisateur.click(screen.getByRole('button', { name: 'Nouveau document' }));
-    expect(Object.keys(jsonAffiche().noeuds)).toEqual(['nouvelle-racine']);
+    expect(Object.keys(jsonAffiche().noeuds)).toEqual(['nouvelle-racine', 'nouvelle-page']);
     await utilisateur.click(screen.getByRole('button', { name: 'Charger l’exemple' }));
     expect(jsonAffiche()).toEqual(documentExemple);
     expect(service.peutAnnuler()).toBe(true);
@@ -543,10 +550,11 @@ describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
 });
 
 describe('Phase 5 — zone libre : on pose les éléments où l’on veut', () => {
-  it('« Nouveau document » : la racine est une Zone libre', async () => {
+  it('« Nouveau document » : une Application et sa page d’accueil, qui place librement (phase 8)', async () => {
     const { utilisateur } = monter();
     await utilisateur.click(screen.getByRole('button', { name: 'Nouveau document' }));
-    expect(jsonAffiche().noeuds['nouvelle-racine']?.composant).toBe('ZoneLibre');
+    expect(jsonAffiche().noeuds['nouvelle-racine']?.composant).toBe('Application');
+    expect(jsonAffiche().noeuds['nouvelle-page']?.composant).toBe('Page');
   });
 
   it('un clic dans la palette ajoute en cascade (16, 16), puis (16, 60)…', async () => {
@@ -699,5 +707,125 @@ describe('Phase 7 — redimensionner en tirant', () => {
     expect(screen.getByLabelText('Largeur (px)')).toBeTruthy();
     expect(screen.getByLabelText('Hauteur (px)')).toBeTruthy();
     expect(screen.getByText(/0 = taille automatique/)).toBeTruthy();
+  });
+});
+
+describe('Phase 8 — plusieurs pages et navigation', () => {
+  const site = () => JSON.parse(JSON.stringify(documentSite)) as DocumentPivot;
+  const onglet = (nom: RegExp) => screen.getByRole('tab', { name: nom });
+
+  it('un document sans pages n’a pas de barre de pages', () => {
+    monter();
+    expect(screen.queryByRole('tablist', { name: 'Pages de l’application' })).toBeNull();
+  });
+
+  it('le site : un onglet par page ; le canevas n’affiche QUE la page courante', () => {
+    monter(site());
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Accueil/', 'Services/services', 'Contact/contact']);
+    expect(onglet(/Accueil/).getAttribute('aria-selected')).toBe('true');
+    expect(elementCanevas('a-bouton')).not.toBeNull();
+    expect(elementCanevas('c-champ')).toBeNull(); // sur la page Contact
+  });
+
+  it('cliquer un onglet affiche la page et la sélectionne (titre, chemin dans le panneau)', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(onglet(/Contact/));
+    expect(elementCanevas('c-champ')).not.toBeNull();
+    expect(elementCanevas('a-bouton')).toBeNull();
+    expect((screen.getByLabelText(/^Chemin \(adresse\)/) as HTMLInputElement).value).toBe('/contact');
+  });
+
+  it('« + Page » ajoute une page au chemin libre et l’affiche', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(screen.getByRole('button', { name: '+ Page' }));
+    const nouvelle = Object.values(jsonAffiche().noeuds).find((n) => n.proprietes['chemin'] === '/page-2');
+    expect(nouvelle).toMatchObject({ composant: 'Page', parentId: 'site', proprietes: { titre: 'Page 2' } });
+    expect(onglet(/Page 2/).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('la palette ajoute dans la PAGE affichée (jamais dans l’Application) ; ni Page ni Application dans la palette', async () => {
+    const { utilisateur } = monter(site());
+    expect(screen.queryByRole('button', { name: '+ Page' })).not.toBeNull(); // c'est le bouton de la barre
+    expect(within(document.querySelector('.palette') as HTMLElement).queryByRole('button', { name: /Application|^\+ Page$/ })).toBeNull();
+    await utilisateur.click(onglet(/Services/));
+    await utilisateur.click(canevas()); // désélectionner
+    await utilisateur.click(screen.getByRole('button', { name: '+ Badge' }));
+    const badge = Object.values(jsonAffiche().noeuds).find((n) => n.composant === 'Badge');
+    expect(badge?.parentId).toBe('p-services');
+  });
+
+  it('sélectionner dans l’arbre un élément d’une autre page affiche cette page', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(document.querySelector('[data-arbre-id="c-retour"]') as HTMLElement);
+    expect(onglet(/Contact/).getAttribute('aria-selected')).toBe('true');
+    expect(elementCanevas('c-retour')).not.toBeNull();
+  });
+
+  it('en APERÇU, un bouton vers une page l’affiche ; un lien aussi', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Découvrir nos services' }));
+    expect(elementCanevas('s-titre')).not.toBeNull();
+    await utilisateur.click(within(canevas()).getByRole('link', { name: 'Contact' }));
+    expect(elementCanevas('c-champ')).not.toBeNull();
+  });
+
+  it('en ÉDITION, cliquer un bouton le sélectionne, sans changer de page', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(elementCanevas('a-bouton'));
+    expect(elementCanevas('a-bouton')).not.toBeNull();
+    expect(screen.getByLabelText('Aller à la page (au clic)')).toBeTruthy();
+  });
+
+  it('le panneau propose les pages pour « Aller à la page »', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(elementCanevas('a-bouton'));
+    const liste = screen.getByLabelText('Aller à la page (au clic)') as HTMLSelectElement;
+    expect([...liste.options].map((o) => o.textContent)).toEqual(['(aucune)', 'Accueil (/)', 'Services (/services)', 'Contact (/contact)']);
+    await utilisateur.selectOptions(liste, 'p-contact');
+    expect(jsonAffiche().noeuds['a-bouton']?.proprietes['versPage']).toBe('p-contact');
+  });
+
+  it('supprimer une page vide les références vers elle ; la dernière page ne se supprime pas', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(onglet(/Services/));
+    await utilisateur.click(screen.getByRole('button', { name: 'Supprimer' }));
+    expect(jsonAffiche().noeuds['a-bouton']?.proprietes['versPage']).toBe('');
+    await utilisateur.click(onglet(/Contact/));
+    await utilisateur.click(screen.getByRole('button', { name: 'Supprimer' }));
+    await utilisateur.click(onglet(/Accueil/));
+    expect((screen.getByRole('button', { name: 'Supprimer' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('chemin déjà pris : refusé, avec un message clair', async () => {
+    const { utilisateur } = monter(site());
+    await utilisateur.click(onglet(/Contact/));
+    fireEvent.change(screen.getByLabelText(/^Chemin \(adresse\)/), { target: { value: '/services' } });
+    expect(screen.getByRole('alert').textContent).toContain('VALEUR_EN_DOUBLE');
+    expect(jsonAffiche().noeuds['p-contact']?.proprietes['chemin']).toBe('/contact'); // inchangé
+  });
+});
+
+describe('Phase 8 — saisie d’un chemin (brouillon)', () => {
+  it('on peut TAPER un nouveau chemin en passant par des valeurs intermédiaires invalides', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(screen.getByRole('tab', { name: /Contact/ }));
+    const chemin = screen.getByLabelText(/^Chemin \(adresse\)/) as HTMLInputElement;
+    await utilisateur.clear(chemin); // « » : forme invalide, refusée… mais le champ reste vide
+    expect(chemin.value).toBe('');
+    await utilisateur.type(chemin, '/aide'); // « / » est pris par l'accueil : refusé, puis « /a »… accepté
+    expect(chemin.value).toBe('/aide');
+    expect(jsonAffiche().noeuds['p-contact']?.proprietes['chemin']).toBe('/aide');
+  });
+
+  it('en quittant le champ sur une valeur refusée, il reprend la valeur du modèle', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(screen.getByRole('tab', { name: /Contact/ }));
+    const chemin = screen.getByLabelText(/^Chemin \(adresse\)/) as HTMLInputElement;
+    await utilisateur.clear(chemin);
+    await utilisateur.type(chemin, '/');
+    expect(screen.getByRole('alert').textContent).toContain('VALEUR_EN_DOUBLE');
+    await utilisateur.tab();
+    expect(chemin.value).toBe('/contact');
   });
 });

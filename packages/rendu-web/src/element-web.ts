@@ -70,6 +70,12 @@ export type ElementWeb = {
   readonly interne?: readonly ElementWeb[];
   /** Si présent, chaque enfant du modèle est placé dans cet élément (les `<li>` d'une Liste). */
   readonly enveloppe?: { readonly balise: Balise; readonly style: StyleWeb };
+  /**
+   * Phase 8 : au clic, aller à la page de ce CHEMIN (« /contact »). Chaque cible
+   * l'exprime à sa façon : `onClick` en React, `@click` en Vue, changement de page
+   * dans l'aperçu du canevas.
+   */
+  readonly navigation?: string;
 };
 
 export type NoeudWeb = ElementWeb & {

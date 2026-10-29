@@ -16,8 +16,9 @@ export function texteVue(texte: string): string {
   return echapperHtml(texte).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
 }
 
-function attributs(e: ElementWeb): string[] {
-  const liste: string[] = [];
+function attributs(e: ElementWeb, enPlus: readonly string[] = []): string[] {
+  // `enPlus` : directives propres à cet élément (le v-if d'une page, phase 8).
+  const liste: string[] = [...enPlus];
   if (e.balise === 'button') liste.push('type="button"');
   if (e.desactive === true) liste.push('disabled');
   // Les attributs gardent leur nom HTML. Un attribut n'est jamais interpolé par Vue
@@ -25,6 +26,8 @@ function attributs(e: ElementWeb): string[] {
   for (const [nom, valeur] of Object.entries(e.attributs ?? {})) {
     liste.push(valeur === true ? nom : `${nom}="${echapperHtml(String(valeur))}"`);
   }
+  // Phase 8 : au clic, aller à une autre page (un lien a déjà son adresse « #/… »).
+  if (e.navigation !== undefined && e.balise !== 'a') liste.push(`@click="naviguer('${echapperHtml(e.navigation.replace(/'/g, "\\'"))}')"`);
   if (Object.keys(e.style).length > 0) liste.push(`style="${echapperHtml(styleEnLigne(e.style))}"`);
   return liste;
 }
@@ -34,13 +37,13 @@ function attributs(e: ElementWeb): string[] {
  * Le texte reste TOUJOURS collé aux balises (>texte</p>) : avec des retours à la ligne
  * autour, Vue garderait des espaces en début et en fin de texte.
  */
-export function lignesTemplate(n: NoeudWeb, niveau: number): string[] {
-  return lignesElement(n, n.enfants, niveau);
+export function lignesTemplate(n: NoeudWeb, niveau: number, enPlus: readonly string[] = []): string[] {
+  return lignesElement(n, n.enfants, niveau, enPlus);
 }
 
-function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau: number): string[] {
+function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau: number, enPlus: readonly string[] = []): string[] {
   const ind = INDENTATION.repeat(niveau);
-  const liste = attributs(e);
+  const liste = attributs(e, enPlus);
   const ouvrante = `<${e.balise}${liste.map((a) => ` ${a}`).join('')}`;
   const ouvranteLongue = [`${ind}<${e.balise}`, ...liste.map((a) => `${ind}${INDENTATION}${a}`)];
 

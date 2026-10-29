@@ -13,6 +13,10 @@ type Props = {
    */
   attachees?: { readonly parent: string; readonly proprietes: readonly DefinitionPropriete[] } | undefined;
   estRacine: boolean;
+  /** Phase 8 : on ne supprime pas la dernière page d'une application. */
+  supprimable?: boolean;
+  /** Phase 8 : les nœuds qu'une propriété RÉFÉRENCE peut viser (les pages, pour versPage). */
+  cibles?: (composant: string) => readonly { id: string; libelle: string }[];
   onModifier: (nom: string, valeur: ValeurPropriete) => void;
   onSupprimer: () => void;
   /** Déplacer d'un rang parmi les frères (−1 = monter, +1 = descendre) ; absent = impossible. */
@@ -20,7 +24,7 @@ type Props = {
   onDescendre?: (() => void) | undefined;
 };
 
-export function PanneauProprietes({ noeud, definition, attachees, estRacine, onModifier, onSupprimer, onMonter, onDescendre }: Props) {
+export function PanneauProprietes({ noeud, definition, attachees, estRacine, supprimable = true, cibles, onModifier, onSupprimer, onMonter, onDescendre }: Props) {
   return (
     <div className="proprietes">
       <div className="proprietes-entete">
@@ -31,7 +35,7 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, onM
         <p>Composant absent du catalogue.</p>
       ) : (
         definition.proprietes.map((p) => (
-          <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} onModifier={(v) => onModifier(p.nom, v)} />
+          <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} cibles={cibles} onModifier={(v) => onModifier(p.nom, v)} />
         ))
       )}
       {attachees !== undefined && attachees.proprietes.length > 0 && (
@@ -50,7 +54,13 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, onM
         <button type="button" onClick={onDescendre} disabled={onDescendre === undefined} title="Placer après l’élément suivant">
           ↓ Descendre
         </button>
-        <button type="button" className="danger" onClick={onSupprimer} disabled={estRacine} title={estRacine ? 'La racine ne peut pas être supprimée' : undefined}>
+        <button
+          type="button"
+          className="danger"
+          onClick={onSupprimer}
+          disabled={estRacine || !supprimable}
+          title={estRacine ? 'La racine ne peut pas être supprimée' : !supprimable ? 'Une application garde au moins une page' : undefined}
+        >
           Supprimer
         </button>
       </div>
@@ -61,25 +71,35 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, onM
 type PropsChamp = {
   definition: DefinitionPropriete;
   valeur: ValeurPropriete | undefined;
+  cibles?: ((composant: string) => readonly { id: string; libelle: string }[]) | undefined;
   onModifier: (valeur: ValeurPropriete) => void;
 };
 
-function Champ({ definition, valeur, onModifier }: PropsChamp) {
+function Champ({ definition, valeur, cibles, onModifier }: PropsChamp) {
   const id = useId();
   let champ;
   switch (definition.type) {
     case 'texte':
-      champ = definition.multiligne ? (
-        <textarea id={id} rows={4} value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)} />
-      ) : (
-        <input id={id} type="text" value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)} />
-      );
+      champ = <ChampTexte id={id} multiligne={definition.multiligne === true} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />;
       break;
     case 'nombre':
       champ = <ChampNombre id={id} valeur={typeof valeur === 'number' ? valeur : definition.defaut} onModifier={onModifier} />;
       break;
     case 'booleen':
       champ = <input id={id} type="checkbox" checked={valeur === true} onChange={(e) => onModifier(e.target.checked)} />;
+      break;
+    case 'reference':
+      // Phase 8 : une liste des nœuds visables (les pages), et « (aucune) ».
+      champ = (
+        <select id={id} value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)}>
+          <option value="">(aucune)</option>
+          {(cibles?.(definition.cible) ?? []).map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.libelle}
+            </option>
+          ))}
+        </select>
+      );
       break;
     case 'choix':
       champ = (
@@ -131,5 +151,32 @@ function ChampNombre({ id, valeur, onModifier }: { id: string; valeur: number; o
         }
       }}
     />
+  );
+}
+
+/**
+ * Phase 8 : champ texte avec un BROUILLON local, comme ChampNombre. Chaque frappe
+ * envoie la commande ; si elle est refusée (chemin déjà pris, forme invalide), le
+ * brouillon RESTE affiché avec le message d'erreur, au lieu de revenir en arrière :
+ * sinon on ne pourrait pas passer par une valeur intermédiaire invalide (« / »
+ * pendant qu'on tape « /aide »). En quittant le champ, il reprend la valeur du modèle.
+ */
+function ChampTexte({ id, multiligne, valeur, onModifier }: { id: string; multiligne: boolean; valeur: string; onModifier: (v: string) => void }) {
+  const [brouillon, setBrouillon] = useState(valeur);
+  const [valeurConnue, setValeurConnue] = useState(valeur);
+  // Le document a changé ailleurs (commande acceptée, annuler, JSON) : on resynchronise.
+  if (valeur !== valeurConnue) {
+    setValeurConnue(valeur);
+    setBrouillon(valeur);
+  }
+  const changer = (v: string) => {
+    setBrouillon(v);
+    onModifier(v);
+  };
+  const quitter = () => setBrouillon(valeur);
+  return multiligne ? (
+    <textarea id={id} rows={4} value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
+  ) : (
+    <input id={id} type="text" value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
   );
 }

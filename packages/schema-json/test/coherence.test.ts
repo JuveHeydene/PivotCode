@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { EditeurApplicatif } from '@plateforme/noyau';
 import type { DepotDocument, DocumentPivot } from '@plateforme/noyau';
-import { documentVitrine } from '@plateforme/rendu-web';
+import { documentSite, documentVitrine } from '@plateforme/rendu-web';
 import { catalogue, codesNoyau, copie, schemaAccepte } from './outils';
 
 /** Défauts que le schéma SAIT exprimer (forme, composant, propriétés, enfants interdits). */
@@ -85,5 +85,43 @@ describe('propriété 2 : sur des documents CORROMPUS au hasard, le schéma et l
       }),
       { numRuns: 1000 },
     );
+  });
+});
+
+describe('propriété 3 (phase 8) : sur le SITE corrompu, schéma et noyau restent cohérents', () => {
+  const idsSite = Object.keys(documentSite.noeuds);
+  const corruption = fc.oneof(
+    fc.record({ k: fc.constant('chemin' as const), page: fc.constantFrom('p-accueil', 'p-services', 'p-contact'), valeur: fc.constantFrom('/', '/services', '/contact', '/autre', 'sans-barre', '/A B', '') }),
+    fc.record({ k: fc.constant('lien' as const), noeud: fc.constantFrom('a-bouton', 's-bouton', 'c-retour', 'p-accueil-l-contact'), vers: fc.constantFrom(...idsSite, '', 'fantome') }),
+    fc.record({ k: fc.constant('composant' as const), noeud: fc.constantFrom(...idsSite), composant: fc.constantFrom('Page', 'Application', 'Conteneur', 'Texte') }),
+    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 2 }) }),
+  );
+  type Mutable = { versionMetamodele: unknown; noeuds: Record<string, Record<string, unknown> & { proprietes: Record<string, unknown> }> };
+
+  it('défaut exprimable ⇒ le schéma refuse ; schéma refuse ⇒ le noyau refuse aussi', () => {
+    const compte = { deux: 0, aucun: 0, noyauSeul: 0 };
+    fc.assert(
+      fc.property(fc.array(corruption, { minLength: 1, maxLength: 3 }), (corruptions) => {
+        const d = copie(documentSite) as unknown as Mutable;
+        for (const c of corruptions) {
+          if (c.k === 'version') d.versionMetamodele = c.version;
+          else if (c.k === 'chemin') d.noeuds[c.page]!.proprietes['chemin'] = c.valeur;
+          else if (c.k === 'lien') d.noeuds[c.noeud]!.proprietes['versPage'] = c.vers;
+          else d.noeuds[c.noeud]!['composant'] = c.composant;
+        }
+        const accepte = schemaAccepte(d);
+        const codes = codesNoyau(d as unknown as DocumentPivot);
+        if (codes.some((code) => EXPRIMABLES.has(code))) expect(accepte).toBe(false);
+        if (!accepte) expect(codes.length).toBeGreaterThan(0);
+        if (!accepte) compte.deux++;
+        else if (codes.length === 0) compte.aucun++;
+        else compte.noyauSeul++;
+      }),
+      { numRuns: 1000 },
+    );
+    // Chaque catégorie est exercée : sinon le test ne prouverait rien (D67).
+    expect(compte.deux).toBeGreaterThan(100);
+    expect(compte.aucun).toBeGreaterThan(50);
+    expect(compte.noyauSeul).toBeGreaterThan(50);
   });
 });

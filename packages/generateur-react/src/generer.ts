@@ -1,8 +1,9 @@
 // Générateur React : modèle pivot (PIM) → projet Vite + React complet.
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
+import { pagesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, CSS_DE_BASE, echapperHtml, nomDePaquet } from '@plateforme/rendu-web';
-import { lignesJsx } from './jsx';
+import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet } from '@plateforme/rendu-web';
+import { chaineJs, lignesJsx } from './jsx';
 
 export type FichierGenere = { readonly chemin: string; readonly contenu: string };
 
@@ -22,8 +23,10 @@ export const VERSIONS_REACT = {
 const ENTETE = `// Fichier généré par la plateforme low-code à partir du modèle pivot.
 // Ne pas le modifier à la main : le régénérer depuis l'éditeur.`;
 
-/** Le composant App.jsx, qui affiche la page. */
+/** Le composant App.jsx, qui affiche la page (ou les pages, phase 8). */
 export function genererApp(document: DocumentPivot, catalogue: Catalogue): string {
+  const pages = pagesDuDocument(document);
+  if (pages.length > 0) return genererAppPages(document, catalogue, pages.map((p) => p.id));
   const arbre = arbreWeb(document, catalogue, { inconnu: 'erreur' });
   return [
     ENTETE,
@@ -32,6 +35,53 @@ export function genererApp(document: DocumentPivot, catalogue: Catalogue): strin
     ...lignesJsx(arbre, 2),
     '  );',
     '}',
+    '',
+  ].join('\n');
+}
+
+/**
+ * Phase 8 : une application de plusieurs pages. Une fonction par page, et une
+ * navigation par l'ADRESSE (« #/contact ») : aucune bibliothèque, le bouton
+ * « précédent » du navigateur fonctionne, et une page peut être mise en favori.
+ * La première page est la page d'accueil (et la page par défaut).
+ */
+function genererAppPages(document: DocumentPivot, catalogue: Catalogue, pages: readonly string[]): string {
+  const chemins = pages.map((id) => String(document.noeuds[id]?.proprietes['chemin'] ?? '/'));
+  const fonctions = pages.flatMap((id, i) => [
+    '',
+    `/** Page « ${String(document.noeuds[id]?.proprietes['titre'] ?? '')} » (${chemins[i]}). */`,
+    `function Page${i + 1}({ naviguer }) {`,
+    '  return (',
+    ...lignesJsx(arbreWebPage(document, catalogue, id, { inconnu: 'erreur' }), 2),
+    '  );',
+    '}',
+  ]);
+  return [
+    ENTETE,
+    "import { useEffect, useState } from 'react';",
+    '',
+    '/** Le chemin de la page affichée, lu dans l’adresse (#/contact). */',
+    'function cheminActuel() {',
+    "  return window.location.hash.slice(1) || '/';",
+    '}',
+    '',
+    'export default function App() {',
+    '  const [chemin, setChemin] = useState(cheminActuel);',
+    '  useEffect(() => {',
+    '    const suivre = () => setChemin(cheminActuel());',
+    "    window.addEventListener('hashchange', suivre);",
+    "    return () => window.removeEventListener('hashchange', suivre);",
+    '  }, []);',
+    '  const naviguer = (vers) => {',
+    '    window.location.hash = vers;',
+    '  };',
+    '  switch (chemin) {',
+    ...pages.slice(1).flatMap((_, k) => [`    case ${chaineJs(chemins[k + 1] ?? '/')}:`, `      return <Page${k + 2} naviguer={naviguer} />;`]),
+    '    default:',
+    '      return <Page1 naviguer={naviguer} />;',
+    '  }',
+    '}',
+    ...fonctions,
     '',
   ].join('\n');
 }

@@ -22,6 +22,13 @@ export type DefinitionPropriete =
       readonly defaut: string;
       /** Texte sur plusieurs lignes (une valeur par ligne : options, lignes d'un tableau…). */
       readonly multiligne?: boolean;
+      /** Phase 8 : forme imposée (expression régulière), par exemple un chemin « /contact ». */
+      readonly motif?: string;
+      /**
+       * Phase 8 : la valeur doit être UNIQUE parmi les nœuds du même composant
+       * (deux pages ne peuvent pas avoir le même chemin). Règle GLOBALE (R10).
+       */
+      readonly unique?: boolean;
     })
   | (BasePropriete & {
       readonly type: 'nombre';
@@ -35,10 +42,16 @@ export type DefinitionPropriete =
       readonly type: 'choix';
       readonly defaut: string;
       readonly choix: readonly string[];
-    });
+    })
+  /**
+   * Phase 8 : une RÉFÉRENCE vers un autre nœud, d'un composant donné (`cible`) :
+   * la valeur est son identifiant, ou '' (aucun). Exemple : le bouton « Contact »
+   * mène à la page `p-contact`. Règle RÉFÉRENTIELLE (R9) : le nœud doit exister.
+   */
+  | (BasePropriete & { readonly type: 'reference'; readonly cible: string; readonly defaut: '' });
 
 /** Rubrique de la palette (phase 5). */
-export type Categorie = 'conteneurs' | 'typographie' | 'formulaires' | 'actions' | 'donnees' | 'structure';
+export type Categorie = 'conteneurs' | 'typographie' | 'formulaires' | 'actions' | 'donnees' | 'structure' | 'application';
 
 /**
  * Une VARIANTE est une entrée de palette supplémentaire pour un même composant,
@@ -64,7 +77,29 @@ export type DefinitionComposant = {
    */
   readonly proprietesEnfants?: readonly DefinitionPropriete[];
   readonly variantes?: readonly Variante[];
+  /**
+   * Phase 8 : RÈGLES D'IMBRICATION. `enfantsPermis` : les seuls composants que
+   * ce composant accepte comme enfants (absent = tous ceux qui l'acceptent).
+   * `parentsPermis` : les seuls parents possibles ([] = racine seulement ;
+   * absent = n'importe quel conteneur, ou la racine).
+   */
+  readonly enfantsPermis?: readonly string[];
+  readonly parentsPermis?: readonly string[];
 };
+
+/** Ce parent peut-il recevoir cet enfant ? (accepteEnfants, enfantsPermis, parentsPermis) */
+export function enfantPermis(parent: DefinitionComposant, enfant: DefinitionComposant): boolean {
+  return (
+    parent.accepteEnfants &&
+    (parent.enfantsPermis === undefined || parent.enfantsPermis.includes(enfant.nom)) &&
+    (enfant.parentsPermis === undefined || enfant.parentsPermis.includes(parent.nom))
+  );
+}
+
+/** Ce composant peut-il être la racine d'un document ? (une Page ne le peut pas) */
+export function racinePermise(definition: DefinitionComposant): boolean {
+  return definition.parentsPermis === undefined || definition.parentsPermis.length === 0;
+}
 
 /** Une propriété trouvée pour un nœud : la sienne, ou une propriété attachée par son parent. */
 export type ProprieteTrouvee = { readonly definition: DefinitionPropriete; readonly attachee: boolean };
@@ -100,6 +135,15 @@ export class Catalogue {
         if (nomsAttaches.has(p.nom)) {
           throw new Error(`Catalogue : « ${definition.nom}.${p.nom} » porte le nom d'une propriété attachée.`);
         }
+      }
+      // Phase 8 : les noms cités par les règles d'imbrication et les références existent.
+      const cites = [
+        ...(definition.enfantsPermis ?? []),
+        ...(definition.parentsPermis ?? []),
+        ...definition.proprietes.flatMap((p) => (p.type === 'reference' ? [p.cible] : [])),
+      ];
+      for (const nom of cites) {
+        if (!parNom.has(nom)) throw new Error(`Catalogue : « ${definition.nom} » cite un composant inconnu : « ${nom} ».`);
       }
       // Les variantes ne peuvent utiliser que des propriétés existantes, avec des valeurs permises.
       for (const v of definition.variantes ?? []) {
@@ -173,7 +217,14 @@ function indexer(proprietaire: string, liste: readonly DefinitionPropriete[]): R
 export function verifierValeur(definition: DefinitionPropriete, valeur: unknown): string | null {
   switch (definition.type) {
     case 'texte':
-      return typeof valeur === 'string' ? null : 'un texte est attendu';
+      if (typeof valeur !== 'string') return 'un texte est attendu';
+      if (definition.motif !== undefined && !new RegExp(definition.motif).test(valeur)) {
+        return `forme non respectée (attendu : ${definition.motif})`;
+      }
+      return null;
+    case 'reference':
+      // Ici, seulement la forme : l'existence du nœud visé est une règle du DOCUMENT (R9).
+      return typeof valeur === 'string' ? null : 'un identifiant (texte) est attendu';
     case 'nombre':
       // NaN et Infinity sont exclus : JSON.stringify les transformerait en null.
       if (typeof valeur !== 'number' || !Number.isFinite(valeur)) return 'un nombre fini est attendu';

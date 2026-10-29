@@ -29,31 +29,41 @@ const intention = fc.oneof(
   { weight: 1, arbitrary: fc.record({ k: fc.constant('modifier' as const), cible: fc.nat(), propriete: fc.nat(), valeur: fc.oneof(fc.string({ maxLength: 8 }), fc.integer({ min: -5, max: 40 }), fc.boolean(), fc.constantFrom('primaire', 'centre', 'ligne', 'grand')) }) },
   // Modification avec une valeur VALIDE pour le type de la propriété (sinon presque tout serait refusé).
   { weight: 2, arbitrary: fc.record({ k: fc.constant('modifierValide' as const), cible: fc.nat(), propriete: fc.nat(), choix: fc.nat(), texte: fc.string({ maxLength: 8 }), nombre: fc.integer({ min: 0, max: 40 }) }) },
+  // Phase 8 : une nouvelle page, avec un chemin pris dans un PETIT ensemble (donc souvent déjà pris).
+  { weight: 1, arbitrary: fc.record({ k: fc.constant('page' as const), chemin: fc.constantFrom('/', '/contact', '/a', '/b', '/c') }) },
+  // Phase 8 : un bouton qui mène à un nœud pris au hasard (une page : accepté ; autre chose : refusé).
+  { weight: 1, arbitrary: fc.record({ k: fc.constant('lier' as const), cible: fc.nat(), vers: fc.nat() }) },
 );
 
 /**
  * Document de départ RICHE, construit par des commandes (donc valide) : des conteneurs
  * imbriqués, pour que les déplacements (et les tentatives de cycle) soient fréquents.
- *   racine ─ A(Conteneur) ─ B(Conteneur) ─ C(Conteneur) ─ Texte
- *          ├ Bouton           └ Texte
- *          └ D(Conteneur) ─ Bouton
+ *   Application ─ Accueil ─ A(Conteneur) ─ B(Conteneur) ─ C(Conteneur) ─ Texte
+ *               │         │                └ Texte
+ *               │         └ Bouton (→ Contact)
+ *               └ Contact ─ D(Conteneur) ─ Bouton
  */
 function documentDeDepart(nouvelId: () => string): DocumentPivot {
   let doc = creerDocumentInitial(catalogue, nouvelId);
-  const ajouter = (parentId: string, composant: string): string => {
-    const r = appliquerCommande(doc, { type: 'ajouter-noeud', parentId, composant }, catalogue, nouvelId);
+  const ajouter = (parentId: string, composant: string, proprietes?: Record<string, ValeurPropriete>): string => {
+    const r = appliquerCommande(doc, { type: 'ajouter-noeud', parentId, composant, ...(proprietes ? { proprietes } : {}) }, catalogue, nouvelId);
     if (!r.succes) throw new Error('départ invalide');
     doc = r.document;
     const e = r.evenements[0];
     return e?.type === 'noeud-ajoute' ? e.id : '';
   };
-  const a = ajouter(doc.racineId, 'Conteneur');
+  // Phase 8 : la racine est une Application ; le contenu va dans sa page d'accueil.
+  // Une seconde page, et un bouton qui y mène : les suppressions au hasard exercent
+  // alors le vidage des références (et les ajouts de pages, l'unicité des chemins).
+  const accueil = doc.noeuds[doc.racineId]!.enfants[0]!;
+  const contact = ajouter(doc.racineId, 'Page', { titre: 'Contact', chemin: '/contact' });
+  const a = ajouter(accueil, 'Conteneur');
   const b = ajouter(a, 'Conteneur');
   const c = ajouter(b, 'Conteneur');
   ajouter(c, 'Texte');
   ajouter(b, 'Texte');
-  ajouter(doc.racineId, 'Bouton');
-  const d = ajouter(doc.racineId, 'Conteneur');
+  ajouter(accueil, 'Bouton', { versPage: contact });
+  const d = ajouter(contact, 'Conteneur');
   ajouter(d, 'Bouton');
   return doc;
 }
@@ -79,6 +89,13 @@ function versCommande(doc: DocumentPivot, i: Intention): Commande {
       const noeud = doc.noeuds[choisir(i.cible)]!;
       const props = catalogue.trouver(noeud.composant)!.proprietes;
       return { type: 'modifier-propriete', id: noeud.id, nom: props[i.propriete % props.length]!.nom, valeur: i.valeur as ValeurPropriete };
+    }
+    case 'page':
+      return { type: 'ajouter-noeud', parentId: doc.racineId, composant: 'Page', proprietes: { titre: 'P', chemin: i.chemin } };
+    case 'lier': {
+      const boutons = ids.filter((id) => doc.noeuds[id]!.composant === 'Bouton');
+      const bouton = boutons.length === 0 ? choisir(i.cible) : boutons[i.cible % boutons.length]!;
+      return { type: 'modifier-propriete', id: bouton, nom: 'versPage', valeur: choisir(i.vers) };
     }
     case 'modifierValide': {
       const noeud = doc.noeuds[choisir(i.cible)]!;

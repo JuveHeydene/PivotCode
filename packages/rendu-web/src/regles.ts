@@ -19,11 +19,19 @@ export class Lecteur {
   readonly #noeud: Noeud;
   readonly #catalogue: Catalogue;
   readonly #composantParent: string | undefined;
+  readonly #contexte: ContexteRendu;
 
-  constructor(noeud: Noeud, catalogue: Catalogue, composantParent?: string) {
+  constructor(noeud: Noeud, catalogue: Catalogue, composantParent?: string, contexte: ContexteRendu = {}) {
     this.#noeud = noeud;
     this.#catalogue = catalogue;
     this.#composantParent = composantParent;
+    this.#contexte = contexte;
+  }
+
+  /** Phase 8 : le chemin de la page visée par une référence (`versPage`), ou undefined. */
+  cheminVise(nom: string): string | undefined {
+    const id = this.texte(nom);
+    return id === '' ? undefined : this.#contexte.cheminDePage?.(id);
   }
 
   get id(): NoeudId {
@@ -57,6 +65,12 @@ export class Lecteur {
       .filter((ligne) => ligne !== '');
   }
 }
+
+/** Ce que le rendu sait du DOCUMENT, au-delà du nœud lu (phase 8). */
+export type ContexteRendu = {
+  /** Le chemin d'une page à partir de son identifiant (« p-contact » → « /contact »). */
+  readonly cheminDePage?: (id: NoeudId) => string | undefined;
+};
 
 const px = (n: number): string => `${n}px`;
 const couleur = (nom: string): string => PALETTE[nom] ?? PALETTE['neutre'] ?? '#000000';
@@ -152,6 +166,16 @@ const regles: Readonly<Record<string, Regle>> = {
     },
   }),
 
+  // Phase 8 : l'application contient ses pages. Le canevas et les générateurs
+  // affichent UNE page à la fois ; cette règle ne sert que si l'on rend tout le document.
+  Application: () => ({ balise: 'div', style: { display: 'flex', flexDirection: 'column', gap: '24px' } }),
+
+  // Une page place ses enfants librement, comme une Zone libre.
+  Page: (l) => ({
+    balise: 'div',
+    style: { position: 'relative', minHeight: px(l.nombre('hauteur')), ...decor(l) },
+  }),
+
   ZoneLibre: (l) => ({
     balise: 'div',
     style: {
@@ -223,21 +247,30 @@ const regles: Readonly<Record<string, Regle>> = {
     };
   },
 
-  Lien: (l) => ({
-    balise: 'a',
-    texte: l.texte('texte'),
-    attributs: {
-      href: l.texte('adresse'),
-      ...(l.booleen('nouvelOnglet') ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
-    },
-    style: {
-      margin: px(l.nombre('marge')),
-      fontSize: '1rem',
-      color: couleur(l.texte('couleur')),
-      textDecoration: l.booleen('souligne') ? 'underline' : 'none',
-      cursor: 'pointer',
-    },
-  }),
+  Lien: (l) => {
+    // Phase 8 : un lien vers une PAGE de l'application est une adresse interne « #/contact »
+    // (elle fonctionne sans JavaScript, et le bouton « précédent » du navigateur la suit).
+    const page = l.cheminVise('versPage');
+    return {
+      balise: 'a',
+      texte: l.texte('texte'),
+      ...(page === undefined ? {} : { navigation: page }),
+      attributs:
+        page !== undefined
+          ? { href: `#${page}` }
+          : {
+              href: l.texte('adresse'),
+              ...(l.booleen('nouvelOnglet') ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+            },
+      style: {
+        margin: px(l.nombre('marge')),
+        fontSize: '1rem',
+        color: couleur(l.texte('couleur')),
+        textDecoration: l.booleen('souligne') ? 'underline' : 'none',
+        cursor: 'pointer',
+      },
+    };
+  },
 
   // ======================= Formulaires =======================
   ChampTexte: (l) => {
@@ -329,10 +362,12 @@ const regles: Readonly<Record<string, Regle>> = {
     const c = couleur(l.texte('couleur'));
     const plein = l.texte('variante') !== 'secondaire';
     const desactive = l.booleen('desactive');
+    const page = l.cheminVise('versPage');
     return {
       balise: 'button',
       texte: l.texte('libelle'),
       desactive,
+      ...(page === undefined ? {} : { navigation: page }),
       style: {
         margin: px(l.nombre('marge')),
         padding: '6px 14px',
@@ -574,19 +609,23 @@ const regles: Readonly<Record<string, Regle>> = {
  * Règles de PLACEMENT : comment un parent place chacun de ses enfants, à partir
  * des propriétés qu'il leur ATTACHE (phase 5). La Zone libre lit x et y.
  */
+/** Position et taille d'un enfant : propriétés attachées x, y, largeurCadre, hauteurCadre. */
+const placementLibre = (enfant: Lecteur): StyleWeb => {
+  // Phase 7 : une taille de cadre (0 = taille naturelle de l'élément).
+  const largeur = enfant.nombre('largeurCadre');
+  const hauteur = enfant.nombre('hauteurCadre');
+  return {
+    position: 'absolute',
+    left: px(enfant.nombre('x')),
+    top: px(enfant.nombre('y')),
+    ...(largeur > 0 ? { width: px(largeur) } : {}),
+    ...(hauteur > 0 ? { height: px(hauteur) } : {}),
+  };
+};
+
 const placements: Readonly<Record<string, (enfant: Lecteur) => StyleWeb>> = {
-  ZoneLibre: (enfant) => {
-    // Phase 7 : une taille de cadre (0 = taille naturelle de l'élément).
-    const largeur = enfant.nombre('largeurCadre');
-    const hauteur = enfant.nombre('hauteurCadre');
-    return {
-      position: 'absolute',
-      left: px(enfant.nombre('x')),
-      top: px(enfant.nombre('y')),
-      ...(largeur > 0 ? { width: px(largeur) } : {}),
-      ...(hauteur > 0 ? { height: px(hauteur) } : {}),
-    };
-  },
+  ZoneLibre: placementLibre,
+  Page: placementLibre, // phase 8
 };
 
 /** Vrai si une règle de rendu web existe pour ce composant. */
@@ -598,10 +637,10 @@ export function aUneRegle(composant: string): boolean {
  * Traduit UN nœud en élément web, ou `null` si aucune règle n'existe pour son composant.
  * `composantParent` permet d'appliquer le placement décidé par le parent.
  */
-export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent?: string): ElementWeb | null {
+export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent?: string, contexte: ContexteRendu = {}): ElementWeb | null {
   const regle = Object.hasOwn(regles, noeud.composant) ? regles[noeud.composant] : undefined;
   if (regle === undefined) return null;
-  const lecteur = new Lecteur(noeud, catalogue, composantParent);
+  const lecteur = new Lecteur(noeud, catalogue, composantParent, contexte);
   const element = regle(lecteur);
   const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
   return placer === undefined ? element : { ...element, style: { ...element.style, ...placer(lecteur) } };

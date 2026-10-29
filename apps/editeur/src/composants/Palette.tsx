@@ -37,7 +37,8 @@ export function Palette({ definitions, onAjouter, glisser }: Props) {
   return (
     <div className="palette">
       {RUBRIQUES.map(([categorie, titre]) => {
-        const liste = definitions.filter((d) => d.categorie === categorie).flatMap(entrees);
+        // Phase 8 : un composant à parent imposé (Application, Page) n'est pas dans la palette.
+        const liste = definitions.filter((d) => d.categorie === categorie && d.parentsPermis === undefined).flatMap(entrees);
         if (liste.length === 0) return null;
         return (
           <div key={categorie} className="palette-rubrique" role="group" aria-label={titre}>

@@ -106,6 +106,8 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
   const sansEnfant = sousElements.length === 0;
   const vide = sansEnfant && contenu === null;
   const attributs = attributsReact(e).map(attributJsx);
+  // Phase 8 : au clic, aller à une autre page (un lien, lui, a déjà son adresse « #/… »).
+  if (e.navigation !== undefined && e.balise !== 'a') attributs.push(`onClick={() => naviguer(${chaineJs(e.navigation)})}`);
   const avecStyle = Object.keys(e.style).length > 0;
 
   // 1. Tentative sur une seule ligne.

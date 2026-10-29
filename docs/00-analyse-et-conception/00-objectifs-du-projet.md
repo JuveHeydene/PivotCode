@@ -91,7 +91,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **5** | **23 composants par rubriques ; zone libre (l'élément reste où on le lâche)** | OG1, OG2, OQ2–OQ4 | P1, P2 | [05-phase-5-composants-et-zone-libre/](../05-phase-5-composants-et-zone-libre/) ✅ |
 | **6** | **Placement fin dans la zone libre** (au pixel, grille en option) | OG1, OQ3 | P2 | [06-phase-6-placement-fin/](../06-phase-6-placement-fin/) ✅ |
 | **7** | **Redimensionner un élément en le tirant** | OG1, OQ3 | P2 | [07-phase-7-redimensionnement/](../07-phase-7-redimensionnement/) ✅ |
-| 8 | **Plusieurs pages et navigation** | OG1, OG2 | P1, P2, P4 | en cours |
+| **8** | **Plusieurs pages et navigation** | OG1, OG2 | P1, P2, P4 | [08-phase-8-pages-et-navigation/](../08-phase-8-pages-et-navigation/) ✅ |
 | 9 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
 | 10 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) ; jetons de design | OG1 | P3 | à venir |
 | 11+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |
