@@ -40,7 +40,14 @@ export const documentSite: DocumentPivot = {
   versionMetamodele: 1,
   racineId: 'site',
   noeuds: {
-    site: { id: 'site', composant: 'Application', proprietes: { nom: 'Atelier Awa' }, parentId: null, enfants: ['p-accueil', 'p-services', 'p-contact'] },
+    // Phase 9 : un THÈME propre à l'application (prune et rose pâle au lieu du bleu et du gris).
+    site: {
+      id: 'site',
+      composant: 'Application',
+      proprietes: { nom: 'Atelier Awa', couleurPrimaire: '#9d174d', couleurClair: '#fdf2f8' },
+      parentId: null,
+      enfants: ['p-accueil', 'p-services', 'p-contact'],
+    },
 
     // ---- Accueil -------------------------------------------------------------
     'p-accueil': {

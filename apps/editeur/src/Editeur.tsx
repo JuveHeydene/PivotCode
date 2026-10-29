@@ -62,6 +62,7 @@ export function Editeur({
   const [pageChoisie, setPageChoisie] = useState<NoeudId | null>(null);
   const pages = pagesDuDocument(document);
   const pageDeLaSelection = selectionId === null ? undefined : pageDuNoeud(document, selectionId);
+  // (Sélectionner l'Application, pour son thème, garde la page affichée.)
   const pageCourante =
     pages.length === 0
       ? undefined
@@ -304,7 +305,9 @@ export function Editeur({
             {apercu ? '✎ Revenir à l’édition' : '👁 Aperçu'}
           </button>
         </div>
-        {pages.length > 0 && <BarrePages pages={pages} pageCourante={pageCourante} onChoisir={choisirPage} onAjouter={ajouterPage} />}
+        {pages.length > 0 && (
+          <BarrePages pages={pages} pageCourante={pageCourante} onChoisir={choisirPage} onAjouter={ajouterPage} onTheme={() => setSelection(document.racineId)} />
+        )}
         <Canevas
           document={document}
           catalogue={catalogue}

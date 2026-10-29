@@ -28,6 +28,12 @@ export class Lecteur {
     this.#contexte = contexte;
   }
 
+  /** Phase 9 : la valeur d'une couleur nommée, selon le thème de l'application (sinon la palette). */
+  couleur(nom: string): string {
+    const palette = this.#contexte.palette ?? PALETTE;
+    return palette[nom] ?? palette['neutre'] ?? PALETTE['neutre'] ?? '#000000';
+  }
+
   /** Phase 8 : le chemin de la page visée par une référence (`versPage`), ou undefined. */
   cheminVise(nom: string): string | undefined {
     const id = this.texte(nom);
@@ -70,10 +76,11 @@ export class Lecteur {
 export type ContexteRendu = {
   /** Le chemin d'une page à partir de son identifiant (« p-contact » → « /contact »). */
   readonly cheminDePage?: (id: NoeudId) => string | undefined;
+  /** Phase 9 : le THÈME de l'application (nom → valeur), à la place de la palette par défaut. */
+  readonly palette?: Readonly<Record<string, string>>;
 };
 
 const px = (n: number): string => `${n}px`;
-const couleur = (nom: string): string => PALETTE[nom] ?? PALETTE['neutre'] ?? '#000000';
 /** Cellules d'une ligne de tableau : séparées par « ; ». */
 const cellules = (ligne: string): string[] => ligne.split(';').map((c) => c.trim());
 
@@ -110,7 +117,7 @@ function decor(l: Lecteur): StyleWeb {
   const fond = l.texte('fond');
   const arrondi = l.nombre('arrondi');
   return {
-    ...(fond !== 'aucun' && fond !== '' ? { backgroundColor: couleur(fond) } : {}),
+    ...(fond !== 'aucun' && fond !== '' ? { backgroundColor: l.couleur(fond) } : {}),
     ...(l.booleen('bordure') ? { border: '1px solid #d8dce3' } : {}),
     ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
   };
@@ -226,7 +233,7 @@ const regles: Readonly<Record<string, Regle>> = {
       margin: px(l.nombre('marge')),
       fontSize: TAILLES[l.texte('taille')] ?? '1rem',
       fontWeight: l.booleen('gras') ? '700' : '400',
-      color: couleur(l.texte('couleur')),
+      color: l.couleur(l.texte('couleur')),
       textAlign: ALIGNEMENT_TEXTE[l.texte('alignementTexte')] ?? 'left',
     },
   }),
@@ -241,7 +248,7 @@ const regles: Readonly<Record<string, Regle>> = {
         fontSize: TAILLES_TITRE[niveau] ?? '1.6rem',
         fontWeight: '700',
         lineHeight: '1.25',
-        color: couleur(l.texte('couleur')),
+        color: l.couleur(l.texte('couleur')),
         textAlign: ALIGNEMENT_TEXTE[l.texte('alignementTexte')] ?? 'left',
       },
     };
@@ -265,7 +272,7 @@ const regles: Readonly<Record<string, Regle>> = {
       style: {
         margin: px(l.nombre('marge')),
         fontSize: '1rem',
-        color: couleur(l.texte('couleur')),
+        color: l.couleur(l.texte('couleur')),
         textDecoration: l.booleen('souligne') ? 'underline' : 'none',
         cursor: 'pointer',
       },
@@ -359,7 +366,7 @@ const regles: Readonly<Record<string, Regle>> = {
 
   // ======================= Actions =======================
   Bouton: (l) => {
-    const c = couleur(l.texte('couleur'));
+    const c = l.couleur(l.texte('couleur'));
     const plein = l.texte('variante') !== 'secondaire';
     const desactive = l.booleen('desactive');
     const page = l.cheminVise('versPage');
@@ -391,7 +398,7 @@ const regles: Readonly<Record<string, Regle>> = {
     return {
       // Un <span> porte l'icône : il peut être sélectionné et glissé (un <svg> ne le peut pas partout).
       balise: 'span',
-      style: { display: 'inline-flex', lineHeight: '0', color: couleur(l.texte('couleur')), margin: px(l.nombre('marge')) },
+      style: { display: 'inline-flex', lineHeight: '0', color: l.couleur(l.texte('couleur')), margin: px(l.nombre('marge')) },
       ...(description === '' ? {} : { attributs: { role: 'img', 'aria-label': description } }),
       interne: [
         {
@@ -499,7 +506,7 @@ const regles: Readonly<Record<string, Regle>> = {
         padding: px(l.nombre('margeInterne')),
         margin: px(l.nombre('marge')),
         border: '1px solid #e5e7eb',
-        ...(l.texte('fond') !== 'aucun' ? { backgroundColor: couleur(l.texte('fond')) } : {}),
+        ...(l.texte('fond') !== 'aucun' ? { backgroundColor: l.couleur(l.texte('fond')) } : {}),
         ...(l.nombre('arrondi') > 0 ? { borderRadius: px(l.nombre('arrondi')) } : {}),
         ...(l.booleen('ombre') ? { boxShadow: '0 2px 8px rgba(16, 24, 40, 0.08)' } : {}),
       },
@@ -510,7 +517,7 @@ const regles: Readonly<Record<string, Regle>> = {
   },
 
   Badge: (l) => {
-    const c = couleur(l.texte('couleur'));
+    const c = l.couleur(l.texte('couleur'));
     const plein = l.texte('variante') !== 'contour';
     return {
       balise: 'span',
@@ -546,7 +553,7 @@ const regles: Readonly<Record<string, Regle>> = {
         margin: px(l.nombre('marge')),
         borderRadius: '50%',
         overflow: 'hidden',
-        backgroundColor: couleur(l.texte('couleur')),
+        backgroundColor: l.couleur(l.texte('couleur')),
         color: '#ffffff',
         fontSize: px(Math.round(taille * 0.4)),
         fontWeight: '600',
@@ -572,7 +579,7 @@ const regles: Readonly<Record<string, Regle>> = {
       alignSelf: 'stretch',
       width: '100%',
       border: 'none',
-      borderTop: `${px(l.nombre('epaisseur'))} solid ${couleur(l.texte('couleur'))}`,
+      borderTop: `${px(l.nombre('epaisseur'))} solid ${l.couleur(l.texte('couleur'))}`,
       margin: `${px(l.nombre('marge'))} 0px`,
     },
   }),
@@ -599,7 +606,7 @@ const regles: Readonly<Record<string, Regle>> = {
         backgroundColor: '#e5e7eb',
       },
       interne: [
-        { balise: 'div', style: { width: `${valeur}%`, height: '100%', borderRadius: '999px', backgroundColor: couleur(l.texte('couleur')) } },
+        { balise: 'div', style: { width: `${valeur}%`, height: '100%', borderRadius: '999px', backgroundColor: l.couleur(l.texte('couleur')) } },
       ],
     };
   },

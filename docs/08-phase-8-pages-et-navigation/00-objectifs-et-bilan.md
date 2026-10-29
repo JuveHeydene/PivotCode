@@ -83,4 +83,4 @@
 
 | Élément de la phase 8 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| Le contexte de rendu : le chemin des pages | Phase 9 (**D119**) : il transmet aussi le **thème** (la palette de l'application) | [phase 9 › 01](../09-phase-9-theme/01-conception-et-decisions.md) |

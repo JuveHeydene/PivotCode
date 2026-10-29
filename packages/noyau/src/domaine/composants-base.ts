@@ -10,8 +10,49 @@ import type { DefinitionComposant, DefinitionPropriete } from './composant';
 // obligatoires des nouveaux composants ont toutes une valeur par défaut, et les
 // anciens composants n'ont rien perdu : les documents existants restent valides.
 
-/** Noms des couleurs de la palette fixe (les valeurs sont dans @plateforme/rendu-web). */
+/** Noms des couleurs de la palette. Le modèle ne contient que ces NOMS (D36). */
 export const COULEURS = ['primaire', 'secondaire', 'succes', 'danger', 'neutre', 'gris', 'clair', 'blanc'] as const;
+
+/**
+ * Phase 9 : les valeurs PAR DÉFAUT de la palette. Elles étaient dans rendu-web
+ * (D36) ; elles deviennent les valeurs par défaut du THÈME d'une application,
+ * donc une donnée du catalogue. rendu-web les reprend telles quelles (D118).
+ */
+export const PALETTE_PAR_DEFAUT: Readonly<Record<(typeof COULEURS)[number], string>> = {
+  primaire: '#2f6fde',
+  secondaire: '#7c3aed',
+  succes: '#1f9d55',
+  danger: '#c4352b',
+  neutre: '#1d2129',
+  gris: '#6b7280',
+  clair: '#f4f5f7',
+  blanc: '#ffffff',
+};
+
+/** Nom de la propriété de thème d'une couleur : primaire → couleurPrimaire. */
+export const proprieteDeTheme = (nom: string): string => `couleur${nom.charAt(0).toUpperCase()}${nom.slice(1)}`;
+
+const LIBELLES_COULEURS: Readonly<Record<(typeof COULEURS)[number], string>> = {
+  primaire: 'Couleur primaire',
+  secondaire: 'Couleur secondaire',
+  succes: 'Couleur « succès »',
+  danger: 'Couleur « danger »',
+  neutre: 'Couleur neutre (texte)',
+  gris: 'Gris',
+  clair: 'Couleur claire (fonds)',
+  blanc: 'Blanc',
+};
+
+/** Phase 9 : le THÈME d'une application, une propriété par couleur (forme #rrggbb). */
+const theme: readonly DefinitionPropriete[] = COULEURS.map((nom) => ({
+  nom: proprieteDeTheme(nom),
+  libelle: LIBELLES_COULEURS[nom],
+  type: 'texte' as const,
+  defaut: PALETTE_PAR_DEFAUT[nom],
+  motif: '^#[0-9a-fA-F]{6}$',
+  presentation: 'couleur' as const,
+  obligatoire: false,
+}));
 
 /** Couleurs « d'accent », lisibles en texte blanc sur fond coloré. */
 const COULEURS_ACCENT = ['primaire', 'secondaire', 'succes', 'danger', 'neutre'] as const;
@@ -568,7 +609,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
     libelle: 'Application',
     categorie: 'application',
     accepteEnfants: true,
-    proprietes: [{ nom: 'nom', libelle: 'Nom de l’application', type: 'texte', defaut: 'Mon application', obligatoire: true }],
+    proprietes: [{ nom: 'nom', libelle: 'Nom de l’application', type: 'texte', defaut: 'Mon application', obligatoire: true }, ...theme],
     enfantsPermis: ['Page'], // une application ne contient QUE des pages
     parentsPermis: [], // racine seulement
   },

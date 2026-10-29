@@ -1,8 +1,8 @@
 // Phase 5 : les règles des 20 nouveaux composants, le placement libre et la vitrine.
 import { describe, it, expect } from 'vitest';
-import { Catalogue, composantsDeBase, ICONES, validerDocument } from '@plateforme/noyau';
+import { Catalogue, composantsDeBase, ICONES, PALETTE_PAR_DEFAUT, validerDocument } from '@plateforme/noyau';
 import type { Noeud, ValeurPropriete } from '@plateforme/noyau';
-import { aUneRegle, arbreWeb, arbreWebPage, decrireNoeud, documentSite, documentVitrine, ICONES_SVG } from '../src/index';
+import { aUneRegle, arbreWeb, arbreWebPage, decrireNoeud, documentSite, documentVitrine, ICONES_SVG, PALETTE } from '../src/index';
 import type { ElementWeb, NoeudWeb } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -195,5 +195,22 @@ describe('phase 8 : pages et navigation', () => {
   it('sans page visée (ou page inconnue) : aucune navigation', () => {
     expect(decrire('Bouton', { versPage: '' }).navigation).toBeUndefined();
     expect(decrireNoeud(noeud('Bouton', { versPage: 'x' }), catalogue, undefined, { cheminDePage: () => undefined })?.navigation).toBeUndefined();
+  });
+});
+
+describe('phase 9 : le thème', () => {
+  it('la palette par défaut vient du catalogue (une seule source)', () => {
+    expect(PALETTE).toEqual(PALETTE_PAR_DEFAUT);
+  });
+
+  it('le site a son thème : bouton primaire prune, fond clair rose pâle', () => {
+    const accueil = arbreWebPage(documentSite, catalogue, 'p-accueil', { inconnu: 'erreur' });
+    expect(accueil.style['backgroundColor']).toBe('#fdf2f8');
+    expect(accueil.enfants.find((e) => e.id === 'a-bouton')?.style['backgroundColor']).toBe('#9d174d');
+  });
+
+  it('un document sans Application garde la palette par défaut', () => {
+    const arbre = arbreWeb(documentVitrine, catalogue, { inconnu: 'erreur' });
+    expect(arbre.enfants[0]?.style['color']).toBe(PALETTE['primaire']); // le titre de la vitrine
   });
 });

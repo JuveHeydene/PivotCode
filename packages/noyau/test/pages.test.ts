@@ -131,3 +131,16 @@ describe('requêtes sur les pages', () => {
     expect(pageDuNoeud(site, 'app')).toBeUndefined();
   });
 });
+
+describe('phase 9 : le thème de l’application', () => {
+  it('une couleur de thème a la forme #rrggbb', () => {
+    expect(codes(modifier(site, 'app', 'couleurPrimaire', '#AbCdEf'))).toEqual([]);
+    expect(codes(modifier(site, 'app', 'couleurPrimaire', 'rouge'))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+    expect(codes(modifier(site, 'app', 'couleurPrimaire', '#fff'))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+  });
+
+  it('les couleurs du thème sont des propriétés de l’Application, présentées comme des couleurs', () => {
+    const p = catalogue.trouverPropriete('Application', 'couleurPrimaire');
+    expect(p).toMatchObject({ type: 'texte', defaut: '#2f6fde', presentation: 'couleur' });
+  });
+});

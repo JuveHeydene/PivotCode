@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { appliquerCommande } from '../src/domaine/commandes';
 import type { Commande, ResultatCommande } from '../src/domaine/commandes';
 import { creerDocumentInitial } from '../src/domaine/document-initial';
-import { Catalogue, composantsDeBase, validerDocument } from '../src/index';
+import { Catalogue, COULEURS, composantsDeBase, PALETTE_PAR_DEFAUT, proprieteDeTheme, validerDocument } from '../src/index';
 import type { DocumentPivot } from '../src/index';
 import { copieProfonde } from './doublures';
 import { documentExemple } from './exemple';
@@ -42,7 +42,14 @@ describe('creerDocumentInitial', () => {
       versionMetamodele: 1,
       racineId: 'n1',
       noeuds: {
-        n1: { id: 'n1', composant: 'Application', proprietes: { nom: 'Mon application' }, parentId: null, enfants: ['n2'] },
+        n1: {
+          id: 'n1',
+          composant: 'Application',
+          // Phase 9 : le thème, avec les couleurs de la palette par défaut.
+          proprietes: { nom: 'Mon application', ...Object.fromEntries(COULEURS.map((c) => [proprieteDeTheme(c), PALETTE_PAR_DEFAUT[c]])) },
+          parentId: null,
+          enfants: ['n2'],
+        },
         n2: {
           id: 'n2',
           composant: 'Page',

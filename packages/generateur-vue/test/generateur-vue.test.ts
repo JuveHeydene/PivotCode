@@ -159,4 +159,8 @@ describe('phase 8 : plusieurs pages (document site)', () => {
   it('est déterministe', () => {
     expect(genererApp(documentSite, catalogue)).toBe(code);
   });
+
+  it('phase 9 : les couleurs du THÈME sont écrites dans le template', () => {
+    expect(code).toContain('background-color: #9d174d');
+  });
 });

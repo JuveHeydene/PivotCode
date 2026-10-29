@@ -9,9 +9,11 @@ type Props = {
   pageCourante: NoeudId | undefined;
   onChoisir: (id: NoeudId) => void;
   onAjouter: () => void;
+  /** Phase 9 : sélectionner l'application (son nom et son thème). */
+  onTheme: () => void;
 };
 
-export function BarrePages({ pages, pageCourante, onChoisir, onAjouter }: Props) {
+export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme }: Props) {
   return (
     <div className="barre-pages" role="tablist" aria-label="Pages de l’application">
       {pages.map((page) => (
@@ -30,6 +32,9 @@ export function BarrePages({ pages, pageCourante, onChoisir, onAjouter }: Props)
       ))}
       <button type="button" className="ajout-page" onClick={onAjouter} title="Ajouter une page à l’application">
         + Page
+      </button>
+      <button type="button" className="bouton-theme" onClick={onTheme} title="Le nom de l’application et ses couleurs (thème)">
+        🎨 Thème
       </button>
     </div>
   );

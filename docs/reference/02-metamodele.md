@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 9**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.
@@ -246,6 +246,8 @@ Une **page** est un nœud : la racine **Application** contient des **Pages** (m�
 | Référence | type `reference`, `cible` | `Bouton.versPage` → l'identifiant d'une Page, ou `''` | R9 | Référentielle |
 | Unicité | `unique` (texte) | `Page.chemin` | R10 | Globale |
 | Motif | `motif` (texte) | `Page.chemin` : `^/[a-z0-9/-]*$` | R5 | Locale |
+
+**Thème** *(phase 9)* : l'Application porte la valeur de chaque couleur nommée (`couleurPrimaire`… forme `#rrggbb`, présentée comme un sélecteur de couleur) ; les composants gardent des **noms** de couleur. Les valeurs par défaut sont dans le catalogue (`PALETTE_PAR_DEFAUT`).
 
 Supprimer une page **vide** les références vers elle (`ON DELETE SET NULL`). JSON Schema : le motif est exprimable ; l'imbrication l'est **en imbriqué seulement** ; la référence et l'unicité ne le sont dans **aucun** format. Théorie : [phase 8 › 03](../08-phase-8-pages-et-navigation/03-theorie-imbrication-references-unicite.md).
 

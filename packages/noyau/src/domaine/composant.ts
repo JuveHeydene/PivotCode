@@ -24,6 +24,8 @@ export type DefinitionPropriete =
       readonly multiligne?: boolean;
       /** Phase 8 : forme imposée (expression régulière), par exemple un chemin « /contact ». */
       readonly motif?: string;
+      /** Phase 9 : présentation dans le panneau (« couleur » : un sélecteur de couleur). */
+      readonly presentation?: 'couleur';
       /**
        * Phase 8 : la valeur doit être UNIQUE parmi les nœuds du même composant
        * (deux pages ne peuvent pas avoir le même chemin). Règle GLOBALE (R10).

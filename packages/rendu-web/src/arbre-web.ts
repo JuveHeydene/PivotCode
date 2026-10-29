@@ -1,4 +1,4 @@
-import { COMPOSANT_PAGE, trouverNoeud } from '@plateforme/noyau';
+import { COMPOSANT_PAGE, COMPOSANT_RACINE, COULEURS, proprieteDeTheme, trouverNoeud } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, NoeudId } from '@plateforme/noyau';
 import type { NoeudWeb } from './element-web';
 import { PALETTE } from './palette';
@@ -32,9 +32,23 @@ export function arbreWebPage(document: DocumentPivot, catalogue: Catalogue, page
   return traduire(document, pageId, catalogue, options, parent?.composant, contexteDu(document));
 }
 
-/** Ce que les règles doivent savoir du document : le chemin de chaque page (pour la navigation). */
+/**
+ * Ce que les règles doivent savoir du document : le chemin de chaque page (navigation,
+ * phase 8) et le THÈME de l'application (phase 9), lu dans la racine Application.
+ */
 function contexteDu(document: DocumentPivot): ContexteRendu {
+  const racine = trouverNoeud(document, document.racineId);
+  const theme =
+    racine?.composant === COMPOSANT_RACINE
+      ? Object.fromEntries(
+          COULEURS.flatMap((nom) => {
+            const valeur = racine.proprietes[proprieteDeTheme(nom)];
+            return typeof valeur === 'string' ? [[nom, valeur]] : [];
+          }),
+        )
+      : {};
   return {
+    palette: { ...PALETTE, ...theme },
     cheminDePage: (id) => {
       const page = trouverNoeud(document, id);
       const chemin = page?.composant === COMPOSANT_PAGE ? page.proprietes['chemin'] : undefined;

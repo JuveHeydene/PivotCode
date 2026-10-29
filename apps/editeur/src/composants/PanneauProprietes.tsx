@@ -80,7 +80,16 @@ function Champ({ definition, valeur, cibles, onModifier }: PropsChamp) {
   let champ;
   switch (definition.type) {
     case 'texte':
-      champ = <ChampTexte id={id} multiligne={definition.multiligne === true} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />;
+      // Phase 9 : une couleur du thème se choisit avec le sélecteur de couleur du navigateur.
+      champ =
+        definition.presentation === 'couleur' ? (
+          <span className="champ-couleur">
+            <input id={id} type="color" value={typeof valeur === 'string' ? valeur.toLowerCase() : definition.defaut} onChange={(e) => onModifier(e.target.value)} />
+            <code>{typeof valeur === 'string' ? valeur : definition.defaut}</code>
+          </span>
+        ) : (
+          <ChampTexte id={id} multiligne={definition.multiligne === true} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
+        );
       break;
     case 'nombre':
       champ = <ChampNombre id={id} valeur={typeof valeur === 'number' ? valeur : definition.defaut} onModifier={onModifier} />;

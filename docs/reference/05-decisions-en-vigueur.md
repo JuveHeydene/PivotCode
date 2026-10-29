@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 8**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 9**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -41,7 +41,7 @@
 | D33 | Captures de la recette dans `docs/reference/captures/` ; les captures des phases restent figées | ✅ En vigueur | [docs/README.md §5](../README.md) (restructuration du 21/10/2026) |
 | D34 | Les générateurs avant le glisser-déposer (phase 2 = T3, phase 3 = T2) | ✅ En vigueur | [phase 2 › 04](../02-phase-2-generateurs-react-vue/04-decisions.md) |
 | D35 | Mise en page relative au parent (flexbox), pas de coordonnées absolues | 🔁 **Nuancée en phase 5 par D83** : la Zone libre place ses enfants en x / y ; partout ailleurs, D35 s'applique | idem |
-| D36 | Palette fixe de couleurs nommées | ✅ En vigueur | idem |
+| D36 | Palette fixe de couleurs nommées | ✅ En vigueur, **précisée en phase 9 (D117, D118)** : valeurs par défaut dans le catalogue, remplaçables par le thème de l'application | idem |
 | D37 | Nouvelles propriétés facultatives ; `versionMetamodele` reste 1 | ✅ En vigueur | idem |
 | D38 | Bornes `min` / `max` sur les propriétés nombre | ✅ En vigueur | idem |
 | D39 | Une représentation web commune (`rendu-web`) pour le canevas et les générateurs | ✅ En vigueur | idem |
@@ -122,3 +122,7 @@
 | D114 | Champ texte à brouillon | ✅ En vigueur | idem |
 | D115 | Schémas : `pattern` ; imbrication exacte en imbriqué | ✅ En vigueur | idem |
 | D116 | Recette de parité avec navigation | ✅ En vigueur | idem |
+| D117 | Thème : 8 propriétés de couleur de l'Application | ✅ En vigueur | [phase 9 › 01](../09-phase-9-theme/01-conception-et-decisions.md) |
+| D118 | Valeurs par défaut de la palette dans le catalogue | ✅ En vigueur | idem |
+| D119 | Thème transmis par le contexte de rendu (`Lecteur.couleur`) | ✅ En vigueur | idem |
+| D120 | « 🎨 Thème » et sélecteur de couleur | ✅ En vigueur | idem |

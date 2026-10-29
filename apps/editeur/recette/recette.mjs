@@ -149,7 +149,7 @@ try {
   });
 
   await scenario('Bonus Ctrl+Z restaure le Conteneur supprimé, Ctrl+Y le resupprime', async () => {
-    await page.locator('h1').click();
+    await page.locator('.barre h1').click();
     await page.keyboard.press('Control+z');
     verifier(Object.hasOwn((await json()).noeuds, 'c1'), 'c1 restauré');
     await page.keyboard.press('Control+y');
@@ -243,7 +243,7 @@ try {
     await capture('14-p3-glisser-retour-visuel');
     await page.mouse.up();
     verifier((await json()).noeuds.c1.enfants.length === 3, 'Texte déposé dans c1');
-    await page.locator('h1').click();
+    await page.locator('.barre h1').click();
     await page.keyboard.press('Control+z');
     verifier((await json()).noeuds.c1.enfants.length === 2, 'Ctrl+Z a annulé l’ajout');
   });
@@ -399,7 +399,7 @@ try {
     const p = (await json()).noeuds[id].proprietes;
     verifier(p.largeurCadre === Math.round(avant.width) + 80 && p.hauteurCadre === Math.round(avant.height) + 30, `modèle : ${p.largeurCadre} × ${p.hauteurCadre}`);
     await capture('27-p7-redimensionnement');
-    await page.locator('h1').click();
+    await page.locator('.barre h1').click();
     await page.keyboard.press('Control+z');
     const q = (await json()).noeuds[id].proprietes;
     verifier(q.largeurCadre === undefined && q.hauteurCadre === undefined, 'un seul Ctrl+Z annule largeur ET hauteur');
@@ -469,8 +469,24 @@ try {
     await chemin.fill('/contact');
     verifier((await page.getByRole('alert').textContent()).includes('VALEUR_EN_DOUBLE'), 'chemin pris : message');
     await capture('29-p8-chemin-en-double');
-    await page.locator('h1').click();
+    await page.locator('.barre h1').click();
     verifier((await chemin.inputValue()) === '/equipe', 'en quittant : la valeur du modèle revient');
+  });
+
+  // --- Phase 9 : le thème de l'application ---
+  await scenario('P9-1 « 🎨 Thème » : changer la couleur primaire recolore tous les boutons primaires', async () => {
+    await page.getByRole('button', { name: 'Charger le site' }).click();
+    const fondDu = (id) => dansCanevas(id).evaluate((e) => getComputedStyle(e).backgroundColor);
+    verifier((await fondDu('a-bouton')) === 'rgb(157, 23, 77)', 'thème du site (prune)');
+    await page.getByRole('button', { name: '🎨 Thème' }).click();
+    verifier((await page.locator('.proprietes input[type="color"]').count()) === 8, '8 couleurs');
+    await page.getByLabel('Couleur primaire').fill('#0f766e');
+    verifier((await fondDu('a-bouton')) === 'rgb(15, 118, 110)', 'bouton recoloré');
+    verifier((await dansCanevas('p-accueil-nav').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(15, 118, 110)', 'bandeau recoloré aussi');
+    await capture('33-p9-theme');
+    await page.locator('.barre h1').click();
+    await page.keyboard.press('Control+z');
+    verifier((await fondDu('a-bouton')) === 'rgb(157, 23, 77)', 'Ctrl+Z rend le thème d’avant');
   });
 
   // --- Phase 4 : format d'échange imbriqué ---

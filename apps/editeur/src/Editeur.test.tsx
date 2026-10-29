@@ -829,3 +829,21 @@ describe('Phase 8 — saisie d’un chemin (brouillon)', () => {
     expect(chemin.value).toBe('/contact');
   });
 });
+
+describe('Phase 9 — le thème de l’application', () => {
+  it('« 🎨 Thème » sélectionne l’application : son nom et 8 sélecteurs de couleur', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(screen.getByRole('button', { name: '🎨 Thème' }));
+    expect(screen.getByText('Application', { selector: '.proprietes-entete strong' })).toBeTruthy();
+    expect(document.querySelectorAll('.proprietes input[type="color"]')).toHaveLength(8);
+    expect(screen.getByRole('tab', { name: /Accueil/ }).getAttribute('aria-selected')).toBe('true'); // la page reste affichée
+  });
+
+  it('changer la couleur primaire change TOUS les boutons primaires du canevas', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(screen.getByRole('button', { name: '🎨 Thème' }));
+    fireEvent.change(screen.getByLabelText('Couleur primaire'), { target: { value: '#0f766e' } });
+    expect(jsonAffiche().noeuds['site']?.proprietes['couleurPrimaire']).toBe('#0f766e');
+    expect(elementCanevas('a-bouton').style.backgroundColor).toBe('rgb(15, 118, 110)');
+  });
+});
