@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph M["Modèle (M1)"]
+        N["ChampTexte<br/>libelle: Nom<br/>indication: Votre nom<br/>requis: true"]
+    end
+    subgraph RI["Représentation intermédiaire web (rendu-web)"]
+        L["label (élément du nœud)<br/>style : flex, colonne, gap 4px"]
+        S["span (interne)<br/>texte : Nom *"]
+        I["input (interne)<br/>attributs : type text, placeholder, required"]
+        L --> S
+        L --> I
+    end
+    subgraph C["Cibles"]
+        CA["Canevas (React)<br/>attributsReact"]
+        RE["React : JSX<br/>attributsReact"]
+        VU["Vue : template<br/>noms HTML"]
+    end
+    N -- "règle ChampTexte" --> L
+    RI --> CA
+    RI --> RE
+    RI --> VU

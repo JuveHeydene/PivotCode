@@ -1,0 +1,16 @@
+flowchart LR
+    CAT(("Catalogue<br/>23 composants"))
+    CAT --> C["Conteneurs"]
+    CAT --> T["Typographie"]
+    CAT --> F["Formulaires"]
+    CAT --> A["Actions"]
+    CAT --> D["Affichage de données"]
+    CAT --> S["Structure"]
+    C --> C1["Conteneur<br/>+ variantes Ligne, Colonne"] & C2["Zone libre<br/>(attache x, y)"] & C3["Grille"] & C4["Section"] & C5["Espace"]
+    T --> T1["Texte"] & T2["Titre"] & T3["Lien"]
+    F --> F1["Champ texte"] & F2["Zone de texte"] & F3["Case à cocher"] & F4["Boutons radio"] & F5["Liste déroulante"]
+    A --> A1["Bouton"] & A2["Icône"]
+    D --> D1["Image"] & D2["Liste"] & D3["Tableau"] & D4["Carte"] & D5["Badge"] & D6["Avatar"]
+    S --> S1["Séparateur"] & S2["Barre de progression"]
+    X["Reportés à la phase logique :<br/>Modale, Notification, Onglets"]:::reporte
+    classDef reporte stroke-dasharray: 5 5,color:#777

@@ -229,3 +229,31 @@ describe('validerDocument', () => {
     expect(codes(JSON.parse(json))).toEqual(['PROPRIETE_INCONNUE']);
   });
 });
+
+describe('R5 bis — propriétés attachées (phase 5)', () => {
+  const zone = (enfant: Record<string, unknown>, parent = 'ZoneLibre') => ({
+    versionMetamodele: 1,
+    racineId: 'z',
+    noeuds: {
+      z: { id: 'z', composant: parent, proprietes: {}, parentId: null, enfants: ['t'] },
+      t: { id: 't', composant: 'Texte', proprietes: { contenu: 'a', ...enfant }, parentId: 'z', enfants: [] },
+    },
+  });
+
+  it('x et y sont permis dans une Zone libre', () => {
+    expect(validerDocument(zone({ x: 12, y: 0 }), catalogue)).toEqual([]);
+  });
+
+  it('x dans un Conteneur : PROPRIETE_ATTACHEE_HORS_CONTEXTE (contrainte qui dépend du PARENT)', () => {
+    expect(validerDocument(zone({ x: 12 }, 'Conteneur'), catalogue).map((e) => e.code)).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
+  });
+
+  it('x sur la racine : aucun parent ne la fournit', () => {
+    const d = { versionMetamodele: 1, racineId: 'z', noeuds: { z: { id: 'z', composant: 'ZoneLibre', proprietes: { x: 1 }, parentId: null, enfants: [] } } };
+    expect(validerDocument(d, catalogue).map((e) => e.code)).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
+  });
+
+  it('les valeurs attachées sont vérifiées comme les autres (min 0)', () => {
+    expect(validerDocument(zone({ y: -1 }), catalogue).map((e) => e.code)).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+  });
+});

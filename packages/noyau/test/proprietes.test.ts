@@ -19,10 +19,13 @@ const noms = catalogue.lister().map((d) => d.nom);
  * les nombres choisissent un nœud ou une propriété parmi ceux qui EXISTENT à cet instant.
  * Ainsi, beaucoup de commandes sont valides (sinon on ne testerait que des refus).
  */
+/** Phase 5 : une position x / y (parfois négative, donc refusée), ou rien. */
+const placer = fc.option(fc.record({ x: fc.integer({ min: -10, max: 400 }), y: fc.integer({ min: -10, max: 400 }) }), { nil: undefined });
+
 const intention = fc.oneof(
-  { weight: 3, arbitrary: fc.record({ k: fc.constant('ajouter' as const), parent: fc.nat(), composant: fc.constantFrom(...noms), position: fc.option(fc.integer({ min: -2, max: 6 }), { nil: undefined }) }) },
+  { weight: 3, arbitrary: fc.record({ k: fc.constant('ajouter' as const), parent: fc.nat(), composant: fc.constantFrom(...noms), position: fc.option(fc.integer({ min: -2, max: 6 }), { nil: undefined }), placer }) },
   { weight: 1, arbitrary: fc.record({ k: fc.constant('supprimer' as const), cible: fc.nat() }) },
-  { weight: 5, arbitrary: fc.record({ k: fc.constant('deplacer' as const), cible: fc.nat(), parent: fc.nat(), position: fc.option(fc.integer({ min: -2, max: 6 }), { nil: undefined }) }) },
+  { weight: 5, arbitrary: fc.record({ k: fc.constant('deplacer' as const), cible: fc.nat(), parent: fc.nat(), position: fc.option(fc.integer({ min: -2, max: 6 }), { nil: undefined }), placer }) },
   { weight: 1, arbitrary: fc.record({ k: fc.constant('modifier' as const), cible: fc.nat(), propriete: fc.nat(), valeur: fc.oneof(fc.string({ maxLength: 8 }), fc.integer({ min: -5, max: 40 }), fc.boolean(), fc.constantFrom('primaire', 'centre', 'ligne', 'grand')) }) },
   // Modification avec une valeur VALIDE pour le type de la propriété (sinon presque tout serait refusé).
   { weight: 2, arbitrary: fc.record({ k: fc.constant('modifierValide' as const), cible: fc.nat(), propriete: fc.nat(), choix: fc.nat(), texte: fc.string({ maxLength: 8 }), nombre: fc.integer({ min: 0, max: 40 }) }) },
@@ -67,11 +70,11 @@ function versCommande(doc: DocumentPivot, i: Intention): Commande {
   const choisirHorsRacine = (n: number) => (horsRacine.length === 0 ? doc.racineId : horsRacine[n % horsRacine.length]!);
   switch (i.k) {
     case 'ajouter':
-      return { type: 'ajouter-noeud', parentId: choisir(i.parent), composant: i.composant, ...(i.position === undefined ? {} : { position: i.position }) };
+      return { type: 'ajouter-noeud', parentId: choisir(i.parent), composant: i.composant, ...(i.position === undefined ? {} : { position: i.position }), ...(i.placer === undefined ? {} : { proprietes: i.placer }) };
     case 'supprimer':
       return { type: 'supprimer-noeud', id: choisirHorsRacine(i.cible) };
     case 'deplacer':
-      return { type: 'deplacer-noeud', id: choisirHorsRacine(i.cible), nouveauParentId: choisir(i.parent), ...(i.position === undefined ? {} : { position: i.position }) };
+      return { type: 'deplacer-noeud', id: choisirHorsRacine(i.cible), nouveauParentId: choisir(i.parent), ...(i.position === undefined ? {} : { position: i.position }), ...(i.placer === undefined ? {} : { proprietes: i.placer }) };
     case 'modifier': {
       const noeud = doc.noeuds[choisir(i.cible)]!;
       const props = catalogue.trouver(noeud.composant)!.proprietes;

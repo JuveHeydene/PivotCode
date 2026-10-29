@@ -1,7 +1,7 @@
 // Le FORMAT D'ÉCHANGE IMBRIQUÉ (phase 4) : les limites de la phase 3 disparaissent.
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { documentDemonstration } from '@plateforme/rendu-web';
+import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
 import { EditeurApplicatif } from '@plateforme/noyau';
 import type { DepotDocument } from '@plateforme/noyau';
 import { versImbrique } from '@plateforme/format-imbrique';
@@ -26,7 +26,8 @@ const parId = (d: D, id: string) => tous(d).find((n) => n['id'] === id)!;
 describe('le schéma imbriqué lui-même', () => {
   it('est récursif : un conteneur contient des Noeud ; Texte et Bouton n’ont pas de champ enfants', () => {
     const defs = schemaImbrique['$defs'] as Record<string, { properties: Record<string, unknown>; required: string[] }>;
-    expect(Object.keys(defs)).toEqual(['Noeud', 'Texte', 'Bouton', 'Conteneur']);
+    const noms = catalogue.lister().map((d) => d.nom);
+    expect(Object.keys(defs)).toEqual(['Noeud', ...noms, 'Noeud_dans_ZoneLibre', ...noms.map((n) => `${n}_dans_ZoneLibre`)]);
     expect(defs['Conteneur']!.properties['enfants']).toMatchObject({ items: { $ref: '#/$defs/Noeud' } });
     expect(defs['Bouton']!.properties['enfants']).toBeUndefined();
     expect(defs['Bouton']!.required).toEqual(['composant', 'proprietes']);
@@ -133,11 +134,11 @@ describe('propriété 1 : tout document produit par les commandes s’exporte en
 });
 
 describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et l’import sont cohérents', () => {
-  const proprietesConnues = [...new Set(catalogue.lister().flatMap((d) => d.proprietes.map((p) => p.nom)))];
+  const proprietesConnues = [...new Set(catalogue.lister().flatMap((d) => d.proprietes.map((p) => p.nom))), 'x', 'y'];
   const corruption = fc.oneof(
     fc.record({ k: fc.constant('propriete' as const), noeud: fc.nat(), nom: fc.constantFrom(...proprietesConnues, 'inconnue'), valeur: fc.oneof(fc.string({ maxLength: 4 }), fc.integer({ min: -3, max: 30 }), fc.boolean(), fc.constant(null), fc.constantFrom('primaire', 'rose', 'centre', 'ligne', 'grand')) }),
     fc.record({ k: fc.constant('retirer' as const), noeud: fc.nat(), nom: fc.constantFrom(...proprietesConnues) }),
-    fc.record({ k: fc.constant('composant' as const), noeud: fc.nat(), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'Carrousel') }),
+    fc.record({ k: fc.constant('composant' as const), noeud: fc.nat(), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'ZoneLibre', 'Carrousel') }),
     fc.record({ k: fc.constant('enfant' as const), noeud: fc.nat(), composant: fc.constantFrom('Texte', 'Conteneur') }),
     fc.record({ k: fc.constant('memeId' as const), noeud: fc.nat(), autre: fc.nat() }),
     fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 3 }) }),
@@ -150,7 +151,8 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
     const compte = { lesDeuxRefusent: 0, lesDeuxAcceptent: 0, seulementIdDouble: 0, contradiction: 0 };
     fc.assert(
       fc.property(fc.array(corruption, { minLength: 1, maxLength: 4 }), (corruptions) => {
-        const d = demo();
+        // Phase 5 : la vitrine (23 composants, dont une Zone libre).
+        const d = copie(versImbrique(documentVitrine)) as unknown as D;
         for (const c of corruptions) {
           if (c.k === 'version') { d.versionMetamodele = c.version; continue; }
           const noeuds = tous(d);
@@ -178,5 +180,27 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
     expect(compte.lesDeuxRefusent).toBeGreaterThan(100);
     expect(compte.lesDeuxAcceptent).toBeGreaterThan(50);
     expect(compte.seulementIdDouble).toBeGreaterThan(10);
+  });
+});
+
+describe('phase 5 : propriétés attachées dans le format IMBRIQUÉ (exactes)', () => {
+  const doc = (parent: string) => ({
+    format: 'pivot-imbrique',
+    versionMetamodele: 1,
+    racine: { composant: parent, proprietes: {}, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 4 } }] },
+  });
+
+  it('les enfants d’une Zone libre ont leurs propres définitions, avec x et y', () => {
+    const defs = schemaImbrique['$defs'] as Record<string, { properties: Record<string, { items?: unknown; properties?: Record<string, unknown> }> }>;
+    expect(defs['ZoneLibre']!.properties['enfants']).toMatchObject({ items: { $ref: '#/$defs/Noeud_dans_ZoneLibre' } });
+    expect(Object.keys(defs['Bouton_dans_ZoneLibre']!.properties['proprietes']!.properties!)).toContain('x');
+    expect(Object.keys(defs['Bouton']!.properties['proprietes']!.properties!)).not.toContain('x');
+  });
+
+  it('x dans une Zone libre : accepté ; dans un Conteneur : refusé par le schéma ET par l’import', () => {
+    expect(schemaImbriqueAccepte(doc('ZoneLibre'))).toBe(true);
+    expect(codesImport(doc('ZoneLibre'))).toEqual([]);
+    expect(schemaImbriqueAccepte(doc('Conteneur'))).toBe(false);
+    expect(codesImport(doc('Conteneur'))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE', 'PROPRIETE_ATTACHEE_HORS_CONTEXTE']); // x et y
   });
 });

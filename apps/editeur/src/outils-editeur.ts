@@ -1,7 +1,8 @@
 // Fonctions pures propres à l'ÉDITEUR (pas au modèle) : elles décident
 // comment l'interface se comporte, à partir du document et du catalogue.
 import { COMPOSANT_RACINE, trouverNoeud } from '@plateforme/noyau';
-import type { DefinitionComposant, DocumentPivot, Noeud, NoeudId } from '@plateforme/noyau';
+import type { DefinitionComposant, DocumentPivot, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noyau';
+import { estLibre, positionEnCascade } from './glisser-deposer/regles-depot';
 
 /** Index nom → définition, construit une fois : recherche en O(1). */
 export type IndexCatalogue = ReadonlyMap<string, DefinitionComposant>;
@@ -20,7 +21,14 @@ export function cibleAjout(
   document: DocumentPivot,
   selectionId: NoeudId | null,
   index: IndexCatalogue,
-): { parentId: NoeudId; position?: number } {
+): { parentId: NoeudId; position?: number; proprietes?: Record<string, ValeurPropriete> } {
+  const cible = cibleSansPlacement(document, selectionId, index);
+  // Phase 5 : dans une zone libre, il faut aussi une position x / y (en cascade).
+  const parent = trouverNoeud(document, cible.parentId);
+  return estLibre(index, parent?.composant) ? { ...cible, proprietes: { ...positionEnCascade(document, cible.parentId) } } : cible;
+}
+
+function cibleSansPlacement(document: DocumentPivot, selectionId: NoeudId | null, index: IndexCatalogue): { parentId: NoeudId; position?: number } {
   const selection = selectionId === null ? undefined : trouverNoeud(document, selectionId);
   if (selection === undefined) return { parentId: document.racineId };
   if (index.get(selection.composant)?.accepteEnfants) return { parentId: selection.id };
@@ -36,10 +44,14 @@ export function cibleAjout(
  */
 export function resume(noeud: Noeud, index: IndexCatalogue, longueur = 24): string {
   const definition = index.get(noeud.composant);
-  const premiereTexte = definition?.proprietes.find((p) => p.type === 'texte');
-  if (premiereTexte === undefined) return '';
-  const valeur = noeud.proprietes[premiereTexte.nom];
-  if (typeof valeur !== 'string') return '';
+  // Phase 6 : une ADRESSE (image, lien) ne dit rien à l'utilisateur : on prend
+  // la première propriété texte non vide qui n'en est pas une (la description d'une Image).
+  const estAdresse = (v: string) => v.startsWith('data:') || v.includes('://');
+  const valeur = (definition?.proprietes ?? [])
+    .filter((p) => p.type === 'texte')
+    .map((p) => noeud.proprietes[p.nom])
+    .find((v): v is string => typeof v === 'string' && v !== '' && !estAdresse(v));
+  if (valeur === undefined) return '';
   return valeur.length > longueur ? `${valeur.slice(0, longueur - 1)}…` : valeur;
 }
 

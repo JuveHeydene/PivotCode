@@ -28,196 +28,317 @@
   },
   "$defs": {
     "Noeud": {
-      "oneOf": [
+      "type": "object",
+      "required": [
+        "composant"
+      ],
+      "properties": {
+        "composant": {
+          "enum": [
+            "Conteneur",
+            "ZoneLibre",
+            "Grille",
+            "Section",
+            "Espace",
+            "Texte",
+            "Titre",
+            "Lien",
+            "ChampTexte",
+            "ZoneTexte",
+            "CaseACocher",
+            "GroupeRadio",
+            "ListeDeroulante",
+            "Bouton",
+            "Icone",
+            "Image",
+            "Liste",
+            "Tableau",
+            "Carte",
+            "Badge",
+            "Avatar",
+            "Separateur",
+            "BarreProgression"
+          ]
+        }
+      },
+      "allOf": [
         {
-          "$ref": "#/$defs/Texte"
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Conteneur"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Conteneur"
+          }
         },
         {
-          "$ref": "#/$defs/Bouton"
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "ZoneLibre"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ZoneLibre"
+          }
         },
         {
-          "$ref": "#/$defs/Conteneur"
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Grille"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Grille"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Section"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Section"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Espace"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Espace"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Texte"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Texte"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Titre"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Titre"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Lien"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Lien"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "ChampTexte"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ChampTexte"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "ZoneTexte"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ZoneTexte"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "CaseACocher"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/CaseACocher"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "GroupeRadio"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/GroupeRadio"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "ListeDeroulante"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/ListeDeroulante"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Bouton"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Bouton"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Icone"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Icone"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Image"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Liste"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Liste"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Tableau"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Tableau"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Carte"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Carte"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Badge"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Badge"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Avatar"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Avatar"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Separateur"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Separateur"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "BarreProgression"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/BarreProgression"
+          }
         }
       ]
-    },
-    "Texte": {
-      "type": "object",
-      "title": "Texte",
-      "description": "Un nœud de type Texte.",
-      "required": [
-        "id",
-        "composant",
-        "proprietes",
-        "parentId",
-        "enfants"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
-        },
-        "composant": {
-          "const": "Texte"
-        },
-        "parentId": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Identifiant du parent ; null uniquement pour la racine."
-        },
-        "enfants": {
-          "type": "array",
-          "maxItems": 0,
-          "description": "Un Texte n’accepte pas d’enfants."
-        },
-        "proprietes": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "contenu"
-          ],
-          "properties": {
-            "contenu": {
-              "type": "string",
-              "title": "Contenu",
-              "default": "Nouveau texte"
-            },
-            "taille": {
-              "type": "string",
-              "enum": [
-                "petit",
-                "moyen",
-                "grand"
-              ],
-              "title": "Taille",
-              "default": "moyen"
-            },
-            "couleur": {
-              "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Couleur",
-              "default": "neutre"
-            },
-            "gras": {
-              "type": "boolean",
-              "title": "Gras",
-              "default": false
-            },
-            "alignementTexte": {
-              "type": "string",
-              "enum": [
-                "gauche",
-                "centre",
-                "droite"
-              ],
-              "title": "Alignement du texte",
-              "default": "gauche"
-            },
-            "marge": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Marge externe (px)",
-              "default": 0
-            }
-          }
-        }
-      }
-    },
-    "Bouton": {
-      "type": "object",
-      "title": "Bouton",
-      "description": "Un nœud de type Bouton.",
-      "required": [
-        "id",
-        "composant",
-        "proprietes",
-        "parentId",
-        "enfants"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
-        },
-        "composant": {
-          "const": "Bouton"
-        },
-        "parentId": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "Identifiant du parent ; null uniquement pour la racine."
-        },
-        "enfants": {
-          "type": "array",
-          "maxItems": 0,
-          "description": "Un Bouton n’accepte pas d’enfants."
-        },
-        "proprietes": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "libelle"
-          ],
-          "properties": {
-            "libelle": {
-              "type": "string",
-              "title": "Libellé",
-              "default": "Bouton"
-            },
-            "variante": {
-              "type": "string",
-              "enum": [
-                "principal",
-                "secondaire"
-              ],
-              "title": "Variante",
-              "default": "principal"
-            },
-            "couleur": {
-              "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
-              ],
-              "title": "Couleur",
-              "default": "primaire"
-            },
-            "pleineLargeur": {
-              "type": "boolean",
-              "title": "Pleine largeur",
-              "default": false
-            },
-            "desactive": {
-              "type": "boolean",
-              "title": "Désactivé",
-              "default": false
-            },
-            "marge": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Marge externe (px)",
-              "default": 0
-            }
-          }
-        }
-      }
     },
     "Conteneur": {
       "type": "object",
@@ -332,6 +453,2083 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "ZoneLibre": {
+      "type": "object",
+      "title": "Zone libre",
+      "description": "Un nœud de type ZoneLibre.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "ZoneLibre"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hauteur": {
+              "type": "number",
+              "minimum": 40,
+              "title": "Hauteur minimale (px)",
+              "default": 480
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "aucun",
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Fond",
+              "default": "aucun"
+            },
+            "bordure": {
+              "type": "boolean",
+              "title": "Bordure",
+              "default": false
+            },
+            "arrondi": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Arrondi (px)",
+              "default": 0
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Grille": {
+      "type": "object",
+      "title": "Grille",
+      "description": "Un nœud de type Grille.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Grille"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "colonnes": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12,
+              "title": "Nombre de colonnes",
+              "default": 3
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 12
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "aucun",
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Fond",
+              "default": "aucun"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Section": {
+      "type": "object",
+      "title": "Section",
+      "description": "Un nœud de type Section.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Section"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre (facultatif)",
+              "default": "Nouvelle section"
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 12
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 24
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "aucun",
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Fond",
+              "default": "aucun"
+            },
+            "bordure": {
+              "type": "boolean",
+              "title": "Bordure",
+              "default": false
+            },
+            "arrondi": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Arrondi (px)",
+              "default": 0
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Espace": {
+      "type": "object",
+      "title": "Espace",
+      "description": "Un nœud de type Espace.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Espace"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Espace n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taille": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Taille (px)",
+              "default": 24
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Texte": {
+      "type": "object",
+      "title": "Texte",
+      "description": "Un nœud de type Texte.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Texte"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Texte n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contenu"
+          ],
+          "properties": {
+            "contenu": {
+              "type": "string",
+              "title": "Contenu",
+              "default": "Nouveau texte"
+            },
+            "taille": {
+              "type": "string",
+              "enum": [
+                "petit",
+                "moyen",
+                "grand"
+              ],
+              "title": "Taille",
+              "default": "moyen"
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Couleur",
+              "default": "neutre"
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "alignementTexte": {
+              "type": "string",
+              "enum": [
+                "gauche",
+                "centre",
+                "droite"
+              ],
+              "title": "Alignement du texte",
+              "default": "gauche"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Titre": {
+      "type": "object",
+      "title": "Titre",
+      "description": "Un nœud de type Titre.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Titre"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Titre n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contenu"
+          ],
+          "properties": {
+            "contenu": {
+              "type": "string",
+              "title": "Contenu",
+              "default": "Nouveau titre"
+            },
+            "niveau": {
+              "type": "string",
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6"
+              ],
+              "title": "Niveau (1 = le plus important)",
+              "default": "2"
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Couleur",
+              "default": "neutre"
+            },
+            "alignementTexte": {
+              "type": "string",
+              "enum": [
+                "gauche",
+                "centre",
+                "droite"
+              ],
+              "title": "Alignement du texte",
+              "default": "gauche"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Lien": {
+      "type": "object",
+      "title": "Lien",
+      "description": "Un nœud de type Lien.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Lien"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Lien n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "texte",
+            "adresse"
+          ],
+          "properties": {
+            "texte": {
+              "type": "string",
+              "title": "Texte du lien",
+              "default": "Nouveau lien"
+            },
+            "adresse": {
+              "type": "string",
+              "title": "Adresse (URL)",
+              "default": "https://example.com"
+            },
+            "nouvelOnglet": {
+              "type": "boolean",
+              "title": "Ouvrir dans un nouvel onglet",
+              "default": false
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": true
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "ChampTexte": {
+      "type": "object",
+      "title": "Champ texte",
+      "description": "Un nœud de type ChampTexte.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "ChampTexte"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un ChampTexte n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "Libellé"
+            },
+            "indication": {
+              "type": "string",
+              "title": "Texte indicatif",
+              "default": ""
+            },
+            "genre": {
+              "type": "string",
+              "enum": [
+                "texte",
+                "email",
+                "motDePasse",
+                "nombre",
+                "date",
+                "telephone"
+              ],
+              "title": "Genre de saisie",
+              "default": "texte"
+            },
+            "valeur": {
+              "type": "string",
+              "title": "Valeur de départ",
+              "default": ""
+            },
+            "requis": {
+              "type": "boolean",
+              "title": "Saisie obligatoire",
+              "default": false
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "pleineLargeur": {
+              "type": "boolean",
+              "title": "Pleine largeur",
+              "default": true
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "ZoneTexte": {
+      "type": "object",
+      "title": "Zone de texte",
+      "description": "Un nœud de type ZoneTexte.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "ZoneTexte"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un ZoneTexte n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "Message"
+            },
+            "indication": {
+              "type": "string",
+              "title": "Texte indicatif",
+              "default": ""
+            },
+            "valeur": {
+              "type": "string",
+              "title": "Valeur de départ",
+              "default": ""
+            },
+            "lignes": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 30,
+              "title": "Nombre de lignes",
+              "default": 4
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "pleineLargeur": {
+              "type": "boolean",
+              "title": "Pleine largeur",
+              "default": true
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "CaseACocher": {
+      "type": "object",
+      "title": "Case à cocher",
+      "description": "Un nœud de type CaseACocher.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "CaseACocher"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un CaseACocher n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "J’accepte les conditions"
+            },
+            "coche": {
+              "type": "boolean",
+              "title": "Cochée au départ",
+              "default": false
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "GroupeRadio": {
+      "type": "object",
+      "title": "Boutons radio",
+      "description": "Un nœud de type GroupeRadio.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "GroupeRadio"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un GroupeRadio n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle",
+            "options"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "Votre choix"
+            },
+            "options": {
+              "type": "string",
+              "title": "Options (une par ligne)",
+              "default": "Option 1\nOption 2\nOption 3"
+            },
+            "selection": {
+              "type": "string",
+              "title": "Option choisie au départ",
+              "default": "Option 1"
+            },
+            "direction": {
+              "type": "string",
+              "enum": [
+                "colonne",
+                "ligne"
+              ],
+              "title": "Direction",
+              "default": "colonne"
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "ListeDeroulante": {
+      "type": "object",
+      "title": "Liste déroulante",
+      "description": "Un nœud de type ListeDeroulante.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "ListeDeroulante"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un ListeDeroulante n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle",
+            "options"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "Votre choix"
+            },
+            "options": {
+              "type": "string",
+              "title": "Options (une par ligne)",
+              "default": "Option 1\nOption 2\nOption 3"
+            },
+            "selection": {
+              "type": "string",
+              "title": "Option choisie au départ",
+              "default": "Option 1"
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "pleineLargeur": {
+              "type": "boolean",
+              "title": "Pleine largeur",
+              "default": true
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Bouton": {
+      "type": "object",
+      "title": "Bouton",
+      "description": "Un nœud de type Bouton.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Bouton"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Bouton n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "libelle"
+          ],
+          "properties": {
+            "libelle": {
+              "type": "string",
+              "title": "Libellé",
+              "default": "Bouton"
+            },
+            "variante": {
+              "type": "string",
+              "enum": [
+                "principal",
+                "secondaire"
+              ],
+              "title": "Variante",
+              "default": "principal"
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre"
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "pleineLargeur": {
+              "type": "boolean",
+              "title": "Pleine largeur",
+              "default": false
+            },
+            "desactive": {
+              "type": "boolean",
+              "title": "Désactivé",
+              "default": false
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Icone": {
+      "type": "object",
+      "title": "Icône",
+      "description": "Un nœud de type Icone.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Icone"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Icone n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "icone"
+          ],
+          "properties": {
+            "icone": {
+              "type": "string",
+              "enum": [
+                "etoile",
+                "coeur",
+                "maison",
+                "utilisateur",
+                "recherche",
+                "panier",
+                "courriel",
+                "cloche",
+                "calendrier",
+                "info",
+                "coche",
+                "croix",
+                "plus",
+                "fleche"
+              ],
+              "title": "Icône",
+              "default": "etoile"
+            },
+            "taille": {
+              "type": "number",
+              "minimum": 8,
+              "maximum": 256,
+              "title": "Taille (px)",
+              "default": 24
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Couleur",
+              "default": "neutre"
+            },
+            "description": {
+              "type": "string",
+              "title": "Description (lecteurs d’écran)",
+              "default": ""
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Image": {
+      "type": "object",
+      "title": "Image",
+      "description": "Un nœud de type Image.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Image"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Image n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "description"
+          ],
+          "properties": {
+            "source": {
+              "type": "string",
+              "title": "Adresse de l’image (URL)",
+              "default": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E"
+            },
+            "description": {
+              "type": "string",
+              "title": "Description (texte alternatif)",
+              "default": "Image"
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px, 0 = toute la place)",
+              "default": 240
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px, 0 = automatique)",
+              "default": 160
+            },
+            "ajustement": {
+              "type": "string",
+              "enum": [
+                "couvrir",
+                "contenir"
+              ],
+              "title": "Ajustement",
+              "default": "couvrir"
+            },
+            "arrondi": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Arrondi (px)",
+              "default": 0
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Liste": {
+      "type": "object",
+      "title": "Liste",
+      "description": "Un nœud de type Liste.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Liste"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "numerotee": {
+              "type": "boolean",
+              "title": "Numérotée",
+              "default": false
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 4
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Tableau": {
+      "type": "object",
+      "title": "Tableau",
+      "description": "Un nœud de type Tableau.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Tableau"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Tableau n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entetes",
+            "lignes"
+          ],
+          "properties": {
+            "entetes": {
+              "type": "string",
+              "title": "En-têtes (séparés par ;)",
+              "default": "Nom;Rôle;Ville"
+            },
+            "lignes": {
+              "type": "string",
+              "title": "Lignes (une par ligne, cellules séparées par ;)",
+              "default": "Awa;Développeuse;Dakar\nKoffi;Designer;Abidjan"
+            },
+            "rayures": {
+              "type": "boolean",
+              "title": "Lignes rayées",
+              "default": true
+            },
+            "pleineLargeur": {
+              "type": "boolean",
+              "title": "Pleine largeur",
+              "default": true
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Carte": {
+      "type": "object",
+      "title": "Carte",
+      "description": "Un nœud de type Carte.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Carte"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Identifiants des enfants, dans l’ordre d’affichage."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre (facultatif)",
+              "default": "Titre de la carte"
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 8
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 16
+            },
+            "fond": {
+              "type": "string",
+              "enum": [
+                "aucun",
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Fond",
+              "default": "blanc"
+            },
+            "ombre": {
+              "type": "boolean",
+              "title": "Ombre",
+              "default": true
+            },
+            "arrondi": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Arrondi (px)",
+              "default": 10
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Badge": {
+      "type": "object",
+      "title": "Badge",
+      "description": "Un nœud de type Badge.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Badge"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Badge n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "texte"
+          ],
+          "properties": {
+            "texte": {
+              "type": "string",
+              "title": "Texte",
+              "default": "Nouveau"
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre"
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "variante": {
+              "type": "string",
+              "enum": [
+                "plein",
+                "contour"
+              ],
+              "title": "Variante",
+              "default": "plein"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Avatar": {
+      "type": "object",
+      "title": "Avatar",
+      "description": "Un nœud de type Avatar.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Avatar"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Avatar n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initiales"
+          ],
+          "properties": {
+            "initiales": {
+              "type": "string",
+              "title": "Initiales",
+              "default": "AB"
+            },
+            "image": {
+              "type": "string",
+              "title": "Photo (URL, facultative)",
+              "default": ""
+            },
+            "taille": {
+              "type": "number",
+              "minimum": 16,
+              "maximum": 256,
+              "title": "Taille (px)",
+              "default": 48
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre"
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Separateur": {
+      "type": "object",
+      "title": "Séparateur",
+      "description": "Un nœud de type Separateur.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Separateur"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Separateur n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "epaisseur": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 16,
+              "title": "Épaisseur (px)",
+              "default": 1
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre",
+                "gris",
+                "clair",
+                "blanc"
+              ],
+              "title": "Couleur",
+              "default": "gris"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 8
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "BarreProgression": {
+      "type": "object",
+      "title": "Barre de progression",
+      "description": "Un nœud de type BarreProgression.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "BarreProgression"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un BarreProgression n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "valeur"
+          ],
+          "properties": {
+            "valeur": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Avancement (%)",
+              "default": 60
+            },
+            "couleur": {
+              "type": "string",
+              "enum": [
+                "primaire",
+                "secondaire",
+                "succes",
+                "danger",
+                "neutre"
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 2,
+              "maximum": 40,
+              "title": "Épaisseur (px)",
+              "default": 8
+            },
+            "description": {
+              "type": "string",
+              "title": "Description (lecteurs d’écran)",
+              "default": "Progression"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }

@@ -3,6 +3,8 @@
 // à l'extérieur). Fonction pure : ne lève jamais d'exception.
 //
 // Complexité totale : O(n + p + e), n nœuds, p propriétés, e liens parent → enfant.
+// Phase 5 : R5 accepte aussi les propriétés ATTACHÉES par le parent (R5 bis) ;
+// leur vérification lit le parent : c'est une contrainte RÉFÉRENTIELLE.
 
 import type { Catalogue } from './composant';
 import { verifierValeur } from './composant';
@@ -104,14 +106,24 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
           );
         }
       }
+      // Une propriété est celle du composant, ou une propriété ATTACHÉE par le parent
+      // (phase 5) : « x » n'existe que pour un enfant d'une Zone libre.
+      const composantParent = noeud.parentId === null ? undefined : noeuds.get(noeud.parentId)?.composant;
       for (const [nom, valeur] of Object.entries(noeud.proprietes)) {
-        const definitionPropriete = catalogue.trouverPropriete(noeud.composant, nom);
-        if (definitionPropriete === undefined) {
+        const trouvee = catalogue.proprieteDuNoeud(noeud.composant, composantParent, nom);
+        if (trouvee === undefined) {
           erreurs.push(
-            erreur('PROPRIETE_INCONNUE', `${noeud.composant} : la propriété « ${nom} » n'existe pas.`, noeud.id),
+            catalogue.estNomAttache(nom)
+              ? erreur(
+                  'PROPRIETE_ATTACHEE_HORS_CONTEXTE',
+                  `${noeud.composant} : la propriété « ${nom} » n'a de sens que dans un parent qui la fournit (ici : ${composantParent ?? 'aucun parent'}).`,
+                  noeud.id,
+                )
+              : erreur('PROPRIETE_INCONNUE', `${noeud.composant} : la propriété « ${nom} » n'existe pas.`, noeud.id),
           );
           continue;
         }
+        const definitionPropriete = trouvee.definition;
         const probleme = verifierValeur(definitionPropriete, valeur);
         if (probleme !== null) {
           erreurs.push(

@@ -1,7 +1,7 @@
 # Visite guidée du code actuel
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 10](../01-phase-1-modele-pivot-et-editeur/10-visite-guidee-du-code.md), [phase 2 › 09](../02-phase-2-generateurs-react-vue/09-visite-guidee-du-code.md), [phase 3 › 09](../03-phase-3-deplacement-et-json-schema/09-visite-guidee-du-code.md) ; comparer montre l'évolution.
 
 > Lis ce document **avec le code ouvert à côté**. Les chemins sont relatifs à la racine du dépôt.
@@ -23,12 +23,12 @@
 | Fichier | Contenu | À retenir |
 |---|---|---|
 | `noeud.ts` | `NoeudId`, `ValeurPropriete`, `Noeud`, `DocumentPivot` (tout en `readonly`) ; `trouverNoeud()` ; `estDansSousArbre()` *(phase 3, O(profondeur))* | **Le métamodèle structurel.** `trouverNoeud` est l'unique façon sûre de chercher un nœud (`Object.hasOwn`) |
-| `composant.ts` | `DefinitionPropriete` (union de 4 variantes), `DefinitionComposant`, classe `Catalogue` (2 `Map`), `verifierValeur()`, `valeursParDefaut()` | **Le métamodèle du vocabulaire.** `verifierValeur` est utilisée **à la fois** par la validation (R5) et par la commande `modifier-propriete` : une seule définition de « valeur correcte » |
-| `composants-base.ts` | Le tableau `composantsDeBase` : Texte, Bouton, Conteneur | Ajouter un composant = ajouter une entrée ici |
+| `composant.ts` | `DefinitionPropriete` (union de 4 variantes ; `multiligne` pour un texte), `DefinitionComposant` (`categorie`, `variantes`, **`proprietesEnfants`** : phase 5), classe `Catalogue` (`Map` des propriétés propres et **attachées**, `proprieteDuNoeud`), `verifierValeur()`, `valeursParDefaut()` | **Le métamodèle du vocabulaire.** `verifierValeur` est utilisée **à la fois** par la validation (R5) et par la commande `modifier-propriete` : une seule définition de « valeur correcte » |
+| `composants-base.ts` | Le tableau `composantsDeBase` : **23 composants** rangés par rubrique (phase 5) ; `COULEURS`, `ICONES`, `IMAGE_PAR_DEFAUT` | Ajouter un composant = ajouter une entrée ici (et une règle dans `rendu-web`) |
 | `erreur.ts` | `CodeErreur` (16 codes), `ErreurModele`, fabrique `erreur()` | La fabrique omet `noeudId` quand il n'y en a pas : les tests comparent des objets exacts |
-| `validation.ts` | Gardes de type, `validerDocument()` (R1 à R8), `copierDocumentValide()` | Lis-le **dans l'ordre** : chaque bloc correspond à une règle, commentée `// R1 — …` |
-| `document-initial.ts` | `COMPOSANT_RACINE`, `creerDocumentInitial()` | Le document de départ : une racine Conteneur avec ses valeurs par défaut |
-| `commandes.ts` | Types `Commande`, `Evenement`, `ResultatCommande` ; `appliquerCommande()` (un `switch`) ; une fonction par commande, dont `deplacerNoeud` *(phase 3)* | Chaque fonction : **1.** vérifier les préconditions → `echec(...)` ; **2.** construire le nouveau document par copies superficielles ; **3.** renvoyer les événements |
+| `validation.ts` | Gardes de type, `validerDocument()` (R1 à R8, et R5 bis pour les propriétés attachées), `copierDocumentValide()` | Lis-le **dans l'ordre** : chaque bloc correspond à une règle, commentée `// R1 — …` |
+| `document-initial.ts` | `COMPOSANT_RACINE`, `creerDocumentInitial()` | Le document de départ : une racine **Zone libre** (phase 5) avec ses valeurs par défaut |
+| `commandes.ts` | Types `Commande`, `Evenement`, `ResultatCommande` ; `appliquerCommande()` (un `switch`) ; une fonction par commande, dont `deplacerNoeud` *(phase 3)* ; `verifierProprietes` (valeurs fournies avec une commande, phase 5) | Chaque fonction : **1.** vérifier les préconditions → `echec(...)` ; **2.** construire le nouveau document par copies superficielles ; **3.** renvoyer les événements |
 
 ### Application (`src/application/`) — le cœur vu de l'extérieur
 
@@ -77,17 +77,20 @@ Elle exporte les **types** (avec `export type`, à cause de `verbatimModuleSynta
 
 | Paquet / fichier | Rôle |
 |---|---|
-| `packages/rendu-web/src/regles.ts` | **La table de règles** « composant → élément web » (balise, styles, texte, désactivé) ; classe `Lecteur` (valeur du nœud, sinon défaut du catalogue) ; tables `TAILLES`, `ALIGNEMENT`, `JUSTIFICATION` |
+| `packages/rendu-web/src/element-web.ts` | La représentation intermédiaire : `ElementWeb` (balise, style, texte, désactivé, **attributs**, **sous-éléments** `interne`, **enveloppe** : phase 5), `NoeudWeb`, `BALISES_VIDES` |
+| `packages/rendu-web/src/regles.ts` | **La table de règles** « composant → élément web » (**23 règles**) ; la table **`placements`** (Zone libre : `position: absolute`, `left`, `top`) ; classe `Lecteur` (valeur du nœud, sinon défaut du catalogue, propre ou **attaché**) |
+| `packages/rendu-web/src/icones.ts` *(phase 5)* | Les 14 dessins d'icônes (tracés SVG) |
+| `packages/rendu-web/src/document-vitrine.ts` *(phase 5)* | La vitrine : les 23 composants sur une page |
 | `packages/rendu-web/src/arbre-web.ts` | `arbreWeb(document, catalogue, { inconnu })` : tout le document en arbre web ; `ErreurRendu` |
 | `packages/rendu-web/src/palette.ts` | `PALETTE`, `POLICE`, `CSS_DE_BASE` |
 | `packages/rendu-web/src/css.ts` | `versNomCss`, `styleEnLigne`, `nomDePaquet`, `echapperHtml` |
 | `packages/rendu-web/src/document-demonstration.ts` | Le document de démonstration |
-| `packages/generateur-react/src/jsx.ts` | Imprimeur JSX : `chaineJs`, `texteJsx` (échappement), `lignesJsx` |
+| `packages/generateur-react/src/jsx.ts` | Imprimeur JSX : `chaineJs`, `texteJsx` (échappement), `lignesJsx` ; **`attributsReact`** (traduction pour React, partagée avec le canevas : phase 5) |
 | `packages/generateur-react/src/generer.ts` | `genererApp` (App.jsx), `genererProjetReact` (7 fichiers), `VERSIONS_REACT` |
-| `packages/generateur-vue/src/template.ts` | Imprimeur de template : `texteVue` (entités et accolades), `lignesTemplate` (texte collé aux balises) |
+| `packages/generateur-vue/src/template.ts` | Imprimeur de template : `texteVue` (entités et accolades), `lignesTemplate` (texte collé aux balises) ; attributs HTML, éléments vides |
 | `packages/generateur-vue/src/generer.ts` | `genererApp` (App.vue), `genererProjetVue`, `VERSIONS_VUE` |
 
-| `packages/schema-json/src/generer-schema.ts` *(phase 3, complété en phase 4)* | `genererSchemaJson(catalogue)` : le catalogue traduit en JSON Schema 2020-12 ; `genererSchemaImbrique(catalogue)` : le schéma **récursif** du format imbriqué ; `schemaProprietes`, partagé par les deux |
+| `packages/schema-json/src/generer-schema.ts` *(phase 3, complété en phase 4)* | `genererSchemaJson(catalogue)` : le catalogue traduit en JSON Schema 2020-12 ; `genererSchemaImbrique(catalogue)` : le schéma **récursif** du format imbriqué ; `schemaProprietes`, partagé par les deux ; propriétés attachées (définitions `X_dans_ZoneLibre`) et **aiguillage** `if` / `then` (phase 5) |
 | `packages/schema-json/schema/document-pivot.v1.schema.json` | Le schéma publié du format à plat (vérifié à jour par un test) |
 | `packages/schema-json/schema/document-imbrique.v1.schema.json` *(phase 4)* | Le schéma publié du format imbriqué (idem) |
 | `packages/format-imbrique/src/format-imbrique.ts` *(phase 4)* | `versImbrique(document, { ids? })` ; `depuisImbrique(candidat, catalogue)` (parcours avec pile, identifiants, construction, puis `validerDocument`, erreurs avec chemin) ; `estFormatImbrique` ; `FORMAT_IMBRIQUE` |
@@ -117,17 +120,17 @@ Ces paquets sont des **fonctions pures**, compilées sans les types du navigateu
 | `src/adaptateurs/use-document.ts` | Hook React : `useSyncExternalStore(abonner, lireDocument)` | Adaptateur (Observateur → React) |
 | `src/Editeur.tsx` | Mise en page ; état local (sélection, erreurs, `apercu`) ; `Catalogue` construit depuis `lireCatalogue()` ; `executer` (affiche les erreurs) ; `ajouter` (palette → sélection du nouveau nœud) ; `exporter(cible)` (générateur → `telecharger`) ; raccourcis clavier ; barre : annuler, rétablir, exemple, nouveau, démo, export | Adaptateur entrant |
 | `src/adaptateurs/telechargement.ts` | `creerZip` (fonction pure, `fflate`, date fixe), `telechargerZip` et `telechargerFichier` (Blob + lien de téléchargement). Injectés dans `Editeur` par les props `telecharger` et `telechargerUnFichier` | Adaptateur sortant |
-| `src/glisser-deposer/regles-depot.ts` *(phase 3)* | Fonctions **pures** du glisser-déposer : `zoneDepot`, `axeDesEnfants`, `cibleDepot`, `depotPermis` | Noyau fonctionnel |
-| `src/glisser-deposer/use-glisser-deposer.ts` *(phase 3)* | Hook : lit les événements `dragstart`, `dragover` et `drop`, tient l'état (`glisse`, `survol`), envoie `ajouter-noeud` ou `deplacer-noeud` | Adaptateur entrant (coquille impérative) |
+| `src/glisser-deposer/regles-depot.ts` *(phase 3)* | Fonctions **pures** du glisser-déposer : `zoneDepot`, `axeDesEnfants`, `cibleDepot`, `depotPermis` ; placement libre (phase 5) : `estLibre`, `positionLibre` (au pixel, ou par pas de grille : phase 6), `positionEnCascade`, `GRILLE` | Noyau fonctionnel |
+| `src/glisser-deposer/use-glisser-deposer.ts` *(phase 3)* | Hook : lit les événements `dragstart`, `dragover` et `drop`, tient l'état (`glisse`, `survol`, `prise`), envoie `ajouter-noeud` ou `deplacer-noeud` (avec x / y dans une zone libre) ; `marqueur` (repère) | Adaptateur entrant (coquille impérative) |
 | `src/outils-editeur.ts` | Fonctions **pures** de l'éditeur : `indexerCatalogue`, `cibleAjout`, `resume`, `documentVide`, `documentExemple` | — |
-| `src/composants/Palette.tsx` | Un bouton par définition du catalogue | Interface pilotée par les métadonnées |
+| `src/composants/Palette.tsx` | Une section par **rubrique** ; un bouton par définition et par **variante** du catalogue | Interface pilotée par les métadonnées |
 | `src/composants/Arbre.tsx` | `BrancheArbre` récursif ; `aria-current` sur la sélection | Composite |
-| `src/composants/Canevas.tsx` | Affiche l'**arbre web** de `rendu-web` avec `createElement` (composant récursif `RenduWeb`) ; ne connaît aucun nom de composant. Mode **édition** (sélection, `stopPropagation`, repères, `aria-disabled`) ou **aperçu** (rendu exact, vrai `disabled`) | Interprète, Composite |
-| `src/composants/PanneauProprietes.tsx` | `Champ` choisit le contrôle selon le type ; `ChampNombre` avec brouillon | Interface pilotée par les métadonnées |
+| `src/composants/Canevas.tsx` | Affiche l'**arbre web** de `rendu-web` avec `createElement` (composant récursif `RenduWeb`) ; ne connaît aucun nom de composant. Mode **édition** (sélection, `stopPropagation`, repères, `aria-disabled`) ou **aperçu** (rendu exact, vrai `disabled`) ; **phase 5** : sous-éléments et enveloppes, attributs via `attributsReact` (comme le code React), sous-éléments **inertes** en édition, liens sans navigation, repère de la zone libre | Interprète, Composite |
+| `src/composants/PanneauProprietes.tsx` | `Champ` choisit le contrôle selon le type ; `ChampNombre` avec brouillon ; zone de texte pour un texte `multiligne` ; section « Position dans : … » pour les propriétés **attachées** par le parent (phase 5) | Interface pilotée par les métadonnées |
 | `src/composants/VueModelePivot.tsx` | État `lecture` / `édition` (union discriminée) ; présentation « À plat / Imbriqué » et ⤓ *(phase 4)* ; `JSON.parse` dans un `try/catch` ; un document imbriqué est d'abord converti par `depuisImbrique` ; commande `remplacer-document` ; liste des erreurs avec lien « voir » | — |
-| `src/editeur.css` | Grille à 3 colonnes ; repères d'édition du canevas ; règles des boutons limitées à `button:not([data-noeud-id])`, pour ne pas toucher le canevas | — |
-| `recette/recette.mjs` | Recette Chrome de la phase 1 (voir [phase 1 › 09](../01-phase-1-modele-pivot-et-editeur/09-tests-et-recette.md)) | — |
-| `recette/export.mjs` | Recette d'**export et de parité** (voir [phase 2 › 08](../02-phase-2-generateurs-react-vue/08-tests-et-recette.md)) | — |
+| `src/editeur.css` | Grille à 3 colonnes ; repères d'édition du canevas (dont `apercu-conteneur`, `apercu-libre`, `.interne`, repère de dépôt libre) ; palette par rubriques ; **aucune** règle de l'éditeur n'atteint le contenu du canevas (D48, D95) | — |
+| `recette/recette.mjs` | Recette Chrome : phases 1, 3, 4 et 5 (26 scénarios, dont la zone libre à la souris : voir [phase 5 › 08](../05-phase-5-composants-et-zone-libre/08-tests-et-recette.md)) | — |
+| `recette/export.mjs` | Recette d'**export et de parité**, sur la démo et la vitrine (voir [phase 2 › 08](../02-phase-2-generateurs-react-vue/08-tests-et-recette.md) et [phase 5 › 08](../05-phase-5-composants-et-zone-libre/08-tests-et-recette.md)) | — |
 
 ---
 

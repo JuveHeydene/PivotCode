@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
-import { CSS_DE_BASE, documentDemonstration, ErreurRendu } from '@plateforme/rendu-web';
-import { chaineJs, genererApp, genererProjetReact, texteJsx } from '../src/index';
+import { CSS_DE_BASE, documentDemonstration, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
+import { attributsReact, chaineJs, genererApp, genererProjetReact, texteJsx } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
 
@@ -125,5 +125,48 @@ describe('genererProjetReact', () => {
   it('index.html : titre échappé', () => {
     const avecChevrons = genererProjetReact(minimal, catalogue, { nom: 'A <b> B' });
     expect(avecChevrons.find((f) => f.chemin === 'index.html')?.contenu).toContain('<title>A &lt;b&gt; B</title>');
+  });
+});
+
+describe('phase 5 : les 23 composants (document vitrine)', () => {
+  const code = genererApp(documentVitrine, catalogue);
+
+  it('est déterministe', () => {
+    expect(genererApp(documentVitrine, catalogue)).toBe(code);
+  });
+
+  it('champs non contrôlés : defaultValue / defaultChecked, jamais value / checked / selected', () => {
+    expect(code).toContain('defaultValue="awa@example.com"');
+    expect(code).toMatch(/<select[^>]*defaultValue="Cameroun"/);
+    expect(code).toContain('defaultChecked');
+    expect(code).not.toMatch(/\s(checked|selected)[=\s/>]/);
+    // value= n'apparaît que sur des <option> (leur valeur, pas un état contrôlé).
+    expect(code.match(/<(\w+)[^<]*?\svalue=/g)?.every((m) => m.startsWith('<option'))).toBe(true);
+    // Le texte d'un <textarea> devient defaultValue (avec son retour à la ligne échappé).
+    expect(code).toContain("defaultValue={'Bonjour,\\nje vous écris…'}");
+  });
+
+  it('attributs SVG en camelCase, aria-* inchangés', () => {
+    expect(code).toContain('strokeWidth={2}');
+    expect(code).toContain('strokeLinecap="round"');
+    expect(code).toContain('aria-hidden="true"');
+    expect(code).toContain('aria-label="Notifications"');
+  });
+
+  it('éléments vides auto-fermants, <li> autour des enfants d’une Liste, placement absolu', () => {
+    expect(code).toMatch(/<input\s[^>]*\/>/);
+    expect(code).toMatch(/<ol[^>]*>\n\s+<li style=\{\{ marginBottom: '4px' \}\}>\n\s+<p\b/);
+    expect(code).toMatch(/position: 'absolute',\s+left: '320px',\s+top: '120px'/);
+    expect(code).toMatch(/target="_blank"\s+rel="noopener noreferrer"/);
+  });
+
+  it('attributsReact : la traduction partagée avec le canevas', () => {
+    expect(attributsReact({ balise: 'input', style: {}, attributs: { type: 'text', value: 'a', 'aria-label': 'b' }, desactive: true })).toEqual([
+      ['disabled', true],
+      ['type', 'text'],
+      ['defaultValue', 'a'],
+      ['aria-label', 'b'],
+    ]);
+    expect(attributsReact({ balise: 'a', style: {}, attributs: { href: 'x"y' } })).toEqual([['href', 'x"y']]);
   });
 });

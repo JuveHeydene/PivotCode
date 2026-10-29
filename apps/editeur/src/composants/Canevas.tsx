@@ -1,15 +1,19 @@
 // Le canevas AFFICHE l'arbre web produit par @plateforme/rendu-web : les mêmes
 // règles que celles des générateurs React et Vue. Il ne connaît aucun nom de
-// composant : il crée simplement l'élément HTML décrit (balise, style, texte).
+// composant : il crée simplement l'élément HTML décrit (balise, style, texte,
+// attributs, sous-éléments), avec la MÊME traduction des attributs que le
+// générateur React (`attributsReact`, D87).
 //
 // Deux modes :
 // - édition : chaque élément est cliquable (sélection), avec des repères visuels ;
+//   les champs, cases et liens sont INERTES (on les sélectionne, on ne les utilise pas) ;
 // - aperçu  : le rendu exact, sans aucune décoration, comme dans l'application exportée.
 import { createElement } from 'react';
-import type { CSSProperties, DragEvent, MouseEvent } from 'react';
+import type { CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
 import type { Catalogue, DocumentPivot, NoeudId } from '@plateforme/noyau';
-import { arbreWeb } from '@plateforme/rendu-web';
-import type { NoeudWeb } from '@plateforme/rendu-web';
+import { attributsReact, texteReact } from '@plateforme/generateur-react';
+import { arbreWeb, BALISES_VIDES } from '@plateforme/rendu-web';
+import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
 
 type Props = {
@@ -19,17 +23,19 @@ type Props = {
   onSelectionner: (id: NoeudId | null) => void;
   apercu: boolean;
   glisser?: GestionGlisser;
+  /** Grille magnétique active : les zones libres affichent leurs points (phase 6). */
+  grille?: boolean;
 };
 
-export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser }: Props) {
+export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false }: Props) {
   const arbre = arbreWeb(document, catalogue, { inconnu: 'remplacer' });
   return (
     <div
-      className={`canevas${apercu ? ' mode-apercu' : ''}`}
+      className={`canevas${apercu ? ' mode-apercu' : ''}${grille ? ' avec-grille' : ''}`}
       data-testid="canevas"
       onClick={apercu ? undefined : () => onSelectionner(null)}
     >
-      <RenduWeb noeud={arbre} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} estRacine />
+      <RenduWeb noeud={arbre} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} catalogue={catalogue} estRacine />
     </div>
   );
 }
@@ -40,26 +46,68 @@ type PropsRendu = {
   onSelectionner: (id: NoeudId | null) => void;
   apercu: boolean;
   glisser?: GestionGlisser | undefined;
+  catalogue: Catalogue;
   estRacine?: boolean;
 };
 
-function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, estRacine = false }: PropsRendu) {
-  const attributs: Record<string, unknown> = {
-    'data-noeud-id': noeud.id,
-    style: noeud.style as CSSProperties,
+/**
+ * Les props React d'un élément : attributs traduits pour React, et style.
+ * En édition, un élément du MODÈLE désactivé n'a pas `disabled`, sinon il ne
+ * recevrait plus le clic et ne pourrait plus être sélectionné (décision D29).
+ */
+function propsReact(e: ElementWeb, apercu: boolean, estNoeud: boolean): Record<string, unknown> {
+  const props: Record<string, unknown> = {};
+  for (const [nom, valeur] of attributsReact(e)) {
+    if (nom === 'disabled' && !apercu && estNoeud) props['aria-disabled'] = true;
+    else props[nom] = valeur;
+  }
+  if (Object.keys(e.style).length > 0) props['style'] = e.style as CSSProperties;
+  return props;
+}
+
+/** Un élément et son contenu (texte, puis enfants), sauf pour un élément vide (<input>, <img>…). */
+function creer(e: ElementWeb, props: Record<string, unknown>, contenu: ReactNode[]) {
+  return BALISES_VIDES.has(e.balise) ? createElement(e.balise, props) : createElement(e.balise, props, texteReact(e), ...contenu);
+}
+
+/** Un sous-élément produit par une règle (étiquette, cellule, dessin d'icône) : aucun nœud du modèle. */
+function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolean }) {
+  const props = propsReact(element, apercu, false);
+  // En édition, les sous-éléments ne réagissent pas à la souris : le clic atteint le nœud (CSS .interne).
+  if (!apercu) props['className'] = 'interne';
+  const contenu = (element.interne ?? []).map((i, rang) => <RenduInterne key={rang} element={i} apercu={apercu} />);
+  return creer(element, props, contenu);
+}
+
+function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, estRacine = false }: PropsRendu) {
+  const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true) };
+  // Un lien ne fait jamais quitter l'éditeur, même en aperçu.
+  const sansNavigation = (e: MouseEvent) => {
+    if (noeud.balise === 'a') e.preventDefault();
   };
-  if (noeud.balise === 'button') attributs['type'] = 'button';
   if (apercu) {
-    // Rendu exact : un bouton désactivé l'est vraiment, comme dans le code généré.
-    if (noeud.desactive) attributs['disabled'] = true;
+    attributs['onClick'] = sansNavigation;
   } else {
-    // Édition : pas d'attribut `disabled`, sinon le bouton ne recevrait plus le
-    // clic et ne pourrait plus être sélectionné (décision D29).
-    if (noeud.desactive) attributs['aria-disabled'] = true;
     const indication = glisser?.indication(noeud.id, 'canevas');
-    attributs['className'] = `apercu apercu-${noeud.balise}${noeud.id === selectionId ? ' selectionne' : ''}${indication ? ` ${indication}` : ''}`;
+    attributs['data-composant'] = noeud.composant;
+    // Repères d'édition lus dans le CATALOGUE (aucun nom de composant ici) :
+    // un conteneur vide reste visible, une zone libre affiche sa grille.
+    const conteneur = catalogue.trouver(noeud.composant)?.accepteEnfants === true;
+    const libre = catalogue.proprietesAttachees(noeud.composant).some((p) => p.nom === 'x');
+    attributs['className'] = [
+      'apercu',
+      `apercu-${noeud.balise}`,
+      conteneur ? 'apercu-conteneur' : '',
+      libre ? 'apercu-libre' : '',
+      noeud.id === selectionId ? 'selectionne' : '',
+      indication ?? '',
+    ]
+      .filter((c) => c !== '')
+      .join(' ');
     attributs['onClick'] = (e: MouseEvent) => {
       e.stopPropagation(); // sinon le clic remonterait et sélectionnerait le parent
+      // Pas de navigation (lien), pas de case cochée par son étiquette : on SÉLECTIONNE.
+      e.preventDefault();
       onSelectionner(noeud.id);
     };
     if (glisser !== undefined) {
@@ -72,8 +120,29 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, estRaci
       attributs['onDragEnd'] = glisser.terminer;
     }
   }
-  const enfants = noeud.enfants.map((enfant) => (
-    <RenduWeb key={enfant.id} noeud={enfant} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} />
-  ));
-  return createElement(noeud.balise, attributs, noeud.texte, ...enfants);
+
+  const internes = (noeud.interne ?? []).map((i, rang) => <RenduInterne key={`i${rang}`} element={i} apercu={apercu} />);
+  const enfants = noeud.enfants.map((enfant) => {
+    const rendu = (
+      <RenduWeb key={enfant.id} noeud={enfant} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} catalogue={catalogue} />
+    );
+    // Enveloppe (les <li> d'une Liste) : la même que dans le code généré.
+    return noeud.enveloppe === undefined ? rendu : createElement(noeud.enveloppe.balise, { key: enfant.id, style: noeud.enveloppe.style }, rendu);
+  });
+  // Zone libre survolée : un repère montre où l'élément va être posé.
+  const repere = glisser?.marqueur(noeud.id);
+  const marqueur =
+    repere === undefined ? null : (
+      <div
+        key="marqueur"
+        className="marqueur-libre"
+        aria-hidden="true"
+        style={{ left: repere.x, top: repere.y, width: repere.largeur, height: repere.hauteur }}
+      >
+        <span>
+          {repere.x}, {repere.y}
+        </span>
+      </div>
+    );
+  return creer(noeud, attributs, [...internes, ...enfants, marqueur]);
 }

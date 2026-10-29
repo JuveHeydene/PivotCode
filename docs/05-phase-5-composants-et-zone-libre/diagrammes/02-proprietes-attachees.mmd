@@ -1,0 +1,28 @@
+classDiagram
+    direction LR
+    class ZoneLibre {
+        <<DefinitionComposant>>
+        proprietes : hauteur, fond, bordure, arrondi, marge
+        proprietesEnfants : x, y
+    }
+    class Bouton {
+        <<DefinitionComposant>>
+        proprietes : libelle, variante, couleur…
+    }
+    class noeud_z {
+        <<Noeud (M1)>>
+        id = z
+        composant = ZoneLibre
+        enfants = [b]
+    }
+    class noeud_b {
+        <<Noeud (M1)>>
+        id = b
+        composant = Bouton
+        proprietes = libelle: OK, x: 320, y: 208
+        parentId = z
+    }
+    noeud_z ..> ZoneLibre : composant
+    noeud_b ..> Bouton : composant (libelle)
+    noeud_b ..> ZoneLibre : x et y DÉFINIES par le parent
+    noeud_z o-- noeud_b : enfants

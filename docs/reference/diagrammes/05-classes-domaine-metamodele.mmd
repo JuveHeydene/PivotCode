@@ -27,13 +27,24 @@ classDiagram
         +lister() DefinitionComposant[]
         +trouver(nom) DefinitionComposant | undefined
         +trouverPropriete(composant, nom) DefinitionPropriete | undefined
+        +proprietesAttachees(parent) DefinitionPropriete[]
+        +proprieteDuNoeud(composant, parent, nom) ProprieteTrouvee | undefined
+        +estNomAttache(nom) boolean
     }
     class DefinitionComposant {
         <<type>>
         +nom : string
         +libelle : string
+        +categorie : Categorie
         +accepteEnfants : boolean
         +proprietes : DefinitionPropriete[]
+        +proprietesEnfants? : DefinitionPropriete[]
+        +variantes? : Variante[]
+    }
+    class Variante {
+        <<type, phase 5>>
+        +libelle : string
+        +proprietes : Record~string, ValeurPropriete~
     }
     class DefinitionPropriete {
         <<union discriminée par type>>
@@ -43,6 +54,8 @@ classDiagram
         +type : 'texte'|'nombre'|'booleen'|'choix'
         +defaut : string | number | boolean, selon type
         +choix : string[], seulement si type = choix
+        +min?, max? : number, si type = nombre
+        +multiligne? : boolean, si type = texte
     }
     class ErreurModele {
         <<type>>
@@ -57,4 +70,6 @@ classDiagram
     Noeud ..> ValeurPropriete
     Noeud "0..*" ..> "1" DefinitionComposant : composant (par nom)
     Catalogue "1" o-- "0..*" DefinitionComposant
-    DefinitionComposant "1" *-- "0..*" DefinitionPropriete
+    DefinitionComposant "1" *-- "0..*" DefinitionPropriete : proprietes
+    DefinitionComposant "1" *-- "0..*" DefinitionPropriete : proprietesEnfants (attachées)
+    DefinitionComposant "1" *-- "0..*" Variante

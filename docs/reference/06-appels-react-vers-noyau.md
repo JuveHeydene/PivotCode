@@ -1,7 +1,7 @@
 # Tous les appels de React vers le noyau
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**.
+> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**.
 >
 > React ne parle au noyau **que** par l'objet `service`, qui implémente le port entrant `ServiceEditeur`. Ce document liste **tous** ces appels, dit **quand** ils ont lieu et **ce que fait le noyau** en réponse.
 > Pour suivre une fonctionnalité de bout en bout, voir aussi [04-fonctionnement-des-fonctionnalites.md](04-fonctionnement-des-fonctionnalites.md).
@@ -21,16 +21,16 @@
 
 | Méthode | Appelée dans | Quand |
 |---|---|---|
-| `lireCatalogue()` | `Editeur.tsx` (l. 41) | Une fois, au premier affichage |
+| `lireCatalogue()` | `Editeur.tsx` (l. 42) | Une fois, au premier affichage |
 | `abonner(écouteur)` | `adaptateurs/use-document.ts` (l. 11) | Une fois, au premier affichage |
 | `lireDocument()` | `adaptateurs/use-document.ts` (l. 12) | Au premier affichage, puis **après chaque changement** |
-| `executer(commande)` | `Editeur.tsx` (l. 58), `composants/VueModelePivot.tsx` (l. 84) ; via `executer` : `glisser-deposer/use-glisser-deposer.ts` (l. 89, 93) | **À chaque action** de l'utilisateur |
-| `annuler()` | `Editeur.tsx` (l. 100 : bouton ; l. 117 : Ctrl+Z) | Clic « ↶ Annuler » ou Ctrl+Z |
-| `retablir()` | `Editeur.tsx` (l. 105 : bouton ; l. 120 : Ctrl+Y) | Clic « ↷ Rétablir » ou Ctrl+Y |
-| `peutAnnuler()` | `Editeur.tsx` (l. 132) | À chaque affichage de la barre |
-| `peutRetablir()` | `Editeur.tsx` (l. 135) | À chaque affichage de la barre |
+| `executer(commande)` | `Editeur.tsx` (l. 59), `composants/VueModelePivot.tsx` (l. 84) ; via `executer` : `glisser-deposer/use-glisser-deposer.ts` (l. 201, 212) | **À chaque action** de l'utilisateur |
+| `annuler()` | `Editeur.tsx` (l. 107 : bouton ; l. 152 : Ctrl+Z) | Clic « ↶ Annuler » ou Ctrl+Z |
+| `retablir()` | `Editeur.tsx` (l. 112 : bouton ; l. 155 : Ctrl+Y) | Clic « ↷ Rétablir » ou Ctrl+Y |
+| `peutAnnuler()` | `Editeur.tsx` (l. 170) | À chaque affichage de la barre |
+| `peutRetablir()` | `Editeur.tsx` (l. 170) | À chaque affichage de la barre |
 
-Les numéros de ligne correspondent à l'état du code à la fin de la phase 4 (29/10/2026).
+Les numéros de ligne correspondent à l'état du code à la fin de la phase 6 (29/10/2026).
 
 **Ce qui n'appelle PAS le noyau** *(phases 2 et 3)* :
 - **l'export** (« ⤓ Exporter React / Vue ») ;
@@ -65,7 +65,7 @@ use-document.ts    service.lireDocument()   → le document actuel → canevas, 
 
 C'est **le seul moyen** de modifier le modèle pivot.
 
-### 4.1 Les 10 situations où React l'appelle
+### 4.1 Les 13 situations où React l’appelle
 
 | Action à l'écran | Fichier | Commande envoyée |
 |---|---|---|
@@ -79,6 +79,9 @@ C'est **le seul moyen** de modifier le modèle pivot.
 | « ↑ Monter » / « ↓ Descendre » *(phase 3)* | `Editeur.tsx` → `deplacerDe(±1)` | `{ type: 'deplacer-noeud', id, nouveauParentId: parent, position: rang ± 1 }` |
 | Glisser **depuis la palette** et déposer *(phase 3)* | `use-glisser-deposer.ts` → `deposer` | `{ type: 'ajouter-noeud', parentId, composant, position }` |
 | Glisser **un élément** (canevas, arbre) et déposer *(phase 3)* | `use-glisser-deposer.ts` → `deposer` | `{ type: 'deplacer-noeud', id, nouveauParentId, position }` |
+| Clic sur une **variante** (« + Ligne ») *(phase 5)* | `Editeur.tsx` → `ajouter(composant, depart)` | `{ type: 'ajouter-noeud', …, proprietes: { direction: 'ligne' } }` |
+| Ajout ou dépôt dans une **zone libre** *(phase 5)* | `Editeur.tsx` → `ajouter` ; `use-glisser-deposer.ts` → `deposer` | `ajouter-noeud` ou `deplacer-noeud` avec `proprietes: { x, y }` |
+| **Flèches** du clavier sur un élément d'une zone libre *(phase 5)* | `Editeur.tsx` (écouteur `keydown`) | `{ type: 'modifier-propriete', id, nom: 'x' ou 'y', valeur }` |
 
 ### 4.2 Ce que fait le noyau, toujours dans le même ordre
 

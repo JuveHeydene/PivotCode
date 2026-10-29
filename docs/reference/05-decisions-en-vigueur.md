@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -40,7 +40,7 @@
 | D32 | Tests sur trois niveaux, recette Chrome sans téléchargement de navigateur | ✅ En vigueur | idem |
 | D33 | Captures de la recette dans `docs/reference/captures/` ; les captures des phases restent figées | ✅ En vigueur | [docs/README.md §5](../README.md) (restructuration du 21/10/2026) |
 | D34 | Les générateurs avant le glisser-déposer (phase 2 = T3, phase 3 = T2) | ✅ En vigueur | [phase 2 › 04](../02-phase-2-generateurs-react-vue/04-decisions.md) |
-| D35 | Mise en page relative au parent (flexbox), pas de coordonnées absolues | ✅ En vigueur | idem |
+| D35 | Mise en page relative au parent (flexbox), pas de coordonnées absolues | 🔁 **Nuancée en phase 5 par D83** : la Zone libre place ses enfants en x / y ; partout ailleurs, D35 s'applique | idem |
 | D36 | Palette fixe de couleurs nommées | ✅ En vigueur | idem |
 | D37 | Nouvelles propriétés facultatives ; `versionMetamodele` reste 1 | ✅ En vigueur | idem |
 | D38 | Bornes `min` / `max` sur les propriétés nombre | ✅ En vigueur | idem |
@@ -53,7 +53,7 @@
 | D45 | Échappement propre à chaque cible ; texte collé aux balises en Vue | ✅ En vigueur | idem |
 | D46 | Composant sans règle : erreur (générateurs) ou encadré (canevas) | ✅ En vigueur | idem |
 | D47 | Mode « Aperçu » | ✅ En vigueur | idem |
-| D48 | Les styles de l'éditeur ne touchent pas les éléments du canevas | ✅ En vigueur | idem |
+| D48 | Les styles de l'éditeur ne touchent pas les éléments du canevas | ✅ En vigueur, **généralisée en phase 5 par D95** (tous les éléments, pas seulement les boutons) | idem |
 | D49 | Export : adaptateur de téléchargement injecté, zip `fflate` à date fixe | ✅ En vigueur | idem |
 | D50 | Projets générés : Vite + JavaScript, versions fixées, icône vide | ✅ En vigueur | idem |
 | D51 | Recette de parité sur les styles calculés | ✅ En vigueur | idem |
@@ -70,7 +70,7 @@
 | D62 | Pas de glisser-déposer en aperçu | ✅ En vigueur | idem |
 | D63 | JSON Schema produit automatiquement à partir du catalogue | ✅ En vigueur | idem |
 | D64 | Schéma strict, noyau tolérant (principe de robustesse) | ✅ En vigueur | idem |
-| D65 | Nœud = `oneOf` discriminé par `composant` | ✅ En vigueur | idem |
+| D65 | Nœud = `oneOf` discriminé par `composant` | 🔁 **Révisée en phase 5 par D93** : aiguillage `if` / `then` (coût linéaire) | idem |
 | D66 | Schéma publié, vérifié à jour, régénéré par script | ✅ En vigueur | idem |
 | D67 | Tests par propriétés, avec mesure de la répartition des cas | ✅ En vigueur | idem |
 | D68 | Ajv seulement pour les tests | ✅ En vigueur | idem |
@@ -84,3 +84,24 @@
 | D76 | Paquet `format-imbrique` séparé ; schéma imbriqué dans `schema-json` | ✅ En vigueur | idem |
 | D77 | « À plat / Imbriqué » et ⤓ dans le panneau JSON | ✅ En vigueur | idem |
 | D78 | Champ discriminant `format: "pivot-imbrique"` | ✅ En vigueur | idem |
+| D79 | 23 composants ; Modale, Notification, Onglets reportés ; Étiquette fusionnée ; groupe de boutons radio | ✅ En vigueur | [phase 5 › 05](../05-phase-5-composants-et-zone-libre/05-decisions.md) |
+| D80 | Ligne et Colonne = variantes du Conteneur | ✅ En vigueur | idem |
+| D81 | Une rubrique (`categorie`) par composant ; palette par rubriques | ✅ En vigueur | idem |
+| D82 | Propriétés attachées (`proprietesEnfants`) ; R5 bis ; `PROPRIETE_ATTACHEE_HORS_CONTEXTE` | ✅ En vigueur | idem |
+| D83 | Composant Zone libre ; racine des nouveaux documents | ✅ En vigueur | idem |
+| D84 | `ajouter-noeud` / `deplacer-noeud` avec `proprietes` ; nettoyage en changeant de parent | ✅ En vigueur | idem |
+| D85 | Glisser libre : prise, grille de 8 px, repère ; cascade ; flèches | 🔁 **Révisée en phase 6 par D96 à D98** : au pixel par défaut, grille en option, flèches 1 px (Maj : 8 px) | idem |
+| D86 | Représentation web : attributs, sous-éléments, enveloppe ; placement | ✅ En vigueur | idem |
+| D87 | `attributsReact` partagé par le générateur et le canevas ; champs non contrôlés | ✅ En vigueur | idem |
+| D88 | Canevas d'édition inerte ; un lien ne quitte jamais l'éditeur | ✅ En vigueur | idem |
+| D89 | 14 icônes SVG intégrées | ✅ En vigueur | idem |
+| D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur | idem |
+| D91 | Image par défaut intégrée | ✅ En vigueur | idem |
+| D92 | Schémas : attachées partout à plat, exactes en imbriqué | ✅ En vigueur | idem |
+| D93 | Aiguillage `if` / `then` dans les schémas | ✅ En vigueur | idem |
+| D94 | Document vitrine ; parité sur 87 éléments, état des champs | ✅ En vigueur | idem |
+| D95 | Le CSS de l'éditeur n'atteint jamais le canevas | ✅ En vigueur | idem |
+| D96 | Zone libre : position au pixel près par défaut | ✅ En vigueur | [phase 6 › 01](../06-phase-6-placement-fin/01-conception-et-decisions.md) |
+| D97 | Grille de 8 px : réglage de l'éditeur (bouton), inversé par Alt | ✅ En vigueur | idem |
+| D98 | Flèches : 1 px ; Maj : 8 px | ✅ En vigueur | idem |
+| D99 | Le résumé de l'arbre ignore les adresses | ✅ En vigueur | idem |

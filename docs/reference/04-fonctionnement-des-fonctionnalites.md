@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**.
+> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -35,6 +35,8 @@
 | [F16](#f16--le-glisser-déposer) | Le glisser-déposer *(phase 3)* | éditeur → modèle |
 | [F17](#f17--le-json-schema-du-métamodèle) | Le JSON Schema du métamodèle *(phase 3)* | métamodèle → standard |
 | [F18](#f18--le-format-déchange-imbriqué) | Le format d'échange imbriqué *(phase 4)* | modèle ↔ extérieur |
+| [F19](#f19--les-23-composants-et-la-palette-par-rubriques) | Les 23 composants et la palette par rubriques *(phase 5)* | éditeur → modèle → web |
+| [F20](#f20--la-zone-libre--poser-un-élément-où-lon-veut) | La zone libre : poser un élément où l'on veut *(phase 5)* | éditeur → modèle |
 
 ---
 
@@ -645,3 +647,39 @@ service.executer({ type: 'remplacer-document', document: valeur }); // le noyau 
 **Pourquoi** : le format imbriqué n'a pas de référence entre nœuds. Liens cassés, cycles et orphelins y sont donc impossibles, et son JSON Schema (`document-imbrique.v1.schema.json`) vérifie tout sauf l'unicité des identifiants. Voir [02-metamodele.md §7 ter](02-metamodele.md).
 
 **Tests** : 24 tests du paquet (dont l'aller-retour exact sur 300 documents aléatoires et un arbre de 50 000 niveaux) ; 14 tests du schéma imbriqué (dont la cohérence sur 1 000 corruptions, 0 contradiction) ; 4 tests d'interface ; recette Chrome P4-1 à P4-3. Détails : [phase 4](../04-phase-4-format-d-echange-imbrique/00-objectifs-et-bilan.md).
+
+---
+
+## F19 — Les 23 composants et la palette par rubriques
+
+**Ce que voit l'utilisateur** : la palette est rangée en six rubriques (Conteneurs, Typographie, Formulaires, Actions, Affichage de données, Structure), avec 25 entrées : les 23 composants, plus « Ligne » et « Colonne ». « Charger la vitrine » affiche une page qui les utilise tous.
+
+**Le code** :
+- `composants-base.ts` (noyau) : une définition par composant, avec sa `categorie` et, pour le Conteneur, ses `variantes`. Le catalogue vérifie les valeurs par défaut et celles des variantes.
+- `Palette.tsx` : groupe les définitions par `categorie`, et ajoute une entrée par variante. Un clic sur « + Ligne » envoie **une** commande : `ajouter-noeud` avec `proprietes: { direction: 'ligne' }`.
+- `regles.ts` (rendu-web) : une règle par composant. Elle peut produire des **sous-éléments** (étiquette et champ, cellules d'un tableau, dessin d'une icône) et une **enveloppe** (les `<li>` d'une Liste).
+- `Canevas.tsx` : crée ces éléments sans connaître aucun composant, avec la même traduction des attributs que le générateur React (`attributsReact`). En **édition**, les sous-éléments sont inertes : cliquer sur une case la **sélectionne** sans la cocher, et un lien ne navigue pas.
+- `PanneauProprietes.tsx` : un texte `multiligne` (options, lignes d'un tableau) s'édite dans une zone de texte.
+
+**Tests** : un test de rendu par composant ; ajout des 25 entrées de la palette ; champs inertes ; vitrine et export ; parité canevas = React = Vue sur **87 éléments**, y compris l'état des champs. Détails : [phase 5 › 03](../05-phase-5-composants-et-zone-libre/03-catalogue-des-composants.md).
+
+---
+
+## F20 — La zone libre : poser un élément où l'on veut
+
+**Ce que voit l'utilisateur** : la racine d'un nouveau document est une **Zone libre**. On glisse un élément (depuis la palette ou depuis le canevas) : la zone s'allume et un repère en pointillés affiche les coordonnées. On lâche, et l'élément **reste là, au pixel près** (phase 6). Le bouton **« ⌗ Grille 8 px »** active l'alignement sur une grille (ses points apparaissent), et **Alt** inverse ce réglage pendant un glissement. Le panneau montre « Position dans : Zone libre » (X, Y modifiables), et les **flèches** déplacent l'élément de 1 px (8 px avec Maj).
+
+**Le modèle** : x et y sont des **propriétés attachées**. La Zone libre les définit (`proprietesEnfants`), et chaque enfant les porte dans ses `proprietes`. Hors d'une zone libre, elles sont refusées (`PROPRIETE_ATTACHEE_HORS_CONTEXTE`), et un élément qui sort d'une zone libre les perd automatiquement.
+
+**Le code** :
+
+```ts
+// regles-depot.ts (pur) : position dans la zone, prise retirée, arrondie au pas, jamais négative
+positionLibre(cadreDeLaZone, bordure, souris, prise, pas)       // pas = 1 (au pixel) ou 8 (grille)
+// use-glisser-deposer.ts : au lâcher
+executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActuel, proprietes: { x, y } });
+// rendu-web : la règle de PLACEMENT de la Zone libre
+{ position: 'absolute', left: '320px', top: '208px' }
+```
+
+**Tests** : 14 tests de commandes, 4 de validation, 4 des règles pures, 8 d'interface ; recette Chrome à la **vraie souris** (position vérifiée au pixel, à l'écran ; glissement de 3 px ; grille et Alt : phase 6, [D96 à D98](../06-phase-6-placement-fin/01-conception-et-decisions.md)). Théorie (propriétés attachées, contrainte qui dépend du parent, limites du positionnement absolu) : [phase 5 › 04](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md).

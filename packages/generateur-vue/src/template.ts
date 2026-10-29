@@ -1,6 +1,9 @@
 // Écriture du <template> Vue à partir de l'arbre web (transformation modèle → texte, M2T).
-import { echapperHtml, styleEnLigne } from '@plateforme/rendu-web';
-import type { NoeudWeb } from '@plateforme/rendu-web';
+//
+// Phase 5 : attributs HTML (écrits tels quels : Vue et le HTML les comprennent),
+// sous-éléments internes et enveloppe des enfants (<li>).
+import { BALISES_VIDES, echapperHtml, styleEnLigne } from '@plateforme/rendu-web';
+import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
 const LARGEUR_MAX = 100;
@@ -13,11 +16,16 @@ export function texteVue(texte: string): string {
   return echapperHtml(texte).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
 }
 
-function attributs(n: NoeudWeb): string[] {
+function attributs(e: ElementWeb): string[] {
   const liste: string[] = [];
-  if (n.balise === 'button') liste.push('type="button"');
-  if (n.desactive === true) liste.push('disabled');
-  liste.push(`style="${echapperHtml(styleEnLigne(n.style))}"`);
+  if (e.balise === 'button') liste.push('type="button"');
+  if (e.desactive === true) liste.push('disabled');
+  // Les attributs gardent leur nom HTML. Un attribut n'est jamais interpolé par Vue
+  // (seules les directives v-bind le sont) : l'échappement HTML suffit.
+  for (const [nom, valeur] of Object.entries(e.attributs ?? {})) {
+    liste.push(valeur === true ? nom : `${nom}="${echapperHtml(String(valeur))}"`);
+  }
+  if (Object.keys(e.style).length > 0) liste.push(`style="${echapperHtml(styleEnLigne(e.style))}"`);
   return liste;
 }
 
@@ -27,23 +35,41 @@ function attributs(n: NoeudWeb): string[] {
  * autour, Vue garderait des espaces en début et en fin de texte.
  */
 export function lignesTemplate(n: NoeudWeb, niveau: number): string[] {
-  const ind = INDENTATION.repeat(niveau);
-  const texte = n.texte === undefined ? '' : texteVue(n.texte);
-  const fermeture = `</${n.balise}>`;
-  const surUneLigne = `${ind}<${n.balise} ${attributs(n).join(' ')}>`;
-  const ouvranteTient = surUneLigne.length <= LARGEUR_MAX;
+  return lignesElement(n, n.enfants, niveau);
+}
 
-  if (n.enfants.length === 0) {
-    const ligne = `${surUneLigne}${texte}${fermeture}`;
-    if (ligne.length <= LARGEUR_MAX) return [ligne];
-    return [`${ind}<${n.balise}`, ...attributs(n).map((a) => `${ind}${INDENTATION}${a}`), `${ind}>${texte}${fermeture}`];
+function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau: number): string[] {
+  const ind = INDENTATION.repeat(niveau);
+  const liste = attributs(e);
+  const ouvrante = `<${e.balise}${liste.map((a) => ` ${a}`).join('')}`;
+  const ouvranteLongue = [`${ind}<${e.balise}`, ...liste.map((a) => `${ind}${INDENTATION}${a}`)];
+
+  // Élément vide (input, img, hr, path) : balise auto-fermante.
+  if (BALISES_VIDES.has(e.balise)) {
+    const ligne = `${ind}${ouvrante} />`;
+    return ligne.length <= LARGEUR_MAX ? [ligne] : [...ouvranteLongue, `${ind}/>`];
   }
 
-  const lignes = ouvranteTient
-    ? [surUneLigne]
-    : [`${ind}<${n.balise}`, ...attributs(n).map((a) => `${ind}${INDENTATION}${a}`), `${ind}>`];
+  const texte = e.texte === undefined ? '' : texteVue(e.texte);
+  const fermeture = `</${e.balise}>`;
+  const internes = (e.interne ?? []).map((i) => lignesElement(i, [], niveau + 1));
+  const modele = enfantsModele.map((enfant) =>
+    e.enveloppe === undefined
+      ? lignesElement(enfant, enfant.enfants, niveau + 1)
+      : lignesElement({ balise: e.enveloppe.balise, style: e.enveloppe.style }, [enfant], niveau + 1),
+  );
+  const sousElements = [...internes, ...modele];
+  const surUneLigne = `${ind}${ouvrante}>`;
+
+  if (sousElements.length === 0) {
+    const ligne = `${surUneLigne}${texte}${fermeture}`;
+    if (ligne.length <= LARGEUR_MAX) return [ligne];
+    return [...ouvranteLongue, `${ind}>${texte}${fermeture}`];
+  }
+
+  const lignes = surUneLigne.length <= LARGEUR_MAX ? [surUneLigne] : [...ouvranteLongue, `${ind}>`];
   if (texte !== '') lignes.push(`${ind}${INDENTATION}${texte}`);
-  for (const enfant of n.enfants) lignes.push(...lignesTemplate(enfant, niveau + 1));
+  for (const sous of sousElements) lignes.push(...sous);
   lignes.push(`${ind}${fermeture}`);
   return lignes;
 }

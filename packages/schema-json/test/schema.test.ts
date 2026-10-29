@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { documentDemonstration } from '@plateforme/rendu-web';
-import { codesNoyau, copie, schema, schemaAccepte, validerParSchema } from './outils';
+import { catalogue, codesNoyau, copie, schema, schemaAccepte, validerParSchema } from './outils';
 
 type Doc = { versionMetamodele: unknown; racineId: string; noeuds: Record<string, Record<string, unknown> & { proprietes: Record<string, unknown>; enfants: string[] }> };
 const demo = () => copie(documentDemonstration) as unknown as Doc;
@@ -13,7 +13,7 @@ describe('le schéma lui-même', () => {
 
   it('a une définition par composant du catalogue, et Noeud = l’un d’eux', () => {
     const defs = schema['$defs'] as Record<string, unknown>;
-    expect(Object.keys(defs)).toEqual(['Noeud', 'Texte', 'Bouton', 'Conteneur']);
+    expect(Object.keys(defs)).toEqual(['Noeud', ...catalogue.lister().map((d) => d.nom)]);
   });
 
   it('traduit chaque type de propriété dans le vocabulaire standard', () => {
@@ -75,5 +75,33 @@ describe('strict dans ce qu’on produit, tolérant dans ce qu’on accepte', ()
     const d = { ...demo(), commentaire: 'en trop' };
     expect(schemaAccepte(d)).toBe(false);
     expect(codesNoyau(d)).toEqual([]);
+  });
+});
+
+describe('phase 5 : propriétés attachées dans le format À PLAT', () => {
+  const zone = (enfantDansZone: boolean) => ({
+    versionMetamodele: 1,
+    racineId: 'z',
+    noeuds: {
+      z: { id: 'z', composant: enfantDansZone ? 'ZoneLibre' : 'Conteneur', proprietes: {}, parentId: null, enfants: ['b'] },
+      b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 4 }, parentId: 'z', enfants: [] },
+    },
+  });
+
+  it('dans une Zone libre : accepté par les deux', () => {
+    expect(schemaAccepte(zone(true))).toBe(true);
+    expect(codesNoyau(zone(true))).toEqual([]);
+  });
+
+  it('NOUVELLE LIMITE : x hors d’une Zone libre — le schéma accepte, le noyau refuse', () => {
+    // À plat, la définition d'un nœud ne voit pas son parent : la règle dépend du CONTEXTE.
+    expect(schemaAccepte(zone(false))).toBe(true);
+    expect(codesNoyau(zone(false))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE', 'PROPRIETE_ATTACHEE_HORS_CONTEXTE']); // x et y
+  });
+
+  it('la valeur reste vérifiée localement (min 0)', () => {
+    const d = zone(true);
+    d.noeuds.b.proprietes.x = -3;
+    expect(schemaAccepte(d)).toBe(false);
   });
 });

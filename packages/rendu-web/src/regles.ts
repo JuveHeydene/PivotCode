@@ -2,24 +2,37 @@
 // Une règle par composant, rangées dans une table (patron Stratégie).
 // Source UNIQUE pour le canevas et pour tous les générateurs web : la parité
 // entre ce qu'on voit et ce qu'on exporte est garantie par construction.
+//
+// Phase 5 : 23 composants. Une règle peut produire des SOUS-ÉLÉMENTS (`interne`)
+// et un parent peut PLACER ses enfants (la Zone libre leur donne une position).
 
-import type { Catalogue, Noeud, ValeurPropriete } from '@plateforme/noyau';
-import type { ElementWeb } from './element-web';
+import type { Catalogue, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noyau';
+import type { Attributs, ElementWeb, StyleWeb } from './element-web';
+import { ICONES_SVG } from './icones';
 import { PALETTE } from './palette';
 
-/** Lecture typée d'une propriété : valeur du nœud, sinon valeur par défaut du catalogue. */
-class Lecteur {
+/**
+ * Lecture typée d'une propriété : valeur du nœud, sinon valeur par défaut du
+ * catalogue (propre au composant, ou ATTACHÉE par le parent).
+ */
+export class Lecteur {
   readonly #noeud: Noeud;
   readonly #catalogue: Catalogue;
+  readonly #composantParent: string | undefined;
 
-  constructor(noeud: Noeud, catalogue: Catalogue) {
+  constructor(noeud: Noeud, catalogue: Catalogue, composantParent?: string) {
     this.#noeud = noeud;
     this.#catalogue = catalogue;
+    this.#composantParent = composantParent;
+  }
+
+  get id(): NoeudId {
+    return this.#noeud.id;
   }
 
   #valeur(nom: string): ValeurPropriete | undefined {
     if (Object.hasOwn(this.#noeud.proprietes, nom)) return this.#noeud.proprietes[nom];
-    return this.#catalogue.trouverPropriete(this.#noeud.composant, nom)?.defaut;
+    return this.#catalogue.proprieteDuNoeud(this.#noeud.composant, this.#composantParent, nom)?.definition.defaut;
   }
 
   texte(nom: string): string {
@@ -35,12 +48,30 @@ class Lecteur {
   booleen(nom: string): boolean {
     return this.#valeur(nom) === true;
   }
+
+  /** Les lignes non vides d'un texte multiligne (options, lignes d'un tableau). */
+  lignes(nom: string): string[] {
+    return this.texte(nom)
+      .split('\n')
+      .map((ligne) => ligne.trim())
+      .filter((ligne) => ligne !== '');
+  }
 }
 
 const px = (n: number): string => `${n}px`;
 const couleur = (nom: string): string => PALETTE[nom] ?? PALETTE['neutre'] ?? '#000000';
+/** Cellules d'une ligne de tableau : séparées par « ; ». */
+const cellules = (ligne: string): string[] => ligne.split(';').map((c) => c.trim());
 
 const TAILLES: Readonly<Record<string, string>> = { petit: '0.85rem', moyen: '1rem', grand: '1.6rem' };
+const TAILLES_TITRE: Readonly<Record<string, string>> = {
+  '1': '2rem',
+  '2': '1.6rem',
+  '3': '1.35rem',
+  '4': '1.15rem',
+  '5': '1rem',
+  '6': '0.9rem',
+};
 const ALIGNEMENT_TEXTE: Readonly<Record<string, string>> = { gauche: 'left', centre: 'center', droite: 'right' };
 const ALIGNEMENT: Readonly<Record<string, string>> = { debut: 'flex-start', centre: 'center', fin: 'flex-end', etirer: 'stretch' };
 const JUSTIFICATION: Readonly<Record<string, string>> = {
@@ -49,10 +80,121 @@ const JUSTIFICATION: Readonly<Record<string, string>> = {
   fin: 'flex-end',
   espace: 'space-between',
 };
+const GENRES_SAISIE: Readonly<Record<string, string>> = {
+  texte: 'text',
+  email: 'email',
+  motDePasse: 'password',
+  nombre: 'number',
+  date: 'date',
+  telephone: 'tel',
+};
+
+// --- Morceaux de style partagés ---------------------------------------------
+
+/** Fond, bordure et arrondi communs aux conteneurs. */
+function decor(l: Lecteur): StyleWeb {
+  const fond = l.texte('fond');
+  const arrondi = l.nombre('arrondi');
+  return {
+    ...(fond !== 'aucun' && fond !== '' ? { backgroundColor: couleur(fond) } : {}),
+    ...(l.booleen('bordure') ? { border: '1px solid #d8dce3' } : {}),
+    ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
+  };
+}
+
+/** Style commun des zones de saisie (input, textarea, select). */
+const STYLE_SAISIE: StyleWeb = {
+  padding: '6px 10px',
+  border: '1px solid #c9ced6',
+  borderRadius: '6px',
+  fontFamily: 'inherit',
+  fontSize: '1rem',
+  lineHeight: '1.4',
+  color: '#1d2129',
+  backgroundColor: '#ffffff',
+};
+
+/** Un champ de formulaire : une étiquette qui contient son texte puis la zone de saisie. */
+function champ(l: Lecteur, saisie: ElementWeb, suffixe = ''): ElementWeb {
+  return {
+    balise: 'label',
+    style: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '4px',
+      margin: px(l.nombre('marge')),
+      fontSize: '0.9rem',
+      color: '#1d2129',
+      ...(l.booleen('pleineLargeur') ? { width: '100%' } : {}),
+    },
+    interne: [{ balise: 'span', style: { fontWeight: '600' }, texte: `${l.texte('libelle')}${suffixe}` }, saisie],
+  };
+}
+
+/** Une option cochée ou choisie au départ. */
+const cochee = (option: string, l: Lecteur): boolean => option === l.texte('selection');
 
 type Regle = (l: Lecteur) => ElementWeb;
 
 const regles: Readonly<Record<string, Regle>> = {
+  // ======================= Conteneurs =======================
+  Conteneur: (l) => ({
+    balise: 'div',
+    style: {
+      display: 'flex',
+      flexDirection: l.texte('direction') === 'ligne' ? 'row' : 'column',
+      gap: px(l.nombre('espacement')),
+      alignItems: ALIGNEMENT[l.texte('alignement')] ?? 'flex-start',
+      justifyContent: JUSTIFICATION[l.texte('justification')] ?? 'flex-start',
+      padding: px(l.nombre('margeInterne')),
+      margin: px(l.nombre('marge')),
+      ...decor(l),
+    },
+  }),
+
+  ZoneLibre: (l) => ({
+    balise: 'div',
+    style: {
+      position: 'relative',
+      minHeight: px(l.nombre('hauteur')),
+      margin: px(l.nombre('marge')),
+      ...decor(l),
+    },
+  }),
+
+  Grille: (l) => ({
+    balise: 'div',
+    style: {
+      display: 'grid',
+      gridTemplateColumns: `repeat(${Math.max(1, Math.trunc(l.nombre('colonnes')))}, minmax(0, 1fr))`,
+      gap: px(l.nombre('espacement')),
+      padding: px(l.nombre('margeInterne')),
+      margin: px(l.nombre('marge')),
+      ...decor(l),
+    },
+  }),
+
+  Section: (l) => {
+    const titre = l.texte('titre');
+    return {
+      balise: 'section',
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: px(l.nombre('espacement')),
+        padding: px(l.nombre('margeInterne')),
+        margin: px(l.nombre('marge')),
+        ...decor(l),
+      },
+      ...(titre === ''
+        ? {}
+        : { interne: [{ balise: 'h2', style: { margin: '0px', fontSize: '1.35rem', fontWeight: '700', lineHeight: '1.25' }, texte: titre }] }),
+    };
+  },
+
+  Espace: (l) => ({ balise: 'div', style: { flex: `0 0 ${px(l.nombre('taille'))}` } }),
+
+  // ======================= Typographie =======================
   Texte: (l) => ({
     balise: 'p',
     texte: l.texte('contenu'),
@@ -65,6 +207,124 @@ const regles: Readonly<Record<string, Regle>> = {
     },
   }),
 
+  Titre: (l) => {
+    const niveau = TAILLES_TITRE[l.texte('niveau')] === undefined ? '2' : l.texte('niveau');
+    return {
+      balise: `h${niveau}` as ElementWeb['balise'],
+      texte: l.texte('contenu'),
+      style: {
+        margin: px(l.nombre('marge')),
+        fontSize: TAILLES_TITRE[niveau] ?? '1.6rem',
+        fontWeight: '700',
+        lineHeight: '1.25',
+        color: couleur(l.texte('couleur')),
+        textAlign: ALIGNEMENT_TEXTE[l.texte('alignementTexte')] ?? 'left',
+      },
+    };
+  },
+
+  Lien: (l) => ({
+    balise: 'a',
+    texte: l.texte('texte'),
+    attributs: {
+      href: l.texte('adresse'),
+      ...(l.booleen('nouvelOnglet') ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+    },
+    style: {
+      margin: px(l.nombre('marge')),
+      fontSize: '1rem',
+      color: couleur(l.texte('couleur')),
+      textDecoration: l.booleen('souligne') ? 'underline' : 'none',
+      cursor: 'pointer',
+    },
+  }),
+
+  // ======================= Formulaires =======================
+  ChampTexte: (l) => {
+    const attributs: Record<string, string | true> = { type: GENRES_SAISIE[l.texte('genre')] ?? 'text' };
+    if (l.texte('indication') !== '') attributs['placeholder'] = l.texte('indication');
+    if (l.texte('valeur') !== '') attributs['value'] = l.texte('valeur');
+    if (l.booleen('requis')) attributs['required'] = true;
+    return champ(
+      l,
+      { balise: 'input', style: STYLE_SAISIE, attributs, ...(l.booleen('desactive') ? { desactive: true } : {}) },
+      l.booleen('requis') ? ' *' : '',
+    );
+  },
+
+  ZoneTexte: (l) =>
+    champ(l, {
+      balise: 'textarea',
+      style: { ...STYLE_SAISIE, resize: 'vertical' },
+      attributs: { rows: Math.trunc(l.nombre('lignes')), ...(l.texte('indication') === '' ? {} : { placeholder: l.texte('indication') }) },
+      // Le contenu de départ est le TEXTE du textarea (React l'écrira defaultValue, D87).
+      ...(l.texte('valeur') === '' ? {} : { texte: l.texte('valeur') }),
+      ...(l.booleen('desactive') ? { desactive: true } : {}),
+    }),
+
+  CaseACocher: (l) => {
+    const caseACocher: ElementWeb = {
+      balise: 'input',
+      style: { margin: '0px', width: '16px', height: '16px' },
+      attributs: { type: 'checkbox', ...(l.booleen('coche') ? { checked: true as const } : {}) },
+      ...(l.booleen('desactive') ? { desactive: true } : {}),
+    };
+    const texte: ElementWeb = { balise: 'span', style: {}, texte: l.texte('libelle') };
+    return {
+      balise: 'label',
+      style: { display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', margin: px(l.nombre('marge')), fontSize: '1rem' },
+      interne: [caseACocher, texte],
+    };
+  },
+
+  GroupeRadio: (l) => ({
+    balise: 'fieldset',
+    style: {
+      display: 'flex',
+      flexDirection: l.texte('direction') === 'ligne' ? 'row' : 'column',
+      gap: l.texte('direction') === 'ligne' ? '16px' : '6px',
+      border: 'none',
+      padding: '0px',
+      margin: px(l.nombre('marge')),
+      fontSize: '1rem',
+    },
+    interne: [
+      { balise: 'legend', style: { padding: '0px', marginBottom: '6px', fontSize: '0.9rem', fontWeight: '600' }, texte: l.texte('libelle') },
+      ...l.lignes('options').map(
+        (option): ElementWeb => ({
+          balise: 'label',
+          style: { display: 'flex', alignItems: 'center', gap: '6px' },
+          interne: [
+            {
+              balise: 'input',
+              style: { margin: '0px' },
+              // Le nom regroupe les boutons : un seul choisi à la fois. L'identifiant du nœud le rend unique.
+              attributs: { type: 'radio', name: `groupe-${l.id}`, value: option, ...(cochee(option, l) ? { checked: true as const } : {}) },
+              ...(l.booleen('desactive') ? { desactive: true } : {}),
+            },
+            { balise: 'span', style: {}, texte: option },
+          ],
+        }),
+      ),
+    ],
+  }),
+
+  ListeDeroulante: (l) =>
+    champ(l, {
+      balise: 'select',
+      style: STYLE_SAISIE,
+      ...(l.booleen('desactive') ? { desactive: true } : {}),
+      interne: l.lignes('options').map(
+        (option): ElementWeb => ({
+          balise: 'option',
+          style: {},
+          texte: option,
+          attributs: { value: option, ...(cochee(option, l) ? { selected: true as const } : {}) },
+        }),
+      ),
+    }),
+
+  // ======================= Actions =======================
   Bouton: (l) => {
     const c = couleur(l.texte('couleur'));
     const plein = l.texte('variante') !== 'secondaire';
@@ -90,25 +350,232 @@ const regles: Readonly<Record<string, Regle>> = {
     };
   },
 
-  Conteneur: (l) => {
-    const fond = l.texte('fond');
+  Icone: (l) => {
+    const taille = l.nombre('taille');
+    const description = l.texte('description');
+    return {
+      // Un <span> porte l'icône : il peut être sélectionné et glissé (un <svg> ne le peut pas partout).
+      balise: 'span',
+      style: { display: 'inline-flex', lineHeight: '0', color: couleur(l.texte('couleur')), margin: px(l.nombre('marge')) },
+      ...(description === '' ? {} : { attributs: { role: 'img', 'aria-label': description } }),
+      interne: [
+        {
+          balise: 'svg',
+          style: {},
+          attributs: {
+            viewBox: '0 0 24 24',
+            width: taille,
+            height: taille,
+            fill: 'none',
+            stroke: 'currentColor',
+            'stroke-width': 2,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+            'aria-hidden': 'true',
+          },
+          interne: [{ balise: 'path', style: {}, attributs: { d: ICONES_SVG[l.texte('icone')] ?? ICONES_SVG['etoile'] ?? '' } }],
+        },
+      ],
+    };
+  },
+
+  // ======================= Affichage de données =======================
+  Image: (l) => {
+    const largeur = l.nombre('largeur');
+    const hauteur = l.nombre('hauteur');
     const arrondi = l.nombre('arrondi');
     return {
-      balise: 'div',
+      balise: 'img',
+      attributs: { src: l.texte('source'), alt: l.texte('description') },
       style: {
-        display: 'flex',
-        flexDirection: l.texte('direction') === 'ligne' ? 'row' : 'column',
-        gap: px(l.nombre('espacement')),
-        alignItems: ALIGNEMENT[l.texte('alignement')] ?? 'flex-start',
-        justifyContent: JUSTIFICATION[l.texte('justification')] ?? 'flex-start',
-        padding: px(l.nombre('margeInterne')),
+        display: 'block',
+        width: largeur > 0 ? px(largeur) : '100%',
+        maxWidth: '100%',
+        height: hauteur > 0 ? px(hauteur) : 'auto',
+        objectFit: l.texte('ajustement') === 'contenir' ? 'contain' : 'cover',
         margin: px(l.nombre('marge')),
-        ...(fond !== 'aucun' && fond !== '' ? { backgroundColor: couleur(fond) } : {}),
-        ...(l.booleen('bordure') ? { border: '1px solid #d8dce3' } : {}),
         ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
       },
     };
   },
+
+  Liste: (l) => ({
+    balise: l.booleen('numerotee') ? 'ol' : 'ul',
+    style: { margin: px(l.nombre('marge')), padding: '0px 0px 0px 24px' },
+    // Chaque enfant du modèle est placé dans un <li> (élément d'enveloppe, D86).
+    enveloppe: { balise: 'li', style: { marginBottom: px(l.nombre('espacement')) } },
+  }),
+
+  Tableau: (l) => {
+    const entetes = cellules(l.texte('entetes'));
+    const cellule = { padding: '8px 12px', textAlign: 'left', borderBottom: '1px solid #e5e7eb' };
+    return {
+      balise: 'table',
+      style: {
+        borderCollapse: 'collapse',
+        margin: px(l.nombre('marge')),
+        fontSize: '0.95rem',
+        ...(l.booleen('pleineLargeur') ? { width: '100%' } : {}),
+      },
+      interne: [
+        {
+          balise: 'thead',
+          style: {},
+          interne: [
+            {
+              balise: 'tr',
+              style: { backgroundColor: '#f4f5f7' },
+              interne: entetes.map((t): ElementWeb => ({
+                balise: 'th',
+                style: { ...cellule, fontWeight: '600', borderBottom: '2px solid #d8dce3' },
+                ...(t === '' ? {} : { texte: t }),
+              })),
+            },
+          ],
+        },
+        {
+          balise: 'tbody',
+          style: {},
+          interne: l.lignes('lignes').map((ligne, i): ElementWeb => {
+            const valeurs = cellules(ligne);
+            return {
+              balise: 'tr',
+              style: { backgroundColor: l.booleen('rayures') && i % 2 === 1 ? '#f9fafb' : '#ffffff' },
+              // Autant de cellules que d'en-têtes : une ligne trop courte est complétée.
+              interne: entetes.map((_, j): ElementWeb => {
+                const t = valeurs[j] ?? '';
+                return { balise: 'td', style: cellule, ...(t === '' ? {} : { texte: t }) };
+              }),
+            };
+          }),
+        },
+      ],
+    };
+  },
+
+  Carte: (l) => {
+    const titre = l.texte('titre');
+    return {
+      balise: 'article',
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: px(l.nombre('espacement')),
+        padding: px(l.nombre('margeInterne')),
+        margin: px(l.nombre('marge')),
+        border: '1px solid #e5e7eb',
+        ...(l.texte('fond') !== 'aucun' ? { backgroundColor: couleur(l.texte('fond')) } : {}),
+        ...(l.nombre('arrondi') > 0 ? { borderRadius: px(l.nombre('arrondi')) } : {}),
+        ...(l.booleen('ombre') ? { boxShadow: '0 2px 8px rgba(16, 24, 40, 0.08)' } : {}),
+      },
+      ...(titre === ''
+        ? {}
+        : { interne: [{ balise: 'h3', style: { margin: '0px', fontSize: '1.15rem', fontWeight: '700', lineHeight: '1.25' }, texte: titre }] }),
+    };
+  },
+
+  Badge: (l) => {
+    const c = couleur(l.texte('couleur'));
+    const plein = l.texte('variante') !== 'contour';
+    return {
+      balise: 'span',
+      texte: l.texte('texte'),
+      style: {
+        display: 'inline-block',
+        alignSelf: 'flex-start',
+        padding: '2px 10px',
+        margin: px(l.nombre('marge')),
+        borderRadius: '999px',
+        fontSize: '0.8rem',
+        fontWeight: '600',
+        lineHeight: '1.6',
+        color: plein ? '#ffffff' : c,
+        backgroundColor: plein ? c : '#ffffff',
+        border: `1px solid ${c}`,
+      },
+    };
+  },
+
+  Avatar: (l) => {
+    const taille = l.nombre('taille');
+    const image = l.texte('image');
+    return {
+      balise: 'div',
+      style: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: '0',
+        width: px(taille),
+        height: px(taille),
+        margin: px(l.nombre('marge')),
+        borderRadius: '50%',
+        overflow: 'hidden',
+        backgroundColor: couleur(l.texte('couleur')),
+        color: '#ffffff',
+        fontSize: px(Math.round(taille * 0.4)),
+        fontWeight: '600',
+      },
+      ...(image === ''
+        ? { texte: l.texte('initiales') }
+        : {
+            interne: [
+              {
+                balise: 'img',
+                style: { width: '100%', height: '100%', objectFit: 'cover' },
+                attributs: { src: image, alt: l.texte('initiales') },
+              },
+            ],
+          }),
+    };
+  },
+
+  // ======================= Structure =======================
+  Separateur: (l) => ({
+    balise: 'hr',
+    style: {
+      alignSelf: 'stretch',
+      width: '100%',
+      border: 'none',
+      borderTop: `${px(l.nombre('epaisseur'))} solid ${couleur(l.texte('couleur'))}`,
+      margin: `${px(l.nombre('marge'))} 0px`,
+    },
+  }),
+
+  BarreProgression: (l) => {
+    const valeur = Math.min(100, Math.max(0, l.nombre('valeur')));
+    const attributs: Attributs = {
+      role: 'progressbar',
+      'aria-valuenow': valeur,
+      'aria-valuemin': 0,
+      'aria-valuemax': 100,
+      ...(l.texte('description') === '' ? {} : { 'aria-label': l.texte('description') }),
+    };
+    return {
+      balise: 'div',
+      attributs,
+      style: {
+        alignSelf: 'stretch',
+        width: '100%',
+        height: px(l.nombre('hauteur')),
+        margin: px(l.nombre('marge')),
+        overflow: 'hidden',
+        borderRadius: '999px',
+        backgroundColor: '#e5e7eb',
+      },
+      interne: [
+        { balise: 'div', style: { width: `${valeur}%`, height: '100%', borderRadius: '999px', backgroundColor: couleur(l.texte('couleur')) } },
+      ],
+    };
+  },
+};
+
+/**
+ * Règles de PLACEMENT : comment un parent place chacun de ses enfants, à partir
+ * des propriétés qu'il leur ATTACHE (phase 5). La Zone libre lit x et y.
+ */
+const placements: Readonly<Record<string, (enfant: Lecteur) => StyleWeb>> = {
+  ZoneLibre: (enfant) => ({ position: 'absolute', left: px(enfant.nombre('x')), top: px(enfant.nombre('y')) }),
 };
 
 /** Vrai si une règle de rendu web existe pour ce composant. */
@@ -116,8 +583,15 @@ export function aUneRegle(composant: string): boolean {
   return Object.hasOwn(regles, composant);
 }
 
-/** Traduit UN nœud en élément web, ou `null` si aucune règle n'existe pour son composant. */
-export function decrireNoeud(noeud: Noeud, catalogue: Catalogue): ElementWeb | null {
+/**
+ * Traduit UN nœud en élément web, ou `null` si aucune règle n'existe pour son composant.
+ * `composantParent` permet d'appliquer le placement décidé par le parent.
+ */
+export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent?: string): ElementWeb | null {
   const regle = Object.hasOwn(regles, noeud.composant) ? regles[noeud.composant] : undefined;
-  return regle === undefined ? null : regle(new Lecteur(noeud, catalogue));
+  if (regle === undefined) return null;
+  const lecteur = new Lecteur(noeud, catalogue, composantParent);
+  const element = regle(lecteur);
+  const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
+  return placer === undefined ? element : { ...element, style: { ...element.style, ...placer(lecteur) } };
 }

@@ -8,7 +8,7 @@ flowchart TB
     R3 --> L["pour chaque nœud"]
     L --> R4{"R4 — composant<br/>dans le catalogue ?"}
     R4 -- non --> E4[COMPOSANT_INCONNU]
-    R4 -- oui --> R5["R5 — propriétés : obligatoires présentes,<br/>types, choix, aucune inconnue"]
+    R4 -- oui --> R5["R5 — propriétés : obligatoires présentes,<br/>types, choix, aucune inconnue<br/>R5 bis : ou ATTACHÉE par le parent (x, y)<br/>sinon PROPRIETE_ATTACHEE_HORS_CONTEXTE"]
     R5 --> R6["R6 — pas d'enfants si accepteEnfants = false"]
     E4 --> R7
     R6 --> R7["R7 — chaque enfant existe<br/>et son parentId = ce nœud"]

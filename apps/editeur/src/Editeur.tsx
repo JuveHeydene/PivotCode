@@ -2,13 +2,14 @@
 // et ÉCRIT uniquement en envoyant des commandes au service (décision D2).
 import { useEffect, useMemo, useState } from 'react';
 import { Catalogue, trouverNoeud } from '@plateforme/noyau';
-import type { Commande, ErreurModele, NoeudId, ServiceEditeur } from '@plateforme/noyau';
+import type { Commande, ErreurModele, NoeudId, ServiceEditeur, ValeurPropriete } from '@plateforme/noyau';
 import { genererProjetReact } from '@plateforme/generateur-react';
 import { genererProjetVue } from '@plateforme/generateur-vue';
-import { documentDemonstration } from '@plateforme/rendu-web';
+import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
 import { genererSchemaJson } from '@plateforme/schema-json';
 import { telechargerFichier, telechargerZip } from './adaptateurs/telechargement';
 import { useGlisserDeposer } from './glisser-deposer/use-glisser-deposer';
+import { estLibre, GRILLE } from './glisser-deposer/regles-depot';
 import type { FichierAExporter, Telecharger, TelechargerFichier } from './adaptateurs/telechargement';
 import { useDocument } from './adaptateurs/use-document';
 import { Arbre } from './composants/Arbre';
@@ -60,7 +61,9 @@ export function Editeur({
     return resultat;
   }
 
-  const glisser = useGlisserDeposer(document, index, executer, setSelection);
+  // Grille magnétique de la zone libre : un réglage de l'ÉDITEUR, pas du modèle (D97).
+  const [grille, setGrille] = useState(false);
+  const glisser = useGlisserDeposer(document, index, executer, setSelection, grille);
 
   // Monter / descendre : la même commande deplacer-noeud, dans le même parent.
   const parentSelection = selection?.parentId ? trouverNoeud(document, selection.parentId) : undefined;
@@ -70,8 +73,12 @@ export function Editeur({
     executer({ type: 'deplacer-noeud', id: selection.id, nouveauParentId: parentSelection.id, position: rangSelection + decalage });
   }
 
-  function ajouter(composant: string) {
-    const resultat = executer({ type: 'ajouter-noeud', composant, ...cibleAjout(document, selectionId, index) });
+  // Ajout par un clic dans la palette. Une variante (« Ligne ») apporte ses valeurs
+  // de départ ; dans une zone libre, la cible ajoute une position en cascade.
+  function ajouter(composant: string, depart: Readonly<Record<string, ValeurPropriete>> = {}) {
+    const { proprietes: placement, ...cible } = cibleAjout(document, selectionId, index);
+    const proprietes = { ...depart, ...placement };
+    const resultat = executer({ type: 'ajouter-noeud', composant, ...cible, ...(Object.keys(proprietes).length > 0 ? { proprietes } : {}) });
     if (resultat.succes) {
       const ajout = resultat.evenements.find((e) => e.type === 'noeud-ajoute');
       if (ajout !== undefined) setSelection(ajout.id);
@@ -104,6 +111,34 @@ export function Editeur({
     setErreurs([]);
     service.retablir();
   }
+
+  // Phase 5 : les flèches déplacent l'élément sélectionné dans une zone libre.
+  // C'est l'alternative au glisser-déposer (comme D61). Phase 6 (D98) : 1 px,
+  // ou un pas de grille (8 px) avec Maj, comme dans les outils de dessin.
+  const selectionLibre = selection !== undefined && parentSelection !== undefined && estLibre(index, parentSelection.composant) ? selection : undefined;
+  useEffect(() => {
+    if (selectionLibre === undefined) return;
+    const noeud = selectionLibre;
+    function surFleche(e: KeyboardEvent) {
+      const cible = e.target as HTMLElement | null;
+      if (cible?.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const pas = e.shiftKey ? GRILLE : 1;
+      const lire = (nom: string) => (typeof noeud.proprietes[nom] === 'number' ? (noeud.proprietes[nom] as number) : 0);
+      const mouvements: Record<string, [string, number]> = {
+        ArrowLeft: ['x', -pas],
+        ArrowRight: ['x', pas],
+        ArrowUp: ['y', -pas],
+        ArrowDown: ['y', pas],
+      };
+      const mouvement = mouvements[e.key];
+      if (mouvement === undefined) return;
+      e.preventDefault();
+      const [nom, delta] = mouvement;
+      executer({ type: 'modifier-propriete', id: noeud.id, nom, valeur: Math.max(0, lire(nom) + delta) });
+    }
+    window.addEventListener('keydown', surFleche);
+    return () => window.removeEventListener('keydown', surFleche);
+  });
 
   // Raccourcis Ctrl+Z / Ctrl+Y (ou Ctrl+Maj+Z), sauf dans un champ de saisie
   // où ils gardent leur sens habituel (annuler la frappe).
@@ -143,6 +178,13 @@ export function Editeur({
           </button>
           <button type="button" onClick={() => executer({ type: 'remplacer-document', document: documentDemonstration })}>
             Charger la démo
+          </button>
+          <button
+            type="button"
+            title="Une page qui utilise les 23 composants"
+            onClick={() => executer({ type: 'remplacer-document', document: documentVitrine })}
+          >
+            Charger la vitrine
           </button>
           <span className="separateur" aria-hidden="true" />
           <button type="button" className="principal" onClick={() => exporter('react')}>
@@ -202,6 +244,17 @@ export function Editeur({
       <main className="colonne centre">
         <div className="entete-canevas">
           <h2>Canevas</h2>
+          {!apercu && (
+            <button
+              type="button"
+              className="bouton-grille"
+              aria-pressed={grille}
+              title="Zone libre : aligner les éléments sur une grille de 8 px (Alt inverse le réglage pendant un glissement)"
+              onClick={() => setGrille(!grille)}
+            >
+              ⌗ Grille 8 px
+            </button>
+          )}
           <button type="button" aria-pressed={apercu} onClick={() => setApercu(!apercu)}>
             {apercu ? '✎ Revenir à l’édition' : '👁 Aperçu'}
           </button>
@@ -213,6 +266,7 @@ export function Editeur({
           onSelectionner={setSelection}
           apercu={apercu}
           glisser={apercu ? undefined : glisser}
+          grille={grille}
         />
       </main>
 
@@ -225,6 +279,11 @@ export function Editeur({
             <PanneauProprietes
               noeud={selection}
               definition={index.get(selection.composant)}
+              attachees={
+                parentSelection === undefined
+                  ? undefined
+                  : { parent: index.get(parentSelection.composant)?.libelle ?? parentSelection.composant, proprietes: catalogue.proprietesAttachees(parentSelection.composant) }
+              }
               estRacine={selection.id === document.racineId}
               onModifier={(nom, valeur) => executer({ type: 'modifier-propriete', id: selection.id, nom, valeur })}
               onSupprimer={() => executer({ type: 'supprimer-noeud', id: selection.id })}

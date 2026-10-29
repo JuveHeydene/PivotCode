@@ -1,7 +1,7 @@
 # Architecture actuelle du système
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 03](../01-phase-1-modele-pivot-et-editeur/03-conception-architecture.md), [phase 2 › 02](../02-phase-2-generateurs-react-vue/02-conception-architecture.md), [phase 3 › 02](../03-phase-3-deplacement-et-json-schema/02-conception-architecture.md) ; comparer montre l'évolution.
 
 > Ce document décrit **comment le système est construit**, avec des diagrammes UML.
@@ -24,6 +24,9 @@
 | **Export** *(phase 2)* | Clique « ⤓ Exporter React » ou « ⤓ Exporter Vue » | Un `.zip` contenant un projet Vite qui démarre et affiche **le même rendu** que le canevas | ✅ |
 | **Réorganiser** *(phase 3)* | Glisse un élément (palette, canevas, arbre), ou « ↑ Monter » / « ↓ Descendre » | L'élément se place avant, après ou dans la cible ; un dépôt interdit (cycle) est impossible ; Ctrl+Z annule | ✅ |
 | **JSON Schema** *(phase 3)* | Clique « ⤓ JSON Schema » | Le métamodèle au format standard, produit à partir du catalogue | ✅ |
+| **Format imbriqué** *(phase 4)* | « Imbriqué » dans le panneau JSON ; colle un document imbriqué | Le même document en poupées russes ; import validé | ✅ |
+| **23 composants** *(phase 5)* | Palette par rubriques (Conteneurs, Typographie, Formulaires, Actions, Données, Structure) | Chaque composant s'ajoute, s'affiche, se règle et s'exporte à l'identique en React et en Vue | ✅ |
+| **Zone libre** *(phase 5)* | Glisse un élément dans une zone libre (la racine d'un nouveau document), ou utilise les flèches | L’élément **reste où on le lâche**, au pixel près ; grille de 8 px en option (phase 6) ; Ctrl+Z annule | ✅ |
 
 ### Diagramme de cas d'utilisation
 
@@ -43,11 +46,14 @@ flowchart LR
         UC10([Exporter en React ou en Vue])
         UC11([Glisser-déposer, Monter / Descendre])
         UC12([Télécharger le JSON Schema])
+        UC13([Poser un élément librement<br/>zone libre, flèches])
+        UC14([Charger la vitrine<br/>23 composants])
         UCV([Valider un document<br/>R1 à R8])
         UCG([Générer le code<br/>règles déterministes])
         UCP([Enregistrer le document])
     end
-    U --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12
+    U --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14
+    UC13 -. "«include»" .-> UCP
     UC10 -. "«include»" .-> UCG
     UC6 -. "«include»" .-> UCV
     UC8 -. "«include»" .-> UCV
@@ -210,6 +216,9 @@ flowchart LR
 ```
 
 Aucune flèche ne va de `domaine` vers `application` : la règle de dépendance est respectée à l'intérieur du noyau aussi.
+
+
+**Phase 5** : la représentation web commune (`ElementWeb`) porte maintenant des **attributs**, des **sous-éléments** produits par les règles et une **enveloppe** pour les enfants ; la traduction des attributs pour React (`attributsReact`) est écrite une fois, dans `generateur-react`, et utilisée par le générateur **et** par le canevas. Détails : [phase 5 › 02](../05-phase-5-composants-et-zone-libre/02-conception-architecture.md).
 
 ---
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
-import { CSS_DE_BASE, documentDemonstration, ErreurRendu } from '@plateforme/rendu-web';
+import { CSS_DE_BASE, documentDemonstration, documentVitrine, ErreurRendu } from '@plateforme/rendu-web';
 import { genererApp, genererProjetVue, texteVue } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -95,5 +95,43 @@ describe('genererProjetVue', () => {
 
   it('le CSS de base vient de rendu-web, comme pour React (parité)', () => {
     expect(fichiers.find((f) => f.chemin === 'src/index.css')?.contenu).toBe(CSS_DE_BASE);
+  });
+});
+
+describe('phase 5 : les 23 composants (document vitrine)', () => {
+  const code = genererApp(documentVitrine, catalogue);
+
+  it('est déterministe', () => {
+    expect(genererApp(documentVitrine, catalogue)).toBe(code);
+  });
+
+  it('attributs HTML écrits tels quels : value, checked, selected', () => {
+    expect(code).toContain('value="awa@example.com"');
+    expect(code).toMatch(/<option value="Cameroun" selected>Cameroun<\/option>/);
+    expect(code).toMatch(/<input type="checkbox" checked style=/);
+    expect(code).toContain('stroke-width="2"');
+  });
+
+  it('le texte d’un <textarea> est son contenu ; les éléments vides sont auto-fermants', () => {
+    expect(code).toMatch(/<textarea[^>]*>Bonjour,\nje vous écris…<\/textarea>/);
+    expect(code).toMatch(/<input\s[^>]*\/>/);
+    expect(code).not.toContain('</input>');
+  });
+
+  it('<li> autour des enfants d’une Liste ; placement absolu dans la Zone libre', () => {
+    expect(code).toMatch(/<ol[^>]*>\n\s+<li style="margin-bottom: 4px">\n\s+<p\b/);
+    expect(code).toContain('position: absolute; left: 320px; top: 120px');
+  });
+
+  it('un attribut contenant des guillemets est échappé', () => {
+    const doc: DocumentPivot = {
+      versionMetamodele: 1,
+      racineId: 'r',
+      noeuds: {
+        r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['l'] },
+        l: { id: 'l', composant: 'Lien', proprietes: { texte: 'a', adresse: 'x"><script>' }, parentId: 'r', enfants: [] },
+      },
+    };
+    expect(genererApp(doc, catalogue)).toContain('href="x&quot;&gt;&lt;script&gt;"');
   });
 });

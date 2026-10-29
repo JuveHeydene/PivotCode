@@ -4,13 +4,19 @@
 //   2. Qu'est-ce que cela veut dire dans le modèle ? (parent + position)
 //   3. Ce dépôt est-il permis ? (parent qui accepte des enfants, pas de cycle)
 import { estDansSousArbre, trouverNoeud } from '@plateforme/noyau';
-import type { DocumentPivot, NoeudId } from '@plateforme/noyau';
+import type { DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import type { IndexCatalogue } from '../outils-editeur';
 
-/** Ce que l'utilisateur fait glisser. */
-export type Glisse = { readonly type: 'nouveau'; readonly composant: string } | { readonly type: 'deplacer'; readonly id: NoeudId };
+/**
+ * Ce que l'utilisateur fait glisser. Un nouvel élément peut venir d'une VARIANTE
+ * de la palette (« Ligne ») : il emporte alors ses valeurs de départ (phase 5).
+ */
+export type Glisse =
+  | { readonly type: 'nouveau'; readonly composant: string; readonly proprietes?: Readonly<Record<string, ValeurPropriete>> }
+  | { readonly type: 'deplacer'; readonly id: NoeudId };
 
-export type Zone = 'avant' | 'apres' | 'dedans';
+/** `libre` (phase 5) : dans une Zone libre, l'élément est posé là où la souris est relâchée. */
+export type Zone = 'avant' | 'apres' | 'dedans' | 'libre';
 
 /** Sens dans lequel les frères de l'élément survolé sont rangés. */
 export type Axe = 'vertical' | 'horizontal';
@@ -73,4 +79,52 @@ export function depotPermis(document: DocumentPivot, index: IndexCatalogue, glis
   if (parent === undefined || !index.get(parent.composant)?.accepteEnfants) return false;
   if (glisse.type === 'deplacer') return !estDansSousArbre(document, glisse.id, parentId);
   return index.has(glisse.composant);
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5 : le placement LIBRE (Zone libre).
+// ---------------------------------------------------------------------------
+
+/**
+ * Pas de la grille magnétique, quand elle est active : les positions sont alors
+ * arrondies au multiple de 8 px le plus proche. Sans grille : au pixel (phase 6, D96).
+ */
+export const GRILLE = 8;
+
+export type Point = { readonly x: number; readonly y: number };
+
+/**
+ * Un parent « libre » place ses enfants en x / y : c'est un composant qui leur
+ * ATTACHE les propriétés x et y (lu dans le catalogue, aucun nom en dur).
+ */
+export function estLibre(index: IndexCatalogue, composant: string | undefined): boolean {
+  const attachees = composant === undefined ? undefined : index.get(composant)?.proprietesEnfants;
+  return attachees !== undefined && attachees.some((p) => p.nom === 'x') && attachees.some((p) => p.nom === 'y');
+}
+
+/**
+ * Position (x, y) d'un élément lâché dans une zone libre.
+ * - `rect`, `bordure` : la zone (son cadre à l'écran, l'épaisseur de sa bordure) ;
+ * - `point` : la souris au moment du lâcher ;
+ * - `prise` : où l'élément était tenu (depuis son coin haut gauche, marge comprise),
+ *   pour que l'élément ne « saute » pas sous la souris.
+ * - `pas` : 1 = au pixel près ; GRILLE = magnétisme sur la grille de 8 px.
+ * Le résultat est arrondi au pas et jamais négatif (x, y ≥ 0 dans le catalogue).
+ */
+export function positionLibre(rect: Rectangle, bordure: Point, point: Point, prise: Point, pas = 1): Point {
+  const arrondir = (v: number) => Math.max(0, Math.round(v / pas) * pas);
+  return {
+    x: arrondir(point.x - rect.left - bordure.x - prise.x),
+    y: arrondir(point.y - rect.top - bordure.y - prise.y),
+  };
+}
+
+/**
+ * Position proposée quand on ajoute un élément dans une zone libre SANS souris
+ * (clic dans la palette, dépôt dans l'arbre) : en cascade, pour que les
+ * éléments ne s'empilent pas tous au même endroit.
+ */
+export function positionEnCascade(document: DocumentPivot, parentId: NoeudId): Point {
+  const n = trouverNoeud(document, parentId)?.enfants.length ?? 0;
+  return { x: 16 + Math.floor(n / 10) * 200, y: 16 + (n % 10) * 44 };
 }

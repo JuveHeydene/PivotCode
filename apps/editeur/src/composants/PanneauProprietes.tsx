@@ -7,6 +7,11 @@ import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete }
 type Props = {
   noeud: Noeud;
   definition: DefinitionComposant | undefined;
+  /**
+   * Propriétés ATTACHÉES par le parent (phase 5) : x et y dans une Zone libre.
+   * Elles sont rangées à part, sous le nom du parent qui les fournit.
+   */
+  attachees?: { readonly parent: string; readonly proprietes: readonly DefinitionPropriete[] } | undefined;
   estRacine: boolean;
   onModifier: (nom: string, valeur: ValeurPropriete) => void;
   onSupprimer: () => void;
@@ -15,7 +20,7 @@ type Props = {
   onDescendre?: (() => void) | undefined;
 };
 
-export function PanneauProprietes({ noeud, definition, estRacine, onModifier, onSupprimer, onMonter, onDescendre }: Props) {
+export function PanneauProprietes({ noeud, definition, attachees, estRacine, onModifier, onSupprimer, onMonter, onDescendre }: Props) {
   return (
     <div className="proprietes">
       <div className="proprietes-entete">
@@ -28,6 +33,15 @@ export function PanneauProprietes({ noeud, definition, estRacine, onModifier, on
         definition.proprietes.map((p) => (
           <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} onModifier={(v) => onModifier(p.nom, v)} />
         ))
+      )}
+      {attachees !== undefined && attachees.proprietes.length > 0 && (
+        <fieldset className="proprietes-attachees">
+          <legend>Position dans : {attachees.parent}</legend>
+          {attachees.proprietes.map((p) => (
+            <Champ key={`${noeud.id}/@${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} onModifier={(v) => onModifier(p.nom, v)} />
+          ))}
+          <p className="indice">Glisse l’élément dans le canevas (au pixel près), ou utilise les flèches du clavier : 1 px, Maj : 8 px.</p>
+        </fieldset>
       )}
       <div className="proprietes-actions">
         <button type="button" onClick={onMonter} disabled={onMonter === undefined} title="Placer avant l’élément précédent">
@@ -55,7 +69,11 @@ function Champ({ definition, valeur, onModifier }: PropsChamp) {
   let champ;
   switch (definition.type) {
     case 'texte':
-      champ = <input id={id} type="text" value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)} />;
+      champ = definition.multiligne ? (
+        <textarea id={id} rows={4} value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)} />
+      ) : (
+        <input id={id} type="text" value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)} />
+      );
       break;
     case 'nombre':
       champ = <ChampNombre id={id} valeur={typeof valeur === 'number' ? valeur : definition.defaut} onModifier={onModifier} />;

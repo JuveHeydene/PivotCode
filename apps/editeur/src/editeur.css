@@ -23,10 +23,9 @@ body {
   background: var(--fond);
 }
 
-button,
-input,
-select,
-textarea {
+/* Les champs DE L'ÉDITEUR seulement : ceux du canevas gardent le style du navigateur,
+   exactement comme dans l'application exportée (P5-06, mesuré par la parité). */
+:is(button, input, select, textarea):not(.canevas *) {
   font: inherit;
 }
 
@@ -68,12 +67,15 @@ button:not([data-noeud-id]).lien {
   padding: 0 4px;
 }
 
-h1 {
+/* Les titres DE L'ÉDITEUR seulement : un Titre ou une Section du canevas (h1, h2…)
+   ne doit recevoir aucun style d'ici, sinon il différerait du code exporté (P5-05). */
+.barre h1 {
   font-size: 1.05rem;
   margin: 0;
 }
 
-h2 {
+.colonne > section > h2,
+.entete-canevas h2 {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -171,11 +173,30 @@ code {
 .palette {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
+}
+
+/* Phase 5 : une rubrique par catégorie du catalogue, deux entrées par ligne */
+.palette-rubrique h3 {
+  margin: 0 0 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.palette-entrees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
 }
 
 .palette button {
   text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  padding: 3px 6px;
 }
 
 /* --- Arbre --- */
@@ -219,7 +240,7 @@ code {
   overflow: auto;
 }
 
-.centre h2 {
+.entete-canevas h2 {
   margin: 0;
 }
 
@@ -244,10 +265,30 @@ code {
   outline: 2px solid var(--accent);
 }
 
-/* Un conteneur vide doit rester visible et cliquable */
-.apercu-div {
+/* Un conteneur (lu dans le catalogue) vide doit rester visible et cliquable */
+.apercu-conteneur {
   min-height: 48px;
-  border: 1px dashed var(--bordure);
+  outline: 1px dashed var(--bordure);
+}
+
+/* Un élément sans contenu ni taille (Espace) reste repérable en édition */
+.apercu-div:empty:not(.apercu-conteneur) {
+  min-width: 8px;
+  min-height: 8px;
+  background: repeating-linear-gradient(45deg, #e3ecfc 0 4px, transparent 4px 8px);
+}
+
+/* Zone libre (phase 5) : une grille de points tous les 8 px, affichée quand le
+   magnétisme est actif (phase 6) */
+.avec-grille .apercu-libre {
+  background-image: radial-gradient(circle, #c9d3e3 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* En édition, les sous-éléments (champ, case, cellule…) ne captent pas la souris :
+   le clic atteint l'élément du modèle, qui est alors sélectionné. */
+.canevas:not(.mode-apercu) .interne {
+  pointer-events: none;
 }
 
 .mode-apercu {
@@ -255,6 +296,29 @@ code {
 }
 
 /* --- Glisser-déposer : où l'élément va tomber --- */
+
+/* Zone libre survolée : la zone s'allume, un repère montre l'emplacement exact */
+.depot-libre {
+  outline: 2px dashed var(--accent);
+}
+
+.marqueur-libre {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px dashed var(--accent);
+  background: rgba(47, 111, 222, 0.08);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.marqueur-libre span {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  font-size: 0.7rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
 
 [draggable='true'] {
   cursor: grab;
@@ -305,6 +369,7 @@ code {
 
 .champ input[type='text'],
 .champ input[type='number'],
+.champ textarea,
 .champ select {
   width: 100%;
   padding: 4px 6px;
@@ -430,4 +495,40 @@ code {
 .erreurs code {
   color: var(--danger);
   font-weight: 600;
+}
+
+/* Phase 5 : propriétés attachées par le parent (position dans une zone libre) */
+.proprietes-attachees {
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 6px 10px 8px;
+  margin: 4px 0 0;
+}
+
+.proprietes-attachees legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.proprietes-attachees .indice {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+}
+
+.champ textarea {
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* Phase 6 : bouton de la grille magnétique, à côté de « Aperçu » */
+.bouton-grille {
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.bouton-grille[aria-pressed='true'] {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+  color: var(--accent);
 }

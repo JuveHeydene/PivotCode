@@ -15,7 +15,17 @@ import { estDansSousArbre, trouverNoeud } from './noeud';
 import { copierDocumentValide, validerDocument } from './validation';
 
 export type Commande =
-  | { readonly type: 'ajouter-noeud'; readonly parentId: NoeudId; readonly composant: string; readonly position?: number }
+  | {
+      readonly type: 'ajouter-noeud';
+      readonly parentId: NoeudId;
+      readonly composant: string;
+      readonly position?: number;
+      /**
+       * Valeurs de départ (phase 5) : celles d'une variante de palette (« Ligne »),
+       * ou la position x / y dans une Zone libre. Absentes = valeurs par défaut.
+       */
+      readonly proprietes?: Readonly<Record<string, ValeurPropriete>>;
+    }
   | { readonly type: 'supprimer-noeud'; readonly id: NoeudId }
   | {
       readonly type: 'deplacer-noeud';
@@ -23,6 +33,8 @@ export type Commande =
       readonly nouveauParentId: NoeudId;
       /** Position parmi les enfants du nouveau parent, comptée APRÈS le retrait du nœud. Absente = à la fin. */
       readonly position?: number;
+      /** Propriétés ATTACHÉES par le nouveau parent (phase 5) : x et y dans une Zone libre. */
+      readonly proprietes?: Readonly<Record<string, ValeurPropriete>>;
     }
   | { readonly type: 'modifier-propriete'; readonly id: NoeudId; readonly nom: string; readonly valeur: ValeurPropriete }
   | { readonly type: 'remplacer-document'; readonly document: unknown };
@@ -65,7 +77,7 @@ export function appliquerCommande(
 
 function ajouterNoeud(
   document: DocumentPivot,
-  { parentId, composant, position }: Extract<Commande, { type: 'ajouter-noeud' }>,
+  { parentId, composant, position, proprietes }: Extract<Commande, { type: 'ajouter-noeud' }>,
   catalogue: Catalogue,
   nouvelId: () => NoeudId,
 ): ResultatCommande {
@@ -81,6 +93,10 @@ function ajouterNoeud(
   if (definition === undefined) {
     return echec(erreur('COMPOSANT_INCONNU', `Le composant « ${composant} » n'existe pas dans le catalogue.`));
   }
+  // Valeurs de départ : chacune doit être une propriété du composant, ou une
+  // propriété attachée par le parent, avec une valeur permise.
+  const depart = verifierProprietes(catalogue, composant, parent.composant, proprietes ?? {}, false);
+  if (Array.isArray(depart)) return echec(...depart);
   const id = nouvelId();
   if (Object.hasOwn(document.noeuds, id)) {
     return echec(erreur('IDENTIFIANT_DEJA_UTILISE', `L'identifiant « ${id} » est déjà utilisé.`, id));
@@ -90,7 +106,13 @@ function ajouterNoeud(
   const index = borner(position, parent.enfants.length);
   const enfants = [...parent.enfants.slice(0, index), id, ...parent.enfants.slice(index)];
 
-  const nouveau: Noeud = { id, composant, proprietes: valeursParDefaut(definition), parentId, enfants: [] };
+  const nouveau: Noeud = {
+    id,
+    composant,
+    proprietes: { ...valeursParDefaut(definition), ...depart },
+    parentId,
+    enfants: [],
+  };
   return {
     succes: true,
     document: {
@@ -139,6 +161,38 @@ function supprimerNoeud(
   };
 }
 
+/**
+ * Vérifie des valeurs fournies avec une commande. Renvoie une copie des valeurs
+ * (objet propre, sans prototype piégé), ou la liste des erreurs.
+ * `seulementAttachees` : n'accepte que les propriétés attachées par le parent.
+ */
+function verifierProprietes(
+  catalogue: Catalogue,
+  composant: string,
+  composantParent: string,
+  valeurs: Readonly<Record<string, ValeurPropriete>>,
+  seulementAttachees: boolean,
+): Record<string, ValeurPropriete> | ErreurModele[] {
+  const erreurs: ErreurModele[] = [];
+  const copie: [string, ValeurPropriete][] = [];
+  for (const [nom, valeur] of Object.entries(valeurs)) {
+    const trouvee = catalogue.proprieteDuNoeud(composant, composantParent, nom);
+    if (trouvee === undefined || (seulementAttachees && !trouvee.attachee)) {
+      const code = catalogue.estNomAttache(nom) ? 'PROPRIETE_ATTACHEE_HORS_CONTEXTE' : 'PROPRIETE_INCONNUE';
+      erreurs.push(erreur(code, `${composant} : la propriété « ${nom} » n'est pas permise ici (parent : ${composantParent}).`));
+      continue;
+    }
+    const probleme = verifierValeur(trouvee.definition, valeur);
+    if (probleme !== null) {
+      const codeValeur = trouvee.definition.type === 'choix' && typeof valeur === 'string' ? 'PROPRIETE_CHOIX_INVALIDE' : 'PROPRIETE_TYPE_INVALIDE';
+      erreurs.push(erreur(codeValeur, `${composant}.${nom} : ${probleme}.`));
+      continue;
+    }
+    copie.push([nom, valeur]);
+  }
+  return erreurs.length > 0 ? erreurs : Object.fromEntries(copie);
+}
+
 /** Position ramenée dans [0, n] ; absente ou non finie = n (à la fin). */
 function borner(position: number | undefined, n: number): number {
   return position === undefined || !Number.isFinite(position) ? n : Math.min(Math.max(0, Math.trunc(position)), n);
@@ -146,7 +200,7 @@ function borner(position: number | undefined, n: number): number {
 
 function deplacerNoeud(
   document: DocumentPivot,
-  { id, nouveauParentId, position }: Extract<Commande, { type: 'deplacer-noeud' }>,
+  { id, nouveauParentId, position, proprietes }: Extract<Commande, { type: 'deplacer-noeud' }>,
   catalogue: Catalogue,
 ): ResultatCommande {
   const noeud = trouverNoeud(document, id);
@@ -171,22 +225,38 @@ function deplacerNoeud(
     );
   }
 
+  const placement = verifierProprietes(catalogue, noeud.composant, nouveauParent.composant, proprietes ?? {}, true);
+  if (Array.isArray(placement)) return echec(...placement);
+
   const memeParent = ancienParent.id === nouveauParent.id;
   const ancienIndex = ancienParent.enfants.indexOf(id);
   const sansLeNoeud = ancienParent.enfants.filter((enfantId) => enfantId !== id);
   const base = memeParent ? sansLeNoeud : nouveauParent.enfants;
   const index = borner(position, base.length);
-  // Rien ne change : on renvoie LE MÊME document, sans événement (comme D18).
-  if (memeParent && index === ancienIndex) return { succes: true, document, evenements: [] };
 
+  // Propriétés du nœud après le déplacement : en changeant de parent, il PERD les
+  // propriétés attachées par l'ancien parent que le nouveau ne fournit pas (sortir
+  // d'une Zone libre retire x et y) ; puis on applique le placement demandé.
+  const garder = (nom: string) => catalogue.proprieteDuNoeud(noeud.composant, nouveauParent.composant, nom) !== undefined;
+  const proprietesFinales: Record<string, ValeurPropriete> = {
+    ...Object.fromEntries(Object.entries(noeud.proprietes).filter(([nom]) => memeParent || garder(nom))),
+    ...placement,
+  };
+  const proprietesChangent =
+    Object.keys(proprietesFinales).length !== Object.keys(noeud.proprietes).length ||
+    Object.entries(proprietesFinales).some(([nom, v]) => !Object.hasOwn(noeud.proprietes, nom) || noeud.proprietes[nom] !== v);
+  // Rien ne change : on renvoie LE MÊME document, sans événement (comme D18).
+  if (memeParent && index === ancienIndex && !proprietesChangent) return { succes: true, document, evenements: [] };
+
+  const noeudFinal: Noeud = proprietesChangent ? { ...noeud, proprietes: proprietesFinales } : noeud;
   const enfants = [...base.slice(0, index), id, ...base.slice(index)];
   const noeuds = memeParent
-    ? { ...document.noeuds, [ancienParent.id]: { ...ancienParent, enfants } }
+    ? { ...document.noeuds, [ancienParent.id]: { ...ancienParent, enfants }, [id]: noeudFinal }
     : {
         ...document.noeuds,
         [ancienParent.id]: { ...ancienParent, enfants: sansLeNoeud },
         [nouveauParent.id]: { ...nouveauParent, enfants },
-        [id]: { ...noeud, parentId: nouveauParent.id },
+        [id]: { ...noeudFinal, parentId: nouveauParent.id },
       };
   return {
     succes: true,
@@ -204,10 +274,13 @@ function modifierPropriete(
   if (noeud === undefined) {
     return echec(erreur('NOEUD_INTROUVABLE', `Le nœud « ${id} » n'existe pas.`, id));
   }
-  const definition = catalogue.trouverPropriete(noeud.composant, nom);
-  if (definition === undefined) {
-    return echec(erreur('PROPRIETE_INCONNUE', `${noeud.composant} : la propriété « ${nom} » n'existe pas.`, id));
+  const parent = noeud.parentId === null ? undefined : trouverNoeud(document, noeud.parentId);
+  const trouvee = catalogue.proprieteDuNoeud(noeud.composant, parent?.composant, nom);
+  if (trouvee === undefined) {
+    const code = catalogue.estNomAttache(nom) ? 'PROPRIETE_ATTACHEE_HORS_CONTEXTE' : 'PROPRIETE_INCONNUE';
+    return echec(erreur(code, `${noeud.composant} : la propriété « ${nom} » n'existe pas ici.`, id));
   }
+  const definition = trouvee.definition;
   const probleme = verifierValeur(definition, valeur);
   if (probleme !== null) {
     const code = definition.type === 'choix' && typeof valeur === 'string' ? 'PROPRIETE_CHOIX_INVALIDE' : 'PROPRIETE_TYPE_INVALIDE';

@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase } from '../src/index';
 
+const catalogue = new Catalogue(composantsDeBase);
+
 describe('Catalogue', () => {
-  const catalogue = new Catalogue(composantsDeBase);
 
   it('trouve un composant par son nom', () => {
     expect(catalogue.trouver('Bouton')?.accepteEnfants).toBe(false);
@@ -14,8 +15,86 @@ describe('Catalogue', () => {
     expect(catalogue.trouver('toString')).toBeUndefined();
   });
 
-  it('liste les composants dans l’ordre de déclaration', () => {
-    expect(catalogue.lister().map((d) => d.nom)).toEqual(['Texte', 'Bouton', 'Conteneur']);
+  it('liste les 23 composants dans l’ordre de déclaration, rangés par rubrique', () => {
+    expect(catalogue.lister().map((d) => d.nom)).toEqual([
+      'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Espace',
+      'Texte', 'Titre', 'Lien',
+      'ChampTexte', 'ZoneTexte', 'CaseACocher', 'GroupeRadio', 'ListeDeroulante',
+      'Bouton', 'Icone',
+      'Image', 'Liste', 'Tableau', 'Carte', 'Badge', 'Avatar',
+      'Separateur', 'BarreProgression',
+    ]);
+    const rubriques = [...new Set(catalogue.lister().map((d) => d.categorie))];
+    expect(rubriques).toEqual(['conteneurs', 'typographie', 'formulaires', 'actions', 'donnees', 'structure']);
+  });
+
+  it('les composants qui acceptent des enfants', () => {
+    expect(catalogue.lister().filter((d) => d.accepteEnfants).map((d) => d.nom)).toEqual([
+      'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Liste', 'Carte',
+    ]);
+  });
+
+  it('chaque valeur par défaut est permise (le constructeur l’a vérifié) et chaque obligatoire a un défaut non vide', () => {
+    for (const d of catalogue.lister()) {
+      for (const p of d.proprietes.filter((q) => q.obligatoire && q.type === 'texte')) {
+        expect(p.defaut, `${d.nom}.${p.nom}`).not.toBe('');
+      }
+    }
+  });
+});
+
+describe('Catalogue — propriétés attachées (phase 5)', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+
+  it('la Zone libre attache x et y à ses enfants', () => {
+    expect(catalogue.proprietesAttachees('ZoneLibre').map((p) => p.nom)).toEqual(['x', 'y']);
+    expect(catalogue.proprietesAttachees('Conteneur')).toEqual([]);
+    expect(catalogue.estNomAttache('x')).toBe(true);
+    expect(catalogue.estNomAttache('libelle')).toBe(false);
+  });
+
+  it('proprieteDuNoeud : la sienne, sinon celle du parent', () => {
+    expect(catalogue.proprieteDuNoeud('Bouton', 'ZoneLibre', 'libelle')).toMatchObject({ attachee: false });
+    expect(catalogue.proprieteDuNoeud('Bouton', 'ZoneLibre', 'x')).toMatchObject({ attachee: true, definition: { type: 'nombre', min: 0 } });
+    expect(catalogue.proprieteDuNoeud('Bouton', 'Conteneur', 'x')).toBeUndefined();
+    expect(catalogue.proprieteDuNoeud('Bouton', undefined, 'x')).toBeUndefined();
+  });
+
+  it('refuse une propriété attachée qui porte le nom d’une propriété propre', () => {
+    const base = { libelle: 'X', categorie: 'conteneurs' as const, proprietes: [] };
+    expect(
+      () =>
+        new Catalogue([
+          { ...base, nom: 'P', accepteEnfants: true, proprietesEnfants: [{ nom: 'libelle', libelle: 'l', type: 'texte', defaut: '', obligatoire: false }] },
+          { ...base, nom: 'E', accepteEnfants: false, proprietes: [{ nom: 'libelle', libelle: 'l', type: 'texte', defaut: '', obligatoire: false }] },
+        ]),
+    ).toThrow(/propriété attachée/);
+  });
+});
+
+describe('Catalogue — variantes de palette (phase 5)', () => {
+  it('« Ligne » et « Colonne » sont des Conteneurs préréglés', () => {
+    const catalogue = new Catalogue(composantsDeBase);
+    expect(catalogue.trouver('Conteneur')?.variantes).toEqual([
+      { libelle: 'Ligne', proprietes: { direction: 'ligne' } },
+      { libelle: 'Colonne', proprietes: { direction: 'colonne' } },
+    ]);
+  });
+
+  it('refuse une variante dont une valeur n’est pas permise', () => {
+    expect(
+      () =>
+        new Catalogue([
+          {
+            nom: 'X',
+            libelle: 'X',
+            categorie: 'conteneurs',
+            accepteEnfants: false,
+            proprietes: [{ nom: 'p', libelle: 'p', type: 'choix', choix: ['a'], defaut: 'a', obligatoire: false }],
+            variantes: [{ libelle: 'V', proprietes: { p: 'b' } }],
+          },
+        ]),
+    ).toThrow(/variante/);
   });
 
   it('trouve une propriété d’un composant', () => {
@@ -34,6 +113,7 @@ describe('Catalogue', () => {
           {
             nom: 'X',
             libelle: 'X',
+            categorie: 'conteneurs',
             accepteEnfants: false,
             proprietes: [{ nom: 'p', libelle: 'p', type: 'nombre', defaut: -1, min: 0, obligatoire: false }],
           },
@@ -48,6 +128,7 @@ describe('Catalogue', () => {
           {
             nom: 'X',
             libelle: 'X',
+            categorie: 'conteneurs',
             accepteEnfants: false,
             proprietes: [{ nom: 'p', libelle: 'p', type: 'choix', choix: ['a'], defaut: 'b', obligatoire: false }],
           },

@@ -96,4 +96,8 @@
 
 | Élément de la phase 2 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| **D35** : pas de coordonnées absolues | **Nuancée** en phase 5 (**D83**) : un composant **Zone libre** place ses enfants en x / y ; le flux reste la règle ailleurs, et les arguments de D35 restent valables | [phase 5 › 04 §5](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md) |
+| La représentation web (`ElementWeb`) : un élément par nœud, un texte | Phase 5 (**D86**) : attributs, sous-éléments internes, enveloppe ; règle de placement | [phase 5 › 02 §2](../05-phase-5-composants-et-zone-libre/02-conception-architecture.md) |
+| Les imprimeurs JSX et Vue | Phase 5 (**D87**) : attributs (traduction React partagée avec le canevas, `attributsReact`), éléments vides | [phase 5 › 02 §3](../05-phase-5-composants-et-zone-libre/02-conception-architecture.md) |
+| **D48** : le CSS de l'éditeur épargne les **boutons** du canevas | Phase 5 (**D95**) : généralisé à **tous** les éléments (titres, champs), après deux débordements trouvés (P5-05, P5-06) | [phase 5 › 07](../05-phase-5-composants-et-zone-libre/07-journal-de-bord.md) |
+| La recette de parité : démo, 7 éléments, 30 critères | Phase 5 (**D94**) : démo **et** vitrine (87 éléments), 40 critères dont l'**état** des champs | [phase 5 › 08 §4](../05-phase-5-composants-et-zone-libre/08-tests-et-recette.md) |

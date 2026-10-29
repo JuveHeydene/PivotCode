@@ -2,10 +2,13 @@ import type { Catalogue } from './composant';
 import { valeursParDefaut } from './composant';
 import type { DocumentPivot, NoeudId } from './noeud';
 
-/** Composant utilisé pour la racine de tout nouveau document. */
-export const COMPOSANT_RACINE = 'Conteneur';
+/**
+ * Composant utilisé pour la racine de tout nouveau document. Depuis la phase 5,
+ * une Zone libre : on pose chaque élément où l'on veut (décision D83).
+ */
+export const COMPOSANT_RACINE = 'ZoneLibre';
 
-/** Un document qui ne contient qu'une racine Conteneur avec ses valeurs par défaut. */
+/** Un document qui ne contient qu'une racine (Zone libre) avec ses valeurs par défaut. */
 export function creerDocumentInitial(catalogue: Catalogue, nouvelId: () => NoeudId): DocumentPivot {
   const definition = catalogue.trouver(COMPOSANT_RACINE);
   if (definition === undefined || !definition.accepteEnfants) {

@@ -41,3 +41,13 @@ describe('documents fournis par l’éditeur', () => {
     expect(validerDocument(documentVide(index, 'r'), catalogue)).toEqual([]);
   });
 });
+
+describe('resume : phase 6', () => {
+  it('une adresse n’est jamais un résumé : l’Image affiche sa description', () => {
+    const index = indexerCatalogue(composantsDeBase);
+    const image = { id: 'i', composant: 'Image', proprietes: { source: 'data:image/svg+xml,abc', description: 'Paysage' }, parentId: null, enfants: [] };
+    expect(resume(image, index)).toBe('Paysage');
+    const lien = { id: 'l', composant: 'Lien', proprietes: { texte: 'Docs', adresse: 'https://x' }, parentId: null, enfants: [] };
+    expect(resume(lien, index)).toBe('Docs');
+  });
+});

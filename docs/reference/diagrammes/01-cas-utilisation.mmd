@@ -13,11 +13,14 @@ flowchart LR
         UC10([Exporter en React ou en Vue])
         UC11([Glisser-déposer, Monter / Descendre])
         UC12([Télécharger le JSON Schema])
+        UC13([Poser un élément librement<br/>zone libre, flèches])
+        UC14([Charger la vitrine<br/>23 composants])
         UCV([Valider un document<br/>R1 à R8])
         UCG([Générer le code<br/>règles déterministes])
         UCP([Enregistrer le document])
     end
-    U --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12
+    U --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14
+    UC13 -. "«include»" .-> UCP
     UC10 -. "«include»" .-> UCG
     UC6 -. "«include»" .-> UCV
     UC8 -. "«include»" .-> UCV

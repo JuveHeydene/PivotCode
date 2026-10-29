@@ -1,0 +1,22 @@
+sequenceDiagram
+    actor U as Utilisateur
+    participant C as Canevas (élément du bouton)
+    participant H as useGlisserDeposer
+    participant R as regles-depot (pur)
+    participant S as EditeurApplicatif
+    U->>C: dragstart sur le bouton
+    C->>H: debuter(deplacer b)
+    H->>H: prise = souris - coin du bouton (marge comprise)
+    loop pendant le mouvement
+        U->>C: dragover sur la zone
+        C->>H: survoler(z)
+        H->>R: estLibre(ZoneLibre) : vrai
+        H->>R: positionLibre(cadre, bordure, souris, prise)
+        R-->>H: (320, 208), arrondi à 8 px, jamais négatif
+        H-->>C: zone allumée, repère « 320, 208 »
+    end
+    U->>C: drop
+    C->>H: deposer(z)
+    H->>S: executer(deplacer-noeud b vers z, rang conservé, proprietes x 320 y 208)
+    S->>S: deplacerNoeud : x, y vérifiées (attachées par z), nouveau document
+    S-->>C: abonnés prévenus : left 320px, top 208px (annulable)

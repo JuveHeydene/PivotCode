@@ -27,6 +27,8 @@ const PROPRIETES = [
   'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
   'backgroundColor', 'borderTopWidth', 'borderTopStyle', 'borderTopColor', 'borderTopLeftRadius',
   'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'textAlign', 'opacity', 'cursor',
+  // Phase 5 : placement libre, liens, images, tableaux, listes, ombres.
+  'position', 'left', 'top', 'textDecorationLine', 'objectFit', 'borderCollapse', 'boxShadow', 'listStyleType', 'flexBasis',
 ];
 
 /** Signature d'un sous-arbre DOM : exécutée DANS la page. */
@@ -39,9 +41,14 @@ function signature(racine, proprietes) {
       .join('')
       .replace(/\s+/g, ' ')
       .trim();
+    // Phase 5 : l'ÉTAT d'un champ (valeur, case cochée) doit aussi être identique :
+    // c'est ce qui vérifie la traduction defaultValue / defaultChecked de React.
+    const champ = el.matches('input, textarea, select');
+    const etat = !champ ? '' : el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : el.value;
     return {
       balise: el.tagName.toLowerCase(),
       texte,
+      etat,
       desactive: el.hasAttribute('disabled'),
       styles: Object.fromEntries(proprietes.map((p) => [p, style[p]])),
       enfants: [...el.children].map(lire),
@@ -53,7 +60,7 @@ function signature(racine, proprietes) {
 /** Liste des différences entre deux signatures (chemin → attendu / obtenu). */
 function comparer(a, b, chemin = 'racine') {
   const ecarts = [];
-  for (const champ of ['balise', 'texte', 'desactive']) {
+  for (const champ of ['balise', 'texte', 'etat', 'desactive']) {
     if (a[champ] !== b[champ]) ecarts.push(`${chemin}.${champ} : ${JSON.stringify(a[champ])} ≠ ${JSON.stringify(b[champ])}`);
   }
   for (const p of PROPRIETES) {
@@ -96,21 +103,27 @@ try {
   const erreursConsole = [];
   page.on('pageerror', (e) => erreursConsole.push(e.message));
 
-  // 1. L'éditeur, le document de démonstration, le mode aperçu
   await page.goto(serveur.resolvedUrls.local[0]);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.getByRole('button', { name: 'Charger la démo' }).click();
   await page.getByRole('button', { name: '👁 Aperçu' }).click();
-  const racineCanevas = page.locator('.canevas [data-noeud-id="page"]');
+
+  // Deux documents : la démonstration (phase 2) et la vitrine des 23 composants (phase 5).
+  for (const doc of [
+    { nom: 'démo', bouton: 'Charger la démo', racine: 'page', captures: ['10-apercu-canevas', '11-editeur-demo-apercu', '12-application-react-generee', '13-application-vue-generee'], ports: [4175, 4176] },
+    { nom: 'vitrine', bouton: 'Charger la vitrine', racine: 'vitrine', captures: ['23-p5-vitrine-canevas', null, '24-p5-vitrine-react', '25-p5-vitrine-vue'], ports: [4177, 4178] },
+  ]) {
+  // 1. L'éditeur, le document, le mode aperçu
+  await page.getByRole('button', { name: doc.bouton }).click();
+  const racineCanevas = page.locator(`.canevas [data-noeud-id="${doc.racine}"]`);
   const reference = await racineCanevas.evaluate(signature, PROPRIETES);
-  await racineCanevas.screenshot({ path: `${CAPTURES}/10-apercu-canevas.png` });
-  await page.screenshot({ path: `${CAPTURES}/11-editeur-demo-apercu.png` });
-  ok(`Canevas en aperçu : ${compter(reference)} éléments relevés`);
+  await racineCanevas.screenshot({ path: `${CAPTURES}/${doc.captures[0]}.png` });
+  if (doc.captures[1] !== null) await page.screenshot({ path: `${CAPTURES}/${doc.captures[1]}.png` });
+  ok(`[${doc.nom}] Canevas en aperçu : ${compter(reference)} éléments relevés`);
 
   for (const cible of [
-    { nom: 'React', bouton: '⤓ Exporter React', racine: '#root > *', port: 4175 },
-    { nom: 'Vue', bouton: '⤓ Exporter Vue', racine: '#app > *', port: 4176 },
+    { nom: 'React', bouton: '⤓ Exporter React', racine: '#root > *', port: doc.ports[0], capture: doc.captures[2] },
+    { nom: 'Vue', bouton: '⤓ Exporter Vue', racine: '#app > *', port: doc.ports[1], capture: doc.captures[3] },
   ]) {
     // 2. Le vrai bouton d'export : on récupère le .zip téléchargé
     const [telechargement] = await Promise.all([
@@ -126,16 +139,16 @@ try {
       writeFileSync(destination, octets);
     }
     const projet = join(dossier, Object.keys(zip)[0].split('/')[0]);
-    ok(`${cible.nom} : ${telechargement.suggestedFilename()} téléchargé (${Object.keys(zip).length} fichiers)`);
+    ok(`[${doc.nom}] ${cible.nom} : ${telechargement.suggestedFilename()} téléchargé (${Object.keys(zip).length} fichiers)`);
 
     // 3. Installer, construire, lancer
     try {
       execFileSync('pnpm', ['install', '--ignore-workspace', '--prefer-offline'], { cwd: projet, stdio: 'pipe' });
-      ok(`${cible.nom} : dépendances installées`);
+      ok(`[${doc.nom}] ${cible.nom} : dépendances installées`);
       execFileSync('pnpm', ['exec', 'vite', 'build'], { cwd: projet, stdio: 'pipe' });
-      ok(`${cible.nom} : le projet généré se construit (vite build)`);
+      ok(`[${doc.nom}] ${cible.nom} : le projet généré se construit (vite build)`);
     } catch (e) {
-      ko(`${cible.nom} : installation ou construction`, String(e.stderr ?? e.message).slice(0, 800));
+      ko(`[${doc.nom}] ${cible.nom} : installation ou construction`, String(e.stderr ?? e.message).slice(0, 800));
       continue;
     }
     const serveurProjet = spawn('pnpm', ['exec', 'vite', 'preview', '--port', String(cible.port), '--strictPort'], {
@@ -157,12 +170,13 @@ try {
     await racine.waitFor();
     const obtenu = await racine.evaluate(signature, PROPRIETES);
     const ecarts = comparer(reference, obtenu);
-    if (ecarts.length === 0) ok(`${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 3} critères`);
-    else ko(`${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
-    if (erreursProjet.length === 0) ok(`${cible.nom} : aucune erreur dans la console`);
-    else ko(`${cible.nom} : console`, erreursProjet.join(' | '));
-    await pageProjet.screenshot({ path: `${CAPTURES}/${cible.nom === 'React' ? '12' : '13'}-application-${cible.nom.toLowerCase()}-generee.png` });
+    if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 4} critères`);
+    else ko(`[${doc.nom}] ${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
+    if (erreursProjet.length === 0) ok(`[${doc.nom}] ${cible.nom} : aucune erreur dans la console`);
+    else ko(`[${doc.nom}] ${cible.nom} : console`, erreursProjet.join(' | '));
+    await pageProjet.screenshot({ path: `${CAPTURES}/${cible.capture}.png`, fullPage: true });
     await pageProjet.close();
+  }
   }
 
   if (erreursConsole.length === 0) ok('Éditeur : aucune erreur dans la console');

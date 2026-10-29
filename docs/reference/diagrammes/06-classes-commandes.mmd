@@ -8,6 +8,7 @@ classDiagram
         parentId : NoeudId
         composant : string
         position? : number
+        proprietes? : valeurs de départ
     }
     class SupprimerNoeud {
         type = 'supprimer-noeud'
@@ -18,6 +19,7 @@ classDiagram
         id : NoeudId
         nouveauParentId : NoeudId
         position? : number
+        proprietes? : attachées (x, y)
     }
     class ModifierPropriete {
         type = 'modifier-propriete'

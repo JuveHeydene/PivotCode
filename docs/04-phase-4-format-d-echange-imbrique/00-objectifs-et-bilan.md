@@ -87,4 +87,4 @@ Phase courte : les structures de données et les patrons sont regroupés dans le
 
 | Élément de la phase 4 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| Le schéma imbriqué : `Noeud` = `oneOf`, mêmes définitions partout | Phase 5 (**D92, D93**) : définitions `X_dans_ZoneLibre` (propriétés attachées **exactes**), aiguillage `if` / `then` | [phase 5 › 04 §3](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md) |

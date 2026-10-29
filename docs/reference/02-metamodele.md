@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 4**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.
@@ -132,6 +132,7 @@ Un métamodèle, ce n'est pas seulement une structure : ce sont aussi des **cont
 | R3 | La racine existe et n'a pas de parent | Structurelle (arbre) | `self.noeuds->includesKey(self.racineId) and racine.parentId->isEmpty()` |
 | R4 | Le composant de chaque nœud existe dans le catalogue | **Ontologique** | `Catalogue.allInstances()->exists(d \| d.nom = self.composant)` |
 | R5 | Propriétés : obligatoires présentes, bon type, choix permis, aucune inconnue | **Ontologique** | `def.proprietes->select(obligatoire)->forAll(p \| self.proprietes->includesKey(p.nom))` |
+| R5 bis *(phase 5)* | Une propriété peut aussi être **attachée par le parent** (x, y dans une Zone libre) ; ailleurs : `PROPRIETE_ATTACHEE_HORS_CONTEXTE` | **Ontologique et contextuelle** (dépend du parent) | `self.proprietes->keys()->forAll(k \| def.proprietes->exists(nom = k) or parent.def.proprietesEnfants->exists(nom = k))` |
 | R6 | Un composant sans enfants n'a pas d'enfants | **Ontologique** | `not def.accepteEnfants implies self.enfants->isEmpty()` |
 | R7 | Chaque enfant existe et pointe vers son parent | Structurelle (cohérence de la double liaison) | `self.enfants->forAll(e \| e.parentId = self.id)` |
 | R8 | Chaque nœud est atteignable depuis la racine **exactement une fois** | Structurelle (c'est un **arbre**) | pas d'orphelin, pas de cycle, pas de partage |
@@ -215,6 +216,23 @@ Conversions : `versImbrique` et `depuisImbrique` (`@plateforme/format-imbrique`)
 
 ---
 
+## 7 quater. Rubriques, variantes et propriétés attachées *(phase 5)*
+
+Le langage qui décrit les composants (M2) s'est enrichi de quatre notions, sans changer la forme des documents (`versionMetamodele` reste 1, D37) :
+
+| Notion | Champ | Exemple | Rôle |
+|---|---|---|---|
+| Rubrique | `categorie` | `Grille` → `conteneurs` | Ranger la palette |
+| Variante | `variantes` | `Conteneur` → « Ligne » (`direction: ligne`) | Une entrée de palette préréglée ; **un seul** composant dans le modèle |
+| **Propriété attachée** | `proprietesEnfants` | `ZoneLibre` → `x`, `y` | Une propriété **définie par le parent**, **stockée dans l'enfant**, valable seulement chez ce parent (comme `Canvas.Left` en WPF) |
+| Texte multiligne | `multiligne` | `Tableau.lignes` | Données saisies en texte (une valeur par ligne) |
+
+`Catalogue.proprieteDuNoeud(composant, parent, nom)` donne, en O(1), la définition d'une propriété **pour un nœud donné** : la sienne, sinon celle attachée par son parent. La validation (R5 bis), les commandes, le rendu et le panneau posent tous cette question.
+
+**Une règle qui dépend du parent** : dans le format **à plat**, un nœud ne voit pas son parent localement, donc JSON Schema ne peut pas vérifier R5 bis (le noyau le fait). Dans le format **imbriqué**, si : le schéma est **exact** (définitions `X_dans_ZoneLibre`). Théorie complète : [phase 5 › 04](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md).
+
+---
+
 ## 8. Du modèle à la réalité : interpréter ou générer
 
 Le niveau M0 peut être produit de deux façons :
@@ -236,8 +254,10 @@ Depuis la phase 2, interprétation et génération partagent **la même** étape
 - **une seule page** : pas de navigation ni de liste de pages ;
 - **pas de données ni de logique** : pas de variables, d'événements (« au clic, faire… ») ni de liaison à une API ;
 - **le style est limité** aux propriétés déclarées et à une palette fixe (pas de CSS libre, pas encore de thèmes modifiables) ;
-- **les définitions de composants sont en dur** dans `composants-base.ts`, pas encore chargées comme plugins ;
-- **une partie des règles (R3, R7, R8, clé = id) n'existe que dans le noyau** : JSON Schema ne peut pas les exprimer (§7 bis). Un autre outil qui n'utilise que le schéma peut donc accepter un document mal relié.
+- **les définitions de composants sont en dur** dans `composants-base.ts` (23 composants), pas encore chargées comme plugins ;
+- **pas de composants à comportement** (modale, notification, onglets) : ils attendent les événements ;
+- **la zone libre ne s'adapte pas** aux petits écrans (positions absolues, phase 5) ;
+- **une partie des règles (R3, R7, R8, clé = id, R5 bis) n'existe que dans le noyau** pour le format à plat : JSON Schema ne peut pas les exprimer (§7 bis, §7 quater). Le format imbriqué en exprime toutes sauf l'unicité des identifiants.
 
 Ce sont des **limites de périmètre**, pas des défauts de conception : le versionnement (§7) et la séparation structure / vocabulaire (§3) sont faits pour accueillir ces extensions.
 

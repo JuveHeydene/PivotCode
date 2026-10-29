@@ -1,6 +1,10 @@
 // Écriture du JSX à partir de l'arbre web (transformation modèle → texte, M2T).
 // Parcours récursif : chaque nœud produit ses lignes, puis celles de ses enfants.
-import type { NoeudWeb, StyleWeb } from '@plateforme/rendu-web';
+//
+// Phase 5 : attributs HTML (traduits pour React par `attributsReact`), sous-éléments
+// internes (étiquette + champ, cellules d'un tableau…) et enveloppe des enfants (<li>).
+import { BALISES_VIDES } from '@plateforme/rendu-web';
+import type { ElementWeb, NoeudWeb, StyleWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
 /** Au-delà, une balise ouvrante est écrite sur plusieurs lignes (comme Prettier). */
@@ -21,11 +25,53 @@ export function texteJsx(texte: string): string {
   return sansDanger ? texte : `{${JSON.stringify(texte)}}`;
 }
 
-function attributsSimples(n: NoeudWeb): string[] {
-  const attributs: string[] = [];
-  if (n.balise === 'button') attributs.push('type="button"');
-  if (n.desactive === true) attributs.push('disabled');
-  return attributs;
+/** Un attribut pour React : nom React, valeur (true = attribut booléen sans valeur). */
+export type AttributReact = readonly [nom: string, valeur: string | number | true];
+
+/** Noms HTML → noms React, pour les cas qui ne suivent pas la règle générale. */
+const NOMS_REACT: Readonly<Record<string, string>> = { class: 'className', for: 'htmlFor', readonly: 'readOnly' };
+
+/**
+ * Les attributs d'un élément, traduits pour React (D87). Utilisé par ce générateur
+ * ET par le canevas de l'éditeur, pour qu'ils écrivent exactement la même chose :
+ * - `value` d'un champ → `defaultValue`, `checked` → `defaultChecked` : React
+ *   n'accepte `value` / `checked` que s'ils sont contrôlés par un état ;
+ * - l'option `selected` devient `defaultValue` sur le <select> ;
+ * - le texte d'un <textarea> devient `defaultValue` ;
+ * - `stroke-width` → `strokeWidth` (sauf `aria-*` et `data-*`).
+ */
+export function attributsReact(e: ElementWeb): AttributReact[] {
+  const liste: AttributReact[] = [];
+  if (e.balise === 'button') liste.push(['type', 'button']);
+  if (e.desactive === true) liste.push(['disabled', true]);
+  for (const [nom, valeur] of Object.entries(e.attributs ?? {})) {
+    if (nom === 'selected') continue;
+    if (nom === 'value' && (e.balise === 'input' || e.balise === 'textarea' || e.balise === 'select')) liste.push(['defaultValue', valeur]);
+    else if (nom === 'checked') liste.push(['defaultChecked', valeur]);
+    else if (NOMS_REACT[nom] !== undefined) liste.push([NOMS_REACT[nom], valeur]);
+    else if (nom.includes('-') && !nom.startsWith('aria-') && !nom.startsWith('data-')) {
+      liste.push([nom.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), valeur]);
+    } else liste.push([nom, valeur]);
+  }
+  if (e.balise === 'select') {
+    const choisie = e.interne?.find((o) => o.attributs?.['selected'] === true);
+    const valeur = choisie?.attributs?.['value'];
+    if (valeur !== undefined) liste.push(['defaultValue', valeur]);
+  }
+  if (e.balise === 'textarea' && e.texte !== undefined) liste.push(['defaultValue', e.texte]);
+  return liste;
+}
+
+/** Le texte affiché DANS l'élément pour React (celui d'un <textarea> est passé en defaultValue). */
+export function texteReact(e: ElementWeb): string | undefined {
+  return e.balise === 'textarea' ? undefined : e.texte;
+}
+
+/** Un attribut écrit en JSX. Une chaîne avec " ou & passe en expression : JSX décoderait &amp;. */
+function attributJsx([nom, valeur]: AttributReact): string {
+  if (valeur === true) return nom;
+  if (typeof valeur === 'number') return `${nom}={${valeur}}`;
+  return /["&\n\r]/.test(valeur) ? `${nom}={${chaineJs(valeur)}}` : `${nom}="${valeur}"`;
 }
 
 function styleSurUneLigne(style: StyleWeb): string {
@@ -35,37 +81,60 @@ function styleSurUneLigne(style: StyleWeb): string {
 
 /** Les lignes JSX d'un nœud et de ses descendants, indentées au niveau donné. */
 export function lignesJsx(n: NoeudWeb, niveau: number): string[] {
+  return lignesElement(n, n.enfants, niveau);
+}
+
+/** Les enfants à écrire : les sous-éléments internes, puis ceux du modèle (enveloppés au besoin). */
+type Contenu = { readonly element: ElementWeb; readonly enfants: readonly NoeudWeb[] };
+
+function contenus(e: ElementWeb, enfants: readonly NoeudWeb[]): Contenu[] {
+  const internes = (e.interne ?? []).map((i): Contenu => ({ element: i, enfants: [] }));
+  const modele = enfants.map((enfant): Contenu =>
+    e.enveloppe === undefined
+      ? { element: enfant, enfants: enfant.enfants }
+      : { element: { balise: e.enveloppe.balise, style: e.enveloppe.style }, enfants: [enfant] },
+  );
+  return [...internes, ...modele];
+}
+
+function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau: number): string[] {
   const ind = INDENTATION.repeat(niveau);
-  const fermeture = `</${n.balise}>`;
-  const contenu = n.texte === undefined || n.texte === '' ? null : texteJsx(n.texte);
-  const sansEnfant = n.enfants.length === 0;
+  const fermeture = `</${e.balise}>`;
+  const texte = texteReact(e);
+  const contenu = texte === undefined || texte === '' ? null : texteJsx(texte);
+  const sousElements = contenus(e, enfantsModele);
+  const sansEnfant = sousElements.length === 0;
+  const vide = sansEnfant && contenu === null;
+  const attributs = attributsReact(e).map(attributJsx);
+  const avecStyle = Object.keys(e.style).length > 0;
 
   // 1. Tentative sur une seule ligne.
-  const attributs = [...attributsSimples(n), styleSurUneLigne(n.style)].join(' ');
-  const ouvrante = `<${n.balise} ${attributs}`;
+  const ouvrante = `<${e.balise}${[...attributs, ...(avecStyle ? [styleSurUneLigne(e.style)] : [])].map((a) => ` ${a}`).join('')}`;
   if (sansEnfant) {
-    const ligne = contenu === null ? `${ind}${ouvrante} />` : `${ind}${ouvrante}>${contenu}${fermeture}`;
+    const ligne = vide ? `${ind}${ouvrante} />` : `${ind}${ouvrante}>${contenu}${fermeture}`;
     if (ligne.length <= LARGEUR_MAX) return [ligne];
   }
 
   // 2. Balise ouvrante (une ligne si elle tient, sinon un attribut par ligne).
   const lignes: string[] = [];
   if (`${ind}${ouvrante}>`.length <= LARGEUR_MAX) {
-    lignes.push(`${ind}${ouvrante}${sansEnfant && contenu === null ? ' />' : '>'}`);
+    lignes.push(`${ind}${ouvrante}${vide ? ' />' : '>'}`);
   } else {
     const ind2 = ind + INDENTATION;
-    lignes.push(`${ind}<${n.balise}`);
-    for (const a of attributsSimples(n)) lignes.push(`${ind2}${a}`);
-    lignes.push(`${ind2}style={{`);
-    for (const [cle, valeur] of Object.entries(n.style)) lignes.push(`${ind2}${INDENTATION}${cle}: ${chaineJs(valeur)},`);
-    lignes.push(`${ind2}}}`);
-    lignes.push(sansEnfant && contenu === null ? `${ind}/>` : `${ind}>`);
+    lignes.push(`${ind}<${e.balise}`);
+    for (const a of attributs) lignes.push(`${ind2}${a}`);
+    if (avecStyle) {
+      lignes.push(`${ind2}style={{`);
+      for (const [cle, valeur] of Object.entries(e.style)) lignes.push(`${ind2}${INDENTATION}${cle}: ${chaineJs(valeur)},`);
+      lignes.push(`${ind2}}}`);
+    }
+    lignes.push(vide ? `${ind}/>` : `${ind}>`);
   }
-  if (sansEnfant && contenu === null) return lignes;
+  if (vide || BALISES_VIDES.has(e.balise)) return lignes;
 
-  // 3. Contenu : texte puis enfants, un niveau plus loin.
+  // 3. Contenu : texte, sous-éléments, puis enfants du modèle, un niveau plus loin.
   if (contenu !== null) lignes.push(`${ind}${INDENTATION}${contenu}`);
-  for (const enfant of n.enfants) lignes.push(...lignesJsx(enfant, niveau + 1));
+  for (const c of sousElements) lignes.push(...lignesElement(c.element, c.enfants, niveau + 1));
   lignes.push(`${ind}${fermeture}`);
   return lignes;
 }

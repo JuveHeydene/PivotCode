@@ -2,7 +2,7 @@
 // avec des adaptateurs de test (identifiants prévisibles, stockage en mémoire).
 // Ils déroulent les scénarios d'acceptation S1 à S7 de l'étape 13.
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { cleanup, render, screen, within, fireEvent } from '@testing-library/react';
+import { cleanup, createEvent, render, screen, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Catalogue, EditeurApplicatif, composantsDeBase } from '@plateforme/noyau';
 import type { DepotDocument, DocumentPivot, GenerateurIdentifiants } from '@plateforme/noyau';
@@ -450,5 +450,198 @@ describe('Phase 4 — format d’échange imbriqué', () => {
     expect(alerte.textContent).toContain('COMPOSANT_INCONNU');
     expect(alerte.textContent).toContain('racine.enfants[1].enfants[0]');
     expect(service.lireDocument()).toEqual(documentExemple);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Phase 5 : 23 composants, palette par rubriques, zone libre.
+// ---------------------------------------------------------------------------
+
+/** Une zone libre (z) avec un Bouton (b) en (16, 16) : le document de départ des tests de placement. */
+const documentLibre: DocumentPivot = {
+  versionMetamodele: 1,
+  racineId: 'z',
+  noeuds: {
+    z: { id: 'z', composant: 'ZoneLibre', proprietes: { hauteur: 400 }, parentId: null, enfants: ['b'] },
+    b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'Bouger', x: 16, y: 16 }, parentId: 'z', enfants: [] },
+  },
+};
+
+/** Événement de glissement avec une position de souris (jsdom ne la transmet pas seul). */
+function glisserA(element: Element, type: 'dragOver' | 'drop', x: number, y: number) {
+  const evenement = createEvent[type](element);
+  Object.defineProperty(evenement, 'clientX', { value: x });
+  Object.defineProperty(evenement, 'clientY', { value: y });
+  fireEvent(element, evenement);
+}
+
+describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
+  it('la palette est rangée en 6 rubriques et propose 25 entrées (23 composants + Ligne + Colonne)', () => {
+    monter();
+    const rubriques = screen.getAllByRole('group').filter((g) => g.closest('.palette'));
+    expect(rubriques.map((g) => g.getAttribute('aria-label'))).toEqual([
+      'Conteneurs', 'Typographie', 'Formulaires', 'Actions', 'Affichage de données', 'Structure',
+    ]);
+    expect(rubriques.flatMap((g) => within(g).getAllByRole('button'))).toHaveLength(25);
+  });
+
+  it('« + Ligne » ajoute un Conteneur DÉJÀ en ligne, en une seule étape (un seul Ctrl+Z)', async () => {
+    const { utilisateur, service } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ligne' }));
+    expect(jsonAffiche().noeuds['n1']).toMatchObject({ composant: 'Conteneur', proprietes: { direction: 'ligne' } });
+    service.annuler();
+    expect(service.lireDocument()).toEqual(documentExemple);
+  });
+
+  it('chaque composant de la palette s’ajoute et s’affiche dans le canevas', async () => {
+    const { utilisateur } = monter();
+    const boutons = within(document.querySelector('.palette') as HTMLElement).getAllByRole('button');
+    for (const bouton of boutons) await utilisateur.click(bouton);
+    // Les conteneurs reçoivent les ajouts suivants : on compte simplement les nœuds créés.
+    expect(Object.keys(jsonAffiche().noeuds)).toHaveLength(5 + 25);
+    expect(screen.queryByText(/Composant inconnu/)).toBeNull();
+  });
+
+  it('en édition, un champ est inerte : cliquer dessus SÉLECTIONNE le champ', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Case à cocher' }));
+    await utilisateur.click(elementCanevas('racine'));
+    const caseACocher = elementCanevas('n1').querySelector('input') as HTMLInputElement;
+    fireEvent.click(caseACocher);
+    expect(caseACocher.checked).toBe(false); // l'étiquette n'a pas coché la case
+    expect(screen.getByText('CaseACocher', { selector: '.proprietes-entete strong' })).toBeTruthy();
+  });
+
+  it('un lien ne fait jamais quitter l’éditeur', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Lien' }));
+    const lien = elementCanevas('n1');
+    expect(lien.tagName).toBe('A');
+    expect(fireEvent.click(lien)).toBe(false); // false = navigation empêchée (preventDefault)
+  });
+
+  it('« Charger la vitrine » : les 23 composants, sans erreur, et l’export React fonctionne', async () => {
+    const { utilisateur, telecharger } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: 'Charger la vitrine' }));
+    const composants = new Set(Object.values(jsonAffiche().noeuds).map((n) => n.composant));
+    expect(composants.size).toBe(23);
+    expect(elementCanevas('v-tableau').querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(elementCanevas('v-liste').querySelectorAll(':scope > li')).toHaveLength(2);
+    await utilisateur.click(screen.getByRole('button', { name: '⤓ Exporter React' }));
+    expect(telecharger).toHaveBeenCalledTimes(1);
+  });
+
+  it('en aperçu, les champs sont de vrais champs (valeur de départ, case cochée)', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: 'Charger la vitrine' }));
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    expect((elementCanevas('v-courriel').querySelector('input') as HTMLInputElement).value).toBe('awa@example.com');
+    expect((elementCanevas('v-cgu').querySelector('input') as HTMLInputElement).checked).toBe(true);
+    expect((elementCanevas('v-pays').querySelector('select') as HTMLSelectElement).value).toBe('Cameroun');
+    expect((elementCanevas('v-message').querySelector('textarea') as HTMLTextAreaElement).value).toBe('Bonjour,\nje vous écris…');
+  });
+});
+
+describe('Phase 5 — zone libre : on pose les éléments où l’on veut', () => {
+  it('« Nouveau document » : la racine est une Zone libre', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: 'Nouveau document' }));
+    expect(jsonAffiche().noeuds['nouvelle-racine']?.composant).toBe('ZoneLibre');
+  });
+
+  it('un clic dans la palette ajoute en cascade (16, 16), puis (16, 60)…', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Texte' }));
+    await utilisateur.click(elementCanevas('z'));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Texte' }));
+    expect(jsonAffiche().noeuds['n1']?.proprietes).toMatchObject({ x: 16, y: 60 }); // 1 enfant avant lui
+    expect(jsonAffiche().noeuds['n2']?.proprietes).toMatchObject({ x: 16, y: 104 });
+  });
+
+  it('glisser un élément DÉJÀ posé : il reste EXACTEMENT là où on le lâche (au pixel), et Ctrl+Z le remet', () => {
+    const { service } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    fireEvent.dragStart(elementCanevas('b'));
+    glisserA(elementCanevas('z'), 'dragOver', 203, 118);
+    expect(elementCanevas('z').className).toContain('depot-libre');
+    expect(elementCanevas('z').querySelector('.marqueur-libre')?.textContent).toBe('203, 118');
+    glisserA(elementCanevas('z'), 'drop', 203, 118);
+    expect(jsonAffiche().noeuds['b']?.proprietes).toEqual({ libelle: 'Bouger', x: 203, y: 118 });
+    expect(elementCanevas('b').style.left).toBe('203px');
+    service.annuler();
+    expect(service.lireDocument().noeuds['b']?.proprietes).toMatchObject({ x: 16, y: 16 });
+  });
+
+  it('glisser depuis la palette vers un point de la zone libre', () => {
+    monter(JSON.parse(JSON.stringify(documentLibre)));
+    fireEvent.dragStart(screen.getByRole('button', { name: '+ Image' }));
+    glisserA(elementCanevas('z'), 'drop', 64, 300);
+    expect(jsonAffiche().noeuds['n1']).toMatchObject({ composant: 'Image', parentId: 'z', proprietes: { x: 64, y: 300 } });
+  });
+
+  it('la position ne peut pas être négative', () => {
+    monter(JSON.parse(JSON.stringify(documentLibre)));
+    fireEvent.dragStart(screen.getByRole('button', { name: '+ Texte' }));
+    glisserA(elementCanevas('z'), 'drop', -40, -10);
+    expect(jsonAffiche().noeuds['n1']?.proprietes).toMatchObject({ x: 0, y: 0 });
+  });
+
+  it('le panneau montre la position (propriétés attachées) ; on peut la saisir', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b'));
+    expect(screen.getByText('Position dans : Zone libre')).toBeTruthy();
+    const champX = screen.getByLabelText('Position X (px)');
+    await utilisateur.clear(champX);
+    await utilisateur.type(champX, '48');
+    expect(jsonAffiche().noeuds['b']?.proprietes['x']).toBe(48);
+  });
+
+  it('les flèches du clavier déplacent l’élément sélectionné (1 px, Maj : 8 px)', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b'));
+    await utilisateur.keyboard('{ArrowRight}{ArrowRight}{ArrowDown}{Shift>}{ArrowLeft}{/Shift}');
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ x: 10, y: 17 }); // 16 + 1 + 1 − 8 ; 16 + 1
+  });
+
+  it('phase 6 : un tout petit glissement (3 px) déplace de 3 px', () => {
+    monter(JSON.parse(JSON.stringify(documentLibre)));
+    fireEvent.dragStart(elementCanevas('b'));
+    glisserA(elementCanevas('z'), 'drop', 19, 18);
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ x: 19, y: 18 });
+  });
+
+  it('phase 6 : « Grille 8 px » active le magnétisme ; Alt l’inverse le temps d’un geste', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    const bouton = screen.getByRole('button', { name: '⌗ Grille 8 px' });
+    expect(bouton.getAttribute('aria-pressed')).toBe('false');
+    await utilisateur.click(bouton);
+    expect(bouton.getAttribute('aria-pressed')).toBe('true');
+    expect(canevas().className).toContain('avec-grille');
+    fireEvent.dragStart(elementCanevas('b'));
+    glisserA(elementCanevas('z'), 'drop', 203, 118);
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ x: 200, y: 120 });
+    // Avec Alt : au pixel, malgré la grille.
+    fireEvent.dragStart(elementCanevas('b'));
+    const lacher = createEvent.drop(elementCanevas('z'));
+    Object.defineProperties(lacher, { clientX: { value: 205 }, clientY: { value: 117 }, altKey: { value: true } });
+    fireEvent(elementCanevas('z'), lacher);
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ x: 205, y: 117 });
+  });
+
+  it('sortir un élément de la zone libre (vers un conteneur) lui retire x et y', () => {
+    const doc: DocumentPivot = {
+      ...documentLibre,
+      noeuds: {
+        ...documentLibre.noeuds,
+        z: { id: 'z', composant: 'ZoneLibre', proprietes: { hauteur: 400 }, parentId: null, enfants: ['b', 'c'] },
+        c: { id: 'c', composant: 'Conteneur', proprietes: { x: 300, y: 16 }, parentId: 'z', enfants: [] },
+      },
+    };
+    monter(JSON.parse(JSON.stringify(doc)));
+    const ligneArbre = (id: string) => document.querySelector(`[data-arbre-id="${id}"]`) as HTMLElement;
+    fireEvent.dragStart(ligneArbre('b'));
+    fireEvent.dragOver(ligneArbre('c'));
+    fireEvent.drop(ligneArbre('c'));
+    expect(jsonAffiche().noeuds['b']?.parentId).toBe('c');
+    expect(jsonAffiche().noeuds['b']?.proprietes).toEqual({ libelle: 'Bouger' });
   });
 });

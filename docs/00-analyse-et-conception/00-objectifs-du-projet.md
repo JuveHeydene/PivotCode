@@ -75,6 +75,10 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 > Mise à jour du 29/10/2026 : les générateurs ont été avancés en phase 2 et le glisser-déposer repoussé en phase 3 (décision [D34](../02-phase-2-generateurs-react-vue/04-decisions.md)).
 >
 > Mise à jour du 29/10/2026 (bis) : une phase 4 courte, **non prévue**, a été insérée : le format d'échange imbriqué (décision [D71](../04-phase-4-format-d-echange-imbrique/03-decisions.md)). Les phases suivantes sont décalées d'un numéro.
+>
+> Mise à jour du 29/10/2026 (ter) : une phase 5, demandée par l'auteur, a été insérée : 23 composants et la zone libre ([D79 à D95](../05-phase-5-composants-et-zone-libre/05-decisions.md)). Les phases suivantes sont de nouveau décalées. Modale, Notification et Onglets sont reportés à la phase « logique » (D79).
+>
+> Mise à jour du 29/10/2026 (quater) : une phase 6 courte corrige le placement fin dans la zone libre ([D96 à D99](../06-phase-6-placement-fin/01-conception-et-decisions.md)). Les phases suivantes sont décalées d'un numéro.
 
 | Phase | Résultat démontrable | Objectifs servis | Lots du doc de proposition | Dossier |
 |---|---|---|---|---|
@@ -82,7 +86,9 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **2** | **Mise en page et style ; exporter le même modèle en projet React et en projet Vue** (parité mesurée) | **OG1, OG2**, OQ1, OQ4, OQ6 | P2, P4 (début) | [02-phase-2-generateurs-react-vue/](../02-phase-2-generateurs-react-vue/) ✅ |
 | **3** | **Déplacer des nœuds, glisser-déposer, métamodèle en JSON Schema** | OG1, OQ2, OQ3 ; prépare OG4, OG5 | P1, P2 | [03-phase-3-deplacement-et-json-schema/](../03-phase-3-deplacement-et-json-schema/) ✅ |
 | **4** | **Échanger une interface dans un format imbriqué que JSON Schema vérifie presque entièrement** | OQ2, OQ3 ; prépare OG4, OG5 | P1 | [04-phase-4-format-d-echange-imbrique/](../04-phase-4-format-d-echange-imbrique/) ✅ |
-| 5 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
-| 6 | Jetons de design modifiables, plusieurs pages et navigation | OG1 | P2 | à venir |
-| 7 | Variables, expressions, événements : une application qui réagit | OG1 | P3 | à venir |
-| 8+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |
+| **5** | **23 composants par rubriques ; zone libre (l'élément reste où on le lâche)** | OG1, OG2, OQ2–OQ4 | P1, P2 | [05-phase-5-composants-et-zone-libre/](../05-phase-5-composants-et-zone-libre/) ✅ |
+| **6** | **Placement fin dans la zone libre** (au pixel, grille en option) | OG1, OQ3 | P2 | [06-phase-6-placement-fin/](../06-phase-6-placement-fin/) ✅ |
+| 7 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
+| 8 | Jetons de design modifiables, plusieurs pages et navigation | OG1 | P2 | à venir |
+| 9 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
+| 10+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |

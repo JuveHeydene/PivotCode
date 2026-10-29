@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph PLAT["Format À PLAT : un nœud ne voit pas son parent"]
+        P1["Définition Bouton<br/>proprietes : libelle, … + x, y (pour tous)"]
+        P2{"Noyau, R5 bis :<br/>le parent attache-t-il x ?"}
+        P1 --> P2
+        P2 -- non --> P3["PROPRIETE_ATTACHEE_HORS_CONTEXTE"]
+    end
+    subgraph IMB["Format IMBRIQUÉ : le parent est connu localement"]
+        I1["ZoneLibre.enfants.items → Noeud_dans_ZoneLibre"]
+        I2["Bouton_dans_ZoneLibre<br/>proprietes : libelle, … + x, y"]
+        I3["Conteneur.enfants.items → Noeud<br/>Bouton : SANS x, y"]
+        I1 --> I2
+    end

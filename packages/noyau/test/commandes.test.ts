@@ -36,7 +36,7 @@ function codesErreur(resultat: ResultatCommande): string[] {
 }
 
 describe('creerDocumentInitial', () => {
-  it('contient seulement une racine Conteneur avec ses valeurs par défaut', () => {
+  it('contient seulement une racine Zone libre avec ses valeurs par défaut (phase 5, D83)', () => {
     const doc = creerDocumentInitial(catalogue, nouvelId);
     expect(doc).toEqual({
       versionMetamodele: 1,
@@ -44,18 +44,8 @@ describe('creerDocumentInitial', () => {
       noeuds: {
         n1: {
           id: 'n1',
-          composant: 'Conteneur',
-          proprietes: {
-            direction: 'colonne',
-            espacement: 8,
-            alignement: 'debut',
-            justification: 'debut',
-            margeInterne: 8,
-            fond: 'aucun',
-            bordure: false,
-            arrondi: 0,
-            marge: 0,
-          },
+          composant: 'ZoneLibre',
+          proprietes: { hauteur: 480, fond: 'aucun', bordure: false, arrondi: 0, marge: 0 },
           parentId: null,
           enfants: [],
         },
@@ -275,5 +265,89 @@ describe('remplacer-document', () => {
 
   it('refuse n’importe quoi sans planter', () => {
     expect(codesErreur(appliquer(documentExemple, { type: 'remplacer-document', document: 'pas un document' }))).toEqual(['FORME_INVALIDE']);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Phase 5 : valeurs de départ, Zone libre et propriétés attachées.
+// ---------------------------------------------------------------------------
+
+/** Une Zone libre (z) contenant un Bouton (b) en x = 10, y = 20, à côté d'un Conteneur (c). */
+const docLibre: DocumentPivot = {
+  versionMetamodele: 1,
+  racineId: 'z',
+  noeuds: {
+    z: { id: 'z', composant: 'ZoneLibre', proprietes: {}, parentId: null, enfants: ['b', 'c'] },
+    b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 20 }, parentId: 'z', enfants: [] },
+    c: { id: 'c', composant: 'Conteneur', proprietes: { x: 0, y: 100 }, parentId: 'z', enfants: [] },
+  },
+};
+
+describe('ajouter-noeud : valeurs de départ (phase 5)', () => {
+  it('une variante : un Conteneur déjà « en ligne », en une seule commande', () => {
+    const { document } = reussi(appliquer(documentExemple, { type: 'ajouter-noeud', parentId: 'racine', composant: 'Conteneur', proprietes: { direction: 'ligne' } }));
+    expect(document.noeuds['n1']?.proprietes['direction']).toBe('ligne');
+    expect(document.noeuds['n1']?.proprietes['espacement']).toBe(8); // les autres gardent leur défaut
+  });
+
+  it('dans une Zone libre : à la position demandée (propriétés attachées)', () => {
+    const { document } = reussi(appliquer(docLibre, { type: 'ajouter-noeud', parentId: 'z', composant: 'Texte', proprietes: { x: 40, y: 64 } }));
+    expect(document.noeuds['n1']?.proprietes).toMatchObject({ contenu: 'Nouveau texte', x: 40, y: 64 });
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ['x hors d’une Zone libre', { x: 4 }, 'PROPRIETE_ATTACHEE_HORS_CONTEXTE'],
+    ['propriété inconnue', { couleurFluo: true }, 'PROPRIETE_INCONNUE'],
+    ['mauvais type', { contenu: 3 }, 'PROPRIETE_TYPE_INVALIDE'],
+    ['choix non permis', { taille: 'enorme' }, 'PROPRIETE_CHOIX_INVALIDE'],
+  ])('refuse : %s', (_nom, proprietes, code) => {
+    const r = appliquer(documentExemple, { type: 'ajouter-noeud', parentId: 'racine', composant: 'Texte', proprietes } as Commande);
+    expect(codesErreur(r)).toEqual([code]);
+  });
+
+  it('x négatif dans une Zone libre : refusé (min 0)', () => {
+    expect(codesErreur(appliquer(docLibre, { type: 'ajouter-noeud', parentId: 'z', composant: 'Texte', proprietes: { x: -5 } }))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+  });
+});
+
+describe('deplacer-noeud : placement libre (phase 5)', () => {
+  it('dans la même Zone libre : seule la position change (le rang ne bouge pas)', () => {
+    const { document, evenements } = reussi(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'z', position: 0, proprietes: { x: 200, y: 48 } }));
+    expect(document.noeuds['b']?.proprietes).toEqual({ libelle: 'OK', x: 200, y: 48 });
+    expect(document.noeuds['z']?.enfants).toEqual(['b', 'c']);
+    expect(evenements).toHaveLength(1);
+  });
+
+  it('même rang, même position : LE MÊME document', () => {
+    const r = reussi(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'z', position: 0, proprietes: { x: 10, y: 20 } }));
+    expect(r.document).toBe(docLibre);
+    expect(r.evenements).toEqual([]);
+  });
+
+  it('sortir d’une Zone libre retire x et y (elles n’ont plus de sens)', () => {
+    const { document } = reussi(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'c' }));
+    expect(document.noeuds['b']?.proprietes).toEqual({ libelle: 'OK' });
+  });
+
+  it('entrer dans une Zone libre avec une position', () => {
+    const sorti = reussi(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'c' })).document;
+    const { document } = reussi(appliquer(sorti, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'z', proprietes: { x: 5, y: 6 } }));
+    expect(document.noeuds['b']?.proprietes).toEqual({ libelle: 'OK', x: 5, y: 6 });
+  });
+
+  it('refuse un placement qui n’est pas une propriété attachée du nouveau parent', () => {
+    expect(codesErreur(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'c', proprietes: { x: 1 } }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
+    expect(codesErreur(appliquer(docLibre, { type: 'deplacer-noeud', id: 'b', nouveauParentId: 'z', proprietes: { libelle: 'non' } }))).toEqual(['PROPRIETE_INCONNUE']);
+  });
+});
+
+describe('modifier-propriete : propriétés attachées (phase 5)', () => {
+  it('modifie x d’un enfant de Zone libre', () => {
+    const { document } = reussi(appliquer(docLibre, { type: 'modifier-propriete', id: 'b', nom: 'x', valeur: 99 }));
+    expect(document.noeuds['b']?.proprietes['x']).toBe(99);
+  });
+
+  it('refuse x sur un nœud qui n’est pas dans une Zone libre', () => {
+    expect(codesErreur(appliquer(documentExemple, { type: 'modifier-propriete', id: 'b1', nom: 'x', valeur: 1 }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
   });
 });

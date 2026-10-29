@@ -38,17 +38,31 @@ function schemaPropriete(p: DefinitionPropriete): SchemaJson {
   }
 }
 
-function schemaProprietes(d: DefinitionComposant): SchemaJson {
+/**
+ * Les propriétés d'un composant, plus d'éventuelles propriétés ATTACHÉES par un
+ * parent (phase 5) : x et y d'un enfant de Zone libre.
+ */
+function schemaProprietes(d: DefinitionComposant, attachees: readonly DefinitionPropriete[] = []): SchemaJson {
   const obligatoires = d.proprietes.filter((p) => p.obligatoire).map((p) => p.nom);
   return {
     type: 'object',
     additionalProperties: false,
     ...(obligatoires.length > 0 ? { required: obligatoires } : {}),
-    properties: Object.fromEntries(d.proprietes.map((p) => [p.nom, schemaPropriete(p)])),
+    properties: Object.fromEntries([
+      ...d.proprietes.map((p) => [p.nom, schemaPropriete(p)]),
+      ...attachees.map((p) => [p.nom, { ...schemaPropriete(p), description: 'Propriété attachée : fournie par le parent.' }]),
+    ]),
   };
 }
 
-function schemaComposant(d: DefinitionComposant): SchemaJson {
+/** Toutes les propriétés attachées du catalogue, sans doublon (pour le format à plat). */
+function toutesLesAttachees(catalogue: Catalogue): DefinitionPropriete[] {
+  const parNom = new Map<string, DefinitionPropriete>();
+  for (const d of catalogue.lister()) for (const p of catalogue.proprietesAttachees(d.nom)) if (!parNom.has(p.nom)) parNom.set(p.nom, p);
+  return [...parNom.values()];
+}
+
+function schemaComposant(d: DefinitionComposant, attachees: readonly DefinitionPropriete[]): SchemaJson {
   return {
     type: 'object',
     title: d.libelle,
@@ -62,8 +76,31 @@ function schemaComposant(d: DefinitionComposant): SchemaJson {
       enfants: d.accepteEnfants
         ? { type: 'array', items: { type: 'string' }, description: 'Identifiants des enfants, dans l’ordre d’affichage.' }
         : { type: 'array', maxItems: 0, description: `Un ${d.nom} n’accepte pas d’enfants.` },
-      proprietes: schemaProprietes(d),
+      // À plat, un nœud ne connaît pas son parent LOCALEMENT : on permet donc les
+      // propriétés attachées partout, et le noyau vérifie le contexte (R5 bis, D92).
+      proprietes: schemaProprietes(d, attachees),
     },
+  };
+}
+
+/**
+ * Un nœud = l'une des définitions, choisie par la valeur de `composant`.
+ * Phase 5 (D93, révise D65) : un AIGUILLAGE `if` / `then` plutôt qu'un `oneOf`.
+ * Avec `oneOf`, un validateur essaie TOUTES les définitions, et, en format
+ * imbriqué, recommence pour chaque enfant : 23^profondeur essais. Avec
+ * l'aiguillage, seule la définition qui correspond est évaluée : coût linéaire.
+ */
+function aiguillage(definitions: readonly DefinitionComposant[], suffixe = ''): SchemaJson {
+  return {
+    type: 'object',
+    required: ['composant'],
+    properties: { composant: { enum: definitions.map((d) => d.nom) } },
+    allOf: definitions.map((d) => ({
+      if: { properties: { composant: { const: d.nom } } },
+      // « then » est ici le mot-clé de JSON Schema, pas une promesse JavaScript.
+      // oxlint-disable-next-line unicorn/no-thenable
+      then: { $ref: `#/$defs/${d.nom}${suffixe}` },
+    })),
   };
 }
 
@@ -89,8 +126,8 @@ export function genererSchemaJson(catalogue: Catalogue): SchemaJson {
       },
     },
     $defs: {
-      Noeud: { oneOf: definitions.map((d) => ({ $ref: `#/$defs/${d.nom}` })) },
-      ...Object.fromEntries(definitions.map((d) => [d.nom, schemaComposant(d)])),
+      Noeud: aiguillage(definitions),
+      ...Object.fromEntries(definitions.map((d) => [d.nom, schemaComposant(d, toutesLesAttachees(catalogue))])),
     },
   };
 }
@@ -100,7 +137,14 @@ export function genererSchemaJson(catalogue: Catalogue): SchemaJson {
 // Plus de références entre nœuds, donc plus de liens cassés, de cycles ni de
 // racine absente : JSON Schema vérifie TOUT, sauf l'unicité des `id` facultatifs.
 
-function schemaComposantImbrique(d: DefinitionComposant): SchemaJson {
+/**
+ * Les enfants d'un parent : des `Noeud`, ou des `Noeud_dans_<Parent>` si ce
+ * parent attache des propriétés à ses enfants (phase 5).
+ */
+const refEnfants = (catalogue: Catalogue, parent: string): string =>
+  catalogue.proprietesAttachees(parent).length > 0 ? `#/$defs/Noeud_dans_${parent}` : '#/$defs/Noeud';
+
+function schemaComposantImbrique(catalogue: Catalogue, d: DefinitionComposant, attachees: readonly DefinitionPropriete[] = []): SchemaJson {
   return {
     type: 'object',
     title: d.libelle,
@@ -110,10 +154,10 @@ function schemaComposantImbrique(d: DefinitionComposant): SchemaJson {
     properties: {
       id: { type: 'string', description: 'Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document.' },
       composant: { const: d.nom },
-      proprietes: schemaProprietes(d),
+      proprietes: schemaProprietes(d, attachees),
       // Un composant sans enfants n'a PAS de champ « enfants » (additionalProperties: false).
       ...(d.accepteEnfants
-        ? { enfants: { type: 'array', items: { $ref: '#/$defs/Noeud' }, description: 'Les enfants, dans l’ordre d’affichage. Absent = aucun.' } }
+        ? { enfants: { type: 'array', items: { $ref: refEnfants(catalogue, d.nom) }, description: 'Les enfants, dans l’ordre d’affichage. Absent = aucun.' } }
         : {}),
     },
   };
@@ -137,8 +181,21 @@ export function genererSchemaImbrique(catalogue: Catalogue): SchemaJson {
       racine: { $ref: '#/$defs/Noeud' },
     },
     $defs: {
-      Noeud: { oneOf: definitions.map((d) => ({ $ref: `#/$defs/${d.nom}` })) },
-      ...Object.fromEntries(definitions.map((d) => [d.nom, schemaComposantImbrique(d)])),
+      Noeud: aiguillage(definitions),
+      ...Object.fromEntries(definitions.map((d) => [d.nom, schemaComposantImbrique(catalogue, d)])),
+      // Imbriqué, le PARENT est connu localement : les enfants d'une Zone libre ont
+      // leurs propres définitions, avec x et y ; ailleurs, x et y sont refusés (D92).
+      ...Object.fromEntries(
+        definitions
+          .filter((parent) => catalogue.proprietesAttachees(parent.nom).length > 0)
+          .flatMap((parent) => {
+            const attachees = catalogue.proprietesAttachees(parent.nom);
+            return [
+              [`Noeud_dans_${parent.nom}`, aiguillage(definitions, `_dans_${parent.nom}`)],
+              ...definitions.map((d) => [`${d.nom}_dans_${parent.nom}`, schemaComposantImbrique(catalogue, d, attachees)]),
+            ];
+          }),
+      ),
     },
   };
 }

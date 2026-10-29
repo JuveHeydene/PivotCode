@@ -15,11 +15,11 @@ function creerService(contenuDepot: unknown = null) {
 }
 
 describe('EditeurApplicatif — démarrage', () => {
-  it('avec un dépôt vide : une seule racine Conteneur, enregistrée', () => {
+  it('avec un dépôt vide : une seule racine (Zone libre), enregistrée', () => {
     const { service, depot } = creerService();
     const doc = service.lireDocument();
     expect(Object.keys(doc.noeuds)).toEqual(['n1']);
-    expect(doc.noeuds['n1']?.composant).toBe('Conteneur');
+    expect(doc.noeuds['n1']?.composant).toBe('ZoneLibre');
     expect(depot.nombreEnregistrements).toBe(1);
   });
 
@@ -37,7 +37,7 @@ describe('EditeurApplicatif — démarrage', () => {
 
   it('expose le catalogue', () => {
     const { service } = creerService();
-    expect(service.lireCatalogue().map((d) => d.nom)).toEqual(['Texte', 'Bouton', 'Conteneur']);
+    expect(service.lireCatalogue()).toHaveLength(23);
   });
 });
 

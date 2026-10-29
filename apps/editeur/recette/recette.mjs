@@ -60,10 +60,11 @@ try {
   await page.evaluate(() => localStorage.clear());
   await page.reload();
 
-  await scenario('S0 Démarrage : une racine Conteneur avec un identifiant UUID', async () => {
+  await scenario('S0 Démarrage : une racine Zone libre avec un identifiant UUID', async () => {
     const doc = await json();
     verifier(Object.keys(doc.noeuds).length === 1, 'un seul nœud attendu');
     verifier(/^[0-9a-f-]{36}$/.test(doc.racineId), `UUID attendu, reçu ${doc.racineId}`);
+    verifier(doc.noeuds[doc.racineId].composant === 'ZoneLibre', 'racine Zone libre (phase 5)');
     await capture('01-document-initial');
   });
 
@@ -72,7 +73,7 @@ try {
 
   await scenario('S1 Ajouter un Bouton dans la racine', async () => {
     await page.locator('.canevas').click({ position: { x: 5, y: 5 } }); // désélectionner
-    await page.getByRole('button', { name: '+ Bouton' }).click();
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
     const doc = await json();
     const ajoutes = doc.noeuds.racine.enfants.filter((id) => !['t1', 'c1'].includes(id));
     verifier(ajoutes.length === 1, 'un nouvel enfant attendu dans racine.enfants');
@@ -158,16 +159,16 @@ try {
 
   await scenario('Démo : construire une interface uniquement à la souris', async () => {
     await page.getByRole('button', { name: 'Nouveau document' }).click();
-    await page.getByRole('button', { name: '+ Texte' }).click();
+    await page.getByRole('button', { name: '+ Texte', exact: true }).click();
     await page.getByLabel('Contenu').fill('Inscription');
     await page.getByLabel('Taille').selectOption('grand');
     await page.locator('.canevas').click({ position: { x: 5, y: 5 } });
-    await page.getByRole('button', { name: '+ Conteneur' }).click();
+    await page.getByRole('button', { name: '+ Conteneur', exact: true }).click();
     await page.getByLabel('Direction').selectOption('ligne');
     await page.getByLabel('Espacement (px)').fill('16');
-    await page.getByRole('button', { name: '+ Bouton' }).click();
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
     await page.getByLabel('Libellé').fill('Créer mon compte');
-    await page.getByRole('button', { name: '+ Bouton' }).click();
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
     await page.getByLabel('Libellé').fill('Plus tard');
     await page.getByLabel('Variante').selectOption('secondaire');
     const doc = await json();
@@ -194,7 +195,7 @@ try {
 
   await scenario('P3-1 Glisser « + Bouton » de la palette DANS un conteneur (sur sa marge intérieure)', async () => {
     await chargerExemple();
-    await glisserDansLaMarge(page.getByRole('button', { name: '+ Bouton' }), dansCanevas('c1'));
+    await glisserDansLaMarge(page.getByRole('button', { name: '+ Bouton', exact: true }), dansCanevas('c1'));
     const doc = await json();
     verifier(doc.noeuds.c1.enfants.length === 3, `c1.enfants = ${doc.noeuds.c1.enfants}`);
     verifier(doc.noeuds[doc.noeuds.c1.enfants[2]].composant === 'Bouton', 'un Bouton ajouté à la fin de c1');
@@ -230,7 +231,7 @@ try {
 
   await scenario('P3-6 Retour visuel pendant le glissement, puis Ctrl+Z annule le déplacement', async () => {
     await chargerExemple();
-    const source = page.getByRole('button', { name: '+ Texte' });
+    const source = page.getByRole('button', { name: '+ Texte', exact: true });
     const cible = dansCanevas('c1');
     await source.hover();
     await page.mouse.down();
@@ -255,6 +256,121 @@ try {
     await page.getByRole('button', { name: '↑ Monter' }).click();
     verifier(JSON.stringify((await json()).noeuds.racine.enfants) === '["t1","c1"]', 'remonté');
     await capture('15-p3-monter-descendre');
+  });
+
+  // --- Phase 5 : 23 composants et zone libre (glisser-déposer RÉEL à la souris) ---
+  await scenario('P5-1 « Charger la vitrine » : les 23 composants, en édition puis en aperçu', async () => {
+    await page.getByRole('button', { name: 'Charger la vitrine' }).click();
+    const doc = await json();
+    verifier(new Set(Object.values(doc.noeuds).map((n) => n.composant)).size === 23, '23 composants');
+    verifier((await dansCanevas('v-tableau').locator('tbody tr').count()) === 3, 'tableau de 3 lignes');
+    verifier((await dansCanevas('v-l-badge').evaluate((e) => getComputedStyle(e).position)) === 'absolute', 'badge posé en absolu');
+    await capture('19-p5-vitrine-edition');
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    verifier((await dansCanevas('v-pays').locator('select').inputValue()) === 'Cameroun', 'liste déroulante : valeur de départ');
+    await page.locator('.colonne.centre').screenshot({ path: `${CAPTURES}/20-p5-vitrine-apercu.png` });
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
+  await scenario('P5-2 En édition, cliquer sur une case la SÉLECTIONNE sans la cocher', async () => {
+    const caseACocher = dansCanevas('v-cgu').locator('input');
+    const avant = await caseACocher.isChecked();
+    await dansCanevas('v-cgu').click();
+    verifier((await caseACocher.isChecked()) === avant, 'case inchangée');
+    verifier((await page.locator('.proprietes-entete strong').textContent()) === 'CaseACocher', 'case sélectionnée');
+  });
+
+  /** Nouveau document (racine Zone libre) avec un Bouton ajouté par un clic : en (16, 16). */
+  async function zoneAvecBouton() {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    return { zone: dansCanevas(doc.racineId), bouton: dansCanevas(id), id };
+  }
+
+  await scenario('P5-3 Glisser un élément DÉJÀ posé : il reste là où on le lâche', async () => {
+    const { zone, bouton, id } = await zoneAvecBouton();
+    verifier(JSON.stringify(((await json()).noeuds[id].proprietes)).includes('"x":16,"y":16'), 'ajout en (16, 16)');
+    const z = await zone.boundingBox();
+    const b = await bouton.boundingBox();
+    // On tient le bouton à 6 px de son coin, et on lâche à (326, 214) dans la zone : (320, 208).
+    await page.mouse.move(b.x + 6, b.y + 6);
+    await page.mouse.down();
+    await page.mouse.move(z.x + 200, z.y + 150, { steps: 6 });
+    await page.mouse.move(z.x + 326, z.y + 214, { steps: 6 });
+    verifier((await zone.getAttribute('class')).includes('depot-libre'), 'la zone s’allume');
+    verifier((await zone.locator('.marqueur-libre').textContent()) === '320, 208', 'repère à (320, 208)');
+    await capture('21-p5-zone-libre-glissement');
+    await page.mouse.up();
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === 320 && p.y === 208, `position (320, 208) attendue, reçue (${p.x}, ${p.y})`);
+    const apres = await bouton.boundingBox();
+    verifier(Math.round(apres.x - z.x) === 320 && Math.round(apres.y - z.y) === 208, 'le bouton est vraiment à cet endroit');
+  });
+
+  await scenario('P5-4 Glisser depuis la palette vers un point précis de la zone libre', async () => {
+    const doc = await json();
+    const zone = dansCanevas(doc.racineId);
+    const z = await zone.boundingBox();
+    await page.getByRole('button', { name: '+ Image', exact: true }).dragTo(zone, { targetPosition: { x: 96, y: 240 } });
+    const apres = await json();
+    const image = Object.values(apres.noeuds).find((n) => n.composant === 'Image');
+    verifier(image?.proprietes.x === 96 && image?.proprietes.y === 240, `image en (96, 240), reçue (${image?.proprietes.x}, ${image?.proprietes.y})`);
+    verifier(z !== null, 'zone visible');
+  });
+
+  await scenario('P5-5 Flèches du clavier : 1 px, Maj : 8 px (phase 6) ; le panneau montre la position', async () => {
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    await dansCanevas(id).click();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Shift+ArrowUp');
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === 322 && p.y === 200, `(322, 200) attendu, reçu (${p.x}, ${p.y})`);
+    verifier((await page.getByLabel('Position X (px)').inputValue()) === '322', 'panneau à jour');
+    await capture('22-p5-panneau-position');
+  });
+
+  // --- Phase 6 : placement fin ---
+  /** Glisse l'élément de (dx, dy) à la souris. On s'éloigne d'abord : le navigateur ne
+   *  démarre un glissement qu'après quelques pixels, puis on revient au point voulu. */
+  async function glisserDe(element, dx, dy) {
+    const r = await element.boundingBox();
+    await page.mouse.move(r.x + 10, r.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(r.x + 40, r.y + 40, { steps: 4 });
+    await page.mouse.move(r.x + 10 + dx, r.y + 10 + dy, { steps: 4 });
+    await page.mouse.up();
+  }
+
+  await scenario('P6-1 Un tout petit glissement (3 px à droite, 2 px en bas) déplace EXACTEMENT de 3 et 2 px', async () => {
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    const avant = doc.noeuds[id].proprietes;
+    const r1 = await dansCanevas(id).boundingBox();
+    await glisserDe(dansCanevas(id), 3, 2);
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === avant.x + 3 && p.y === avant.y + 2, `(${avant.x + 3}, ${avant.y + 2}) attendu, reçu (${p.x}, ${p.y})`);
+    const r2 = await dansCanevas(id).boundingBox();
+    verifier(Math.round(r2.x - r1.x) === 3 && Math.round(r2.y - r1.y) === 2, 'déplacé de 3 et 2 px à l’écran');
+  });
+
+  await scenario('P6-2 « Grille 8 px » : le même glissement s’aligne sur la grille ; Alt l’annule', async () => {
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    await page.getByRole('button', { name: '⌗ Grille 8 px' }).click();
+    await glisserDe(dansCanevas(id), 3, 2);
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.x % 8 === 0 && p.y % 8 === 0, `multiples de 8 attendus, reçu (${p.x}, ${p.y})`);
+    await capture('26-p6-grille-active');
+    await page.keyboard.down('Alt');
+    await glisserDe(dansCanevas(id), 3, 2);
+    await page.keyboard.up('Alt');
+    const q = (await json()).noeuds[id].proprietes;
+    verifier(q.x === p.x + 3 && q.y === p.y + 2, `Alt : (${p.x + 3}, ${p.y + 2}) attendu, reçu (${q.x}, ${q.y})`);
+    await page.getByRole('button', { name: '⌗ Grille 8 px' }).click(); // on rend l'état initial
   });
 
   // --- Phase 4 : format d'échange imbriqué ---

@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph packages
+        NOYAU["@plateforme/noyau<br/>+ 20 composants (23), rubriques, variantes<br/>+ propriétés ATTACHÉES, R5 bis<br/>+ ajouter / deplacer avec proprietes<br/>+ racine = Zone libre"]
+        RW["@plateforme/rendu-web<br/>+ 23 règles, règle de placement<br/>+ attributs, sous-éléments, enveloppe<br/>+ icônes SVG, document vitrine"]
+        GR["@plateforme/generateur-react<br/>+ attributsReact (partagé avec le canevas)"]
+        GV["@plateforme/generateur-vue<br/>+ attributs, éléments vides"]
+        FI["@plateforme/format-imbrique<br/>(inchangé)"]
+        SJ["@plateforme/schema-json<br/>+ attachées (à plat : partout ;<br/>imbriqué : exactes)<br/>+ aiguillage if / then"]
+    end
+    subgraph apps
+        ED["@plateforme/editeur<br/>+ palette par rubriques<br/>+ zone libre : glisser, repère, flèches<br/>+ panneau : position, texte multiligne"]
+    end
+    RW --> NOYAU
+    GR --> RW
+    GV --> RW
+    FI --> NOYAU
+    SJ --> NOYAU
+    SJ --> FI
+    ED --> NOYAU
+    ED --> RW
+    ED -- "attributsReact" --> GR
+    ED --> GV
+    ED --> SJ
+    ED --> FI

@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
 import { EditeurApplicatif } from '@plateforme/noyau';
 import type { DepotDocument, DocumentPivot } from '@plateforme/noyau';
-import { documentDemonstration } from '@plateforme/rendu-web';
+import { documentVitrine } from '@plateforme/rendu-web';
 import { catalogue, codesNoyau, copie, schemaAccepte } from './outils';
 
 /** Défauts que le schéma SAIT exprimer (forme, composant, propriétés, enfants interdits). */
@@ -18,8 +18,10 @@ const EXPRIMABLES = new Set([
   'ENFANTS_INTERDITS',
 ]);
 
-const ids = Object.keys(documentDemonstration.noeuds);
-const proprietesConnues = [...new Set(catalogue.lister().flatMap((d) => d.proprietes.map((p) => p.nom)))];
+const ids = Object.keys(documentVitrine.noeuds);
+// Phase 5 : le document de départ est la VITRINE (23 composants, dont une Zone libre),
+// et les corruptions peuvent ajouter x / y (propriétés attachées) n'importe où.
+const proprietesConnues = [...new Set(catalogue.lister().flatMap((d) => d.proprietes.map((p) => p.nom))), 'x', 'y'];
 
 describe('propriété 1 : tout ce que produisent les commandes est conforme au schéma', () => {
   it('des suites aléatoires de commandes, passées par le VRAI service', () => {
@@ -32,7 +34,7 @@ describe('propriété 1 : tout ce que produisent les commandes est conforme au s
     fc.assert(
       fc.property(fc.array(commande, { maxLength: 40 }), (suite) => {
         let n = 0;
-        let contenu: unknown = copie(documentDemonstration);
+        let contenu: unknown = copie(documentVitrine);
         const depot: DepotDocument = { charger: () => contenu, enregistrer: (d) => { contenu = d; } };
         const service = new EditeurApplicatif(catalogue, { nouveau: () => `n${++n}` }, depot);
         for (const c of suite) {
@@ -56,7 +58,7 @@ describe('propriété 2 : sur des documents CORROMPUS au hasard, le schéma et l
   const corruption = fc.oneof(
     fc.record({ k: fc.constant('propriete' as const), noeud: fc.constantFrom(...ids), nom: fc.constantFrom(...proprietesConnues, 'inconnue'), valeur: fc.oneof(fc.string({ maxLength: 4 }), fc.integer({ min: -3, max: 30 }), fc.double({ min: -2, max: 30, noNaN: true }), fc.boolean(), fc.constant(null), fc.constantFrom('primaire', 'rose', 'centre', 'ligne', 'grand', 'espace', 'etirer')) }),
     fc.record({ k: fc.constant('retirer' as const), noeud: fc.constantFrom(...ids), nom: fc.constantFrom(...proprietesConnues) }),
-    fc.record({ k: fc.constant('composant' as const), noeud: fc.constantFrom(...ids), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'Carrousel') }),
+    fc.record({ k: fc.constant('composant' as const), noeud: fc.constantFrom(...ids), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'ZoneLibre', 'Tableau', 'Carrousel') }),
     fc.record({ k: fc.constant('enfant' as const), noeud: fc.constantFrom(...ids), enfant: fc.constantFrom(...ids) }),
     fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 3 }) }),
     fc.record({ k: fc.constant('parentId' as const), noeud: fc.constantFrom(...ids), valeur: fc.constantFrom<unknown>(5, true, null, 'page') }),
@@ -67,7 +69,7 @@ describe('propriété 2 : sur des documents CORROMPUS au hasard, le schéma et l
   it('défaut exprimable ⇒ le schéma refuse ; schéma refuse ⇒ le noyau refuse aussi', () => {
     fc.assert(
       fc.property(fc.array(corruption, { minLength: 1, maxLength: 4 }), (corruptions) => {
-        const d = copie(documentDemonstration) as unknown as Mutable;
+        const d = copie(documentVitrine) as unknown as Mutable;
         for (const c of corruptions) {
           if (c.k === 'version') d.versionMetamodele = c.version;
           else if (c.k === 'propriete') d.noeuds[c.noeud]!.proprietes[c.nom] = c.valeur;

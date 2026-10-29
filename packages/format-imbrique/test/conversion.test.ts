@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { documentDemonstration } from '@plateforme/rendu-web';
+import { documentDemonstration, documentVitrine } from '@plateforme/rendu-web';
 import type { DocumentPivot } from '@plateforme/noyau';
 import { depuisImbrique, estFormatImbrique, versImbrique, FORMAT_IMBRIQUE } from '../src/index';
 import { catalogue, copie } from './outils';
@@ -132,5 +132,17 @@ describe('estFormatImbrique', () => {
     expect(estFormatImbrique(versImbrique(documentDemonstration))).toBe(true);
     expect(estFormatImbrique(documentDemonstration)).toBe(false);
     expect(estFormatImbrique(null)).toBe(false);
+  });
+});
+
+describe('phase 5 : la vitrine (23 composants, Zone libre)', () => {
+  it('aller-retour exact, positions x / y comprises', () => {
+    expect(depuisImbrique(copie(versImbrique(documentVitrine)), catalogue)).toEqual({ succes: true, document: documentVitrine });
+  });
+
+  it('x / y hors d’une Zone libre : refusé, avec le chemin', () => {
+    const r = depuisImbrique(doc({ composant: 'Conteneur', enfants: [{ composant: 'Bouton', proprietes: { libelle: 'a', x: 3 } }] }), catalogue);
+    expect(r).toMatchObject({ succes: false, erreurs: [{ code: 'PROPRIETE_ATTACHEE_HORS_CONTEXTE' }] });
+    expect(!r.succes && r.erreurs[0]!.message).toContain('racine.enfants[0]');
   });
 });
