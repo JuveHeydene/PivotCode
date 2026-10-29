@@ -351,3 +351,26 @@ describe('modifier-propriete : propriétés attachées (phase 5)', () => {
     expect(codesErreur(appliquer(documentExemple, { type: 'modifier-propriete', id: 'b1', nom: 'x', valeur: 1 }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
   });
 });
+
+describe('modifier-proprietes (phase 7)', () => {
+  it('largeur et hauteur du cadre en UNE commande (un seul Ctrl+Z)', () => {
+    const { document, evenements } = reussi(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeurCadre: 200, hauteurCadre: 60 } }));
+    expect(document.noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 200, hauteurCadre: 60 });
+    expect(evenements).toHaveLength(2);
+  });
+
+  it('tout ou rien : une valeur refusée annule tout', () => {
+    expect(codesErreur(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeurCadre: 200, hauteurCadre: -1 } }))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+    expect(codesErreur(appliquer(documentExemple, { type: 'modifier-proprietes', id: 'b1', valeurs: { largeurCadre: 200 } }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
+  });
+
+  it('valeurs identiques : LE MÊME document', () => {
+    const r = reussi(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { x: 10, libelle: 'OK' } }));
+    expect(r.document).toBe(docLibre);
+    expect(r.evenements).toEqual([]);
+  });
+
+  it('nœud inexistant', () => {
+    expect(codesErreur(appliquer(docLibre, { type: 'modifier-proprietes', id: 'absent', valeurs: {} }))).toEqual(['NOEUD_INTROUVABLE']);
+  });
+});

@@ -645,3 +645,59 @@ describe('Phase 5 — zone libre : on pose les éléments où l’on veut', () =
     expect(jsonAffiche().noeuds['b']?.proprietes).toEqual({ libelle: 'Bouger' });
   });
 });
+
+describe('Phase 7 — redimensionner en tirant', () => {
+  /** Tire une poignée de (dx, dy) : pointerdown, pointermove, pointerup, avec positions. */
+  function tirer(poignee: Element, dx: number, dy: number, alt = false) {
+    const evenement = (type: 'pointerDown' | 'pointerMove' | 'pointerUp', x: number, y: number) => {
+      const ev = createEvent[type](poignee);
+      Object.defineProperties(ev, { clientX: { value: x }, clientY: { value: y }, altKey: { value: alt }, pointerId: { value: 1 } });
+      fireEvent(poignee, ev);
+    };
+    evenement('pointerDown', 0, 0);
+    evenement('pointerMove', dx / 2, dy / 2);
+    evenement('pointerMove', dx, dy);
+    evenement('pointerUp', dx, dy);
+  }
+  const poignee = (sens: string) => canevas().querySelector(`[data-poignee="${sens}"]`) as HTMLElement;
+
+  it('un élément sélectionné dans une zone libre a un cadre avec 3 poignées', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    expect(canevas().querySelector('.cadre-redimensionnement')).toBeNull();
+    await utilisateur.click(elementCanevas('b'));
+    expect(canevas().querySelectorAll('.poignee')).toHaveLength(3);
+  });
+
+  it('pas de cadre hors d’une zone libre, ni en aperçu', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(elementCanevas('b1')); // dans un Conteneur
+    expect(canevas().querySelector('.cadre-redimensionnement')).toBeNull();
+  });
+
+  it('tirer le coin : largeur ET hauteur en UNE commande (un seul Ctrl+Z)', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b'));
+    tirer(poignee('se'), 123, 41); // jsdom : taille de départ 0
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 123, hauteurCadre: 41 });
+    expect(elementCanevas('b').style.width).toBe('123px');
+    service.annuler();
+    expect(service.lireDocument().noeuds['b']?.proprietes['largeurCadre']).toBeUndefined();
+  });
+
+  it('le bord droit ne change que la largeur ; la grille arrondit à 8 px', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(screen.getByRole('button', { name: '⌗ Grille 8 px' }));
+    await utilisateur.click(elementCanevas('b'));
+    tirer(poignee('e'), 123, 41);
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 120 });
+    expect(jsonAffiche().noeuds['b']?.proprietes['hauteurCadre']).toBeUndefined();
+  });
+
+  it('le panneau montre la taille ; 0 = taille automatique', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b'));
+    expect(screen.getByLabelText('Largeur (px)')).toBeTruthy();
+    expect(screen.getByLabelText('Hauteur (px)')).toBeTruthy();
+    expect(screen.getByText(/0 = taille automatique/)).toBeTruthy();
+  });
+});

@@ -41,6 +41,14 @@ describe('conteneurs', () => {
     expect(decrire('Bouton', {}, 'Conteneur').style['position']).toBeUndefined();
   });
 
+  it('phase 7 : taille du cadre dans une Zone libre (0 = taille naturelle)', () => {
+    expect(decrire('Bouton', { x: 1, y: 2, largeurCadre: 200, hauteurCadre: 60 }, 'ZoneLibre').style).toMatchObject({ width: '200px', height: '60px' });
+    const naturel = decrire('Bouton', { x: 1, y: 2 }, 'ZoneLibre').style;
+    expect(naturel['height']).toBeUndefined();
+    // Le cadre remplace la largeur propre de l'élément (une Image de 240 px devient 320 px).
+    expect(decrire('Image', { largeurCadre: 320 }, 'ZoneLibre').style['width']).toBe('320px');
+  });
+
   it('Grille : n colonnes égales', () => {
     expect(decrire('Grille', { colonnes: 4 }).style).toMatchObject({ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' });
   });

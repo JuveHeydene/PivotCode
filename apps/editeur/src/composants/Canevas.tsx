@@ -8,13 +8,15 @@
 // - édition : chaque élément est cliquable (sélection), avec des repères visuels ;
 //   les champs, cases et liens sont INERTES (on les sélectionne, on ne les utilise pas) ;
 // - aperçu  : le rendu exact, sans aucune décoration, comme dans l'application exportée.
-import { createElement } from 'react';
+import { createElement, useRef } from 'react';
 import type { CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
-import type { Catalogue, DocumentPivot, NoeudId } from '@plateforme/noyau';
+import { trouverNoeud } from '@plateforme/noyau';
+import type { Catalogue, DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import { attributsReact, texteReact } from '@plateforme/generateur-react';
 import { arbreWeb, BALISES_VIDES } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
+import { CadreRedimensionnement } from './CadreRedimensionnement';
 
 type Props = {
   document: DocumentPivot;
@@ -25,17 +27,30 @@ type Props = {
   glisser?: GestionGlisser;
   /** Grille magnétique active : les zones libres affichent leurs points (phase 6). */
   grille?: boolean;
+  /** Redimensionner un élément de zone libre (phase 7) : une seule commande. */
+  onRedimensionner?: (id: NoeudId, valeurs: Record<string, ValeurPropriete>) => void;
 };
 
-export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false }: Props) {
+export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner }: Props) {
   const arbre = arbreWeb(document, catalogue, { inconnu: 'remplacer' });
+  const conteneur = useRef<HTMLDivElement>(null);
+  // Le cadre de redimensionnement apparaît si le PARENT de la sélection lui attache
+  // une taille de cadre (lu dans le catalogue : aucun nom de composant ici).
+  const selection = selectionId === null ? undefined : trouverNoeud(document, selectionId);
+  const parent = selection?.parentId ? trouverNoeud(document, selection.parentId) : undefined;
+  const redimensionnable =
+    parent !== undefined && catalogue.proprietesAttachees(parent.composant).some((p) => p.nom === 'largeurCadre');
   return (
     <div
+      ref={conteneur}
       className={`canevas${apercu ? ' mode-apercu' : ''}${grille ? ' avec-grille' : ''}`}
       data-testid="canevas"
       onClick={apercu ? undefined : () => onSelectionner(null)}
     >
       <RenduWeb noeud={arbre} selectionId={selectionId} onSelectionner={onSelectionner} apercu={apercu} glisser={glisser} catalogue={catalogue} estRacine />
+      {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
+        <CadreRedimensionnement conteneur={conteneur} id={selectionId} grille={grille} onRedimensionner={onRedimensionner} version={document} />
+      )}
     </div>
   );
 }

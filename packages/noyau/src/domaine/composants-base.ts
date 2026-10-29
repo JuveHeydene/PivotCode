@@ -127,10 +127,15 @@ const selection: DefinitionPropriete = {
   obligatoire: false,
 };
 
-/** Position d'un enfant dans une Zone libre : propriétés ATTACHÉES (voir composant.ts). */
+/**
+ * Position et taille d'un enfant dans une Zone libre : propriétés ATTACHÉES
+ * (voir composant.ts). Phase 7 : la taille du CADRE, 0 = taille naturelle.
+ */
 const positions: readonly DefinitionPropriete[] = [
   { nom: 'x', libelle: 'Position X (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
   { nom: 'y', libelle: 'Position Y (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
+  { nom: 'largeurCadre', libelle: 'Largeur (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
+  { nom: 'hauteurCadre', libelle: 'Hauteur (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
 ];
 
 /** Image par défaut : un dessin SVG intégré (aucune dépendance au réseau). */
@@ -420,7 +425,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'source', libelle: 'Adresse de l’image (URL)', type: 'texte', defaut: IMAGE_PAR_DEFAUT, obligatoire: true },
       { nom: 'description', libelle: 'Description (texte alternatif)', type: 'texte', defaut: 'Image', obligatoire: true },
       { nom: 'largeur', libelle: 'Largeur (px, 0 = toute la place)', type: 'nombre', defaut: 240, min: 0, obligatoire: false },
-      { nom: 'hauteur', libelle: 'Hauteur (px, 0 = automatique)', type: 'nombre', defaut: 160, min: 0, obligatoire: false },
+      { nom: 'hauteur', libelle: 'Hauteur (px)', type: 'nombre', defaut: 160, min: 0, obligatoire: false },
       {
         nom: 'ajustement',
         libelle: 'Ajustement',

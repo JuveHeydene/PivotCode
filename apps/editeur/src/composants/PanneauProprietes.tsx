@@ -40,7 +40,7 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, onM
           {attachees.proprietes.map((p) => (
             <Champ key={`${noeud.id}/@${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} onModifier={(v) => onModifier(p.nom, v)} />
           ))}
-          <p className="indice">Glisse l’élément dans le canevas (au pixel près), ou utilise les flèches du clavier : 1 px, Maj : 8 px.</p>
+          <p className="indice">Glisse l’élément (au pixel près) ou utilise les flèches : 1 px, Maj : 8 px. Tire les poignées du cadre pour changer la taille ; largeur ou hauteur 0 = taille automatique.</p>
         </fieldset>
       )}
       <div className="proprietes-actions">

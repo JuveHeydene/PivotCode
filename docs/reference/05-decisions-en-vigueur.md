@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -105,3 +105,7 @@
 | D97 | Grille de 8 px : réglage de l'éditeur (bouton), inversé par Alt | ✅ En vigueur | idem |
 | D98 | Flèches : 1 px ; Maj : 8 px | ✅ En vigueur | idem |
 | D99 | Le résumé de l'arbre ignore les adresses | ✅ En vigueur | idem |
+| D100 | Taille du cadre : propriétés attachées `largeurCadre`, `hauteurCadre` (0 = naturelle) | ✅ En vigueur | [phase 7 › 01](../07-phase-7-redimensionnement/01-conception-et-decisions.md) |
+| D101 | Commande `modifier-proprietes` (plusieurs propriétés, une étape) | ✅ En vigueur | idem |
+| D102 | Redimensionnement : calque, Pointer Events, aperçu direct puis une commande | ✅ En vigueur | idem |
+| D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | ✅ En vigueur | idem |

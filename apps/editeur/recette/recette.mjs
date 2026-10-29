@@ -373,6 +373,47 @@ try {
     await page.getByRole('button', { name: '⌗ Grille 8 px' }).click(); // on rend l'état initial
   });
 
+  // --- Phase 7 : redimensionner en tirant une poignée (vraie souris) ---
+  async function tirerPoignee(sens, dx, dy) {
+    const p = await page.locator(`[data-poignee="${sens}"]`).boundingBox();
+    const x = p.x + p.width / 2;
+    const y = p.y + p.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx / 2, y + dy / 2, { steps: 4 });
+    await page.mouse.move(x + dx, y + dy, { steps: 4 });
+    await page.mouse.up();
+  }
+
+  await scenario('P7-1 Tirer le coin d’un bouton : +80 px en largeur, +30 px en hauteur, en un seul Ctrl+Z', async () => {
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    await dansCanevas(id).click();
+    const avant = await dansCanevas(id).boundingBox();
+    await tirerPoignee('se', 80, 30);
+    const apres = await dansCanevas(id).boundingBox();
+    verifier(Math.round(apres.width - avant.width) === 80 && Math.round(apres.height - avant.height) === 30, `taille à l’écran : +${Math.round(apres.width - avant.width)}, +${Math.round(apres.height - avant.height)}`);
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.largeurCadre === Math.round(avant.width) + 80 && p.hauteurCadre === Math.round(avant.height) + 30, `modèle : ${p.largeurCadre} × ${p.hauteurCadre}`);
+    await capture('27-p7-redimensionnement');
+    await page.locator('h1').click();
+    await page.keyboard.press('Control+z');
+    const q = (await json()).noeuds[id].proprietes;
+    verifier(q.largeurCadre === undefined && q.hauteurCadre === undefined, 'un seul Ctrl+Z annule largeur ET hauteur');
+  });
+
+  await scenario('P7-2 Tirer le bord droit : seule la largeur change', async () => {
+    const doc = await json();
+    const id = doc.noeuds[doc.racineId].enfants[0];
+    await dansCanevas(id).click();
+    const avant = await dansCanevas(id).boundingBox();
+    await tirerPoignee('e', 57, 40);
+    const apres = await dansCanevas(id).boundingBox();
+    verifier(Math.round(apres.width - avant.width) === 57 && Math.round(apres.height) === Math.round(avant.height), 'largeur +57, hauteur inchangée');
+    const p = (await json()).noeuds[id].proprietes;
+    verifier(p.hauteurCadre === undefined, 'aucune hauteur enregistrée');
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 

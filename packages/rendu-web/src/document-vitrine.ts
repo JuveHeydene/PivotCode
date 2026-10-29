@@ -104,7 +104,7 @@ export const documentVitrine: DocumentPivot = construire([
       [
         ['v-l-titre', 'Titre', { contenu: 'Zone libre', niveau: '4', x: 16, y: 12 }],
         ['v-l-icone', 'Icone', { icone: 'etoile', taille: 40, couleur: 'secondaire', x: 220, y: 60 }],
-        ['v-l-bouton', 'Bouton', { libelle: 'Posé ici', x: 24, y: 112 }],
+        ['v-l-bouton', 'Bouton', { libelle: 'Posé ici', x: 24, y: 112, largeurCadre: 160, hauteurCadre: 44 }],
         ['v-l-badge', 'Badge', { texte: 'x = 320, y = 120', variante: 'contour', x: 320, y: 120 }],
       ],
     ],

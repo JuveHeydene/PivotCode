@@ -37,6 +37,11 @@ export type Commande =
       readonly proprietes?: Readonly<Record<string, ValeurPropriete>>;
     }
   | { readonly type: 'modifier-propriete'; readonly id: NoeudId; readonly nom: string; readonly valeur: ValeurPropriete }
+  /**
+   * Plusieurs propriétés d'un même nœud, en UNE étape (phase 7) : par exemple
+   * la largeur et la hauteur d'un redimensionnement. Tout ou rien.
+   */
+  | { readonly type: 'modifier-proprietes'; readonly id: NoeudId; readonly valeurs: Readonly<Record<string, ValeurPropriete>> }
   | { readonly type: 'remplacer-document'; readonly document: unknown };
 
 export type Evenement =
@@ -70,6 +75,8 @@ export function appliquerCommande(
       return deplacerNoeud(document, commande, catalogue);
     case 'modifier-propriete':
       return modifierPropriete(document, commande, catalogue);
+    case 'modifier-proprietes':
+      return modifierProprietes(document, commande, catalogue);
     case 'remplacer-document':
       return remplacerDocument(commande, catalogue);
   }
@@ -296,6 +303,34 @@ function modifierPropriete(
     succes: true,
     document: { ...document, noeuds: { ...document.noeuds, [id]: nouveau } },
     evenements: [{ type: 'propriete-modifiee', id, nom }],
+  };
+}
+
+/**
+ * Plusieurs propriétés en une seule commande, donc une seule étape d'annulation.
+ * Chaque valeur est vérifiée comme dans `modifier-propriete` (propre ou attachée) ;
+ * une seule erreur suffit à tout refuser.
+ */
+function modifierProprietes(
+  document: DocumentPivot,
+  { id, valeurs }: Extract<Commande, { type: 'modifier-proprietes' }>,
+  catalogue: Catalogue,
+): ResultatCommande {
+  const noeud = trouverNoeud(document, id);
+  if (noeud === undefined) {
+    return echec(erreur('NOEUD_INTROUVABLE', `Le nœud « ${id} » n'existe pas.`, id));
+  }
+  const parent = noeud.parentId === null ? undefined : trouverNoeud(document, noeud.parentId);
+  const verifiees = verifierProprietes(catalogue, noeud.composant, parent?.composant ?? '', valeurs, false);
+  if (Array.isArray(verifiees)) return echec(...verifiees.map((e) => ({ ...e, noeudId: id })));
+  const changees = Object.entries(verifiees).filter(([nom, v]) => !Object.hasOwn(noeud.proprietes, nom) || noeud.proprietes[nom] !== v);
+  // Rien ne change : LE MÊME document, sans événement (D18).
+  if (changees.length === 0) return { succes: true, document, evenements: [] };
+  const nouveau: Noeud = { ...noeud, proprietes: { ...noeud.proprietes, ...Object.fromEntries(changees) } };
+  return {
+    succes: true,
+    document: { ...document, noeuds: { ...document.noeuds, [id]: nouveau } },
+    evenements: changees.map(([nom]) => ({ type: 'propriete-modifiee', id, nom })),
   };
 }
 

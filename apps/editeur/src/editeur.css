@@ -232,6 +232,7 @@ code {
 /* --- Canevas : le rendu interprété du modèle --- */
 
 .canevas {
+  position: relative; /* le cadre de redimensionnement se place par rapport à lui */
   flex: 1;
   background: var(--surface);
   border: 1px solid var(--bordure);
@@ -531,4 +532,40 @@ code {
   background: var(--accent-doux);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* Phase 7 : cadre de redimensionnement (calque par-dessus l'élément sélectionné) */
+.cadre-redimensionnement {
+  position: absolute;
+  pointer-events: none; /* le cadre laisse passer les clics… */
+  outline: 1px solid var(--accent);
+}
+
+.poignee {
+  position: absolute;
+  pointer-events: auto; /* …sauf sur les poignées */
+  width: 10px;
+  height: 10px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 2px;
+  touch-action: none;
+}
+
+.poignee-e {
+  right: -6px;
+  top: calc(50% - 5px);
+  cursor: ew-resize;
+}
+
+.poignee-s {
+  bottom: -6px;
+  left: calc(50% - 5px);
+  cursor: ns-resize;
+}
+
+.poignee-se {
+  right: -6px;
+  bottom: -6px;
+  cursor: nwse-resize;
 }

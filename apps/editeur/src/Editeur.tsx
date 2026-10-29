@@ -267,6 +267,7 @@ export function Editeur({
           apercu={apercu}
           glisser={apercu ? undefined : glisser}
           grille={grille}
+          onRedimensionner={(id, valeurs) => executer({ type: 'modifier-proprietes', id, valeurs })}
         />
       </main>
 

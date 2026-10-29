@@ -575,7 +575,18 @@ const regles: Readonly<Record<string, Regle>> = {
  * des propriétés qu'il leur ATTACHE (phase 5). La Zone libre lit x et y.
  */
 const placements: Readonly<Record<string, (enfant: Lecteur) => StyleWeb>> = {
-  ZoneLibre: (enfant) => ({ position: 'absolute', left: px(enfant.nombre('x')), top: px(enfant.nombre('y')) }),
+  ZoneLibre: (enfant) => {
+    // Phase 7 : une taille de cadre (0 = taille naturelle de l'élément).
+    const largeur = enfant.nombre('largeurCadre');
+    const hauteur = enfant.nombre('hauteurCadre');
+    return {
+      position: 'absolute',
+      left: px(enfant.nombre('x')),
+      top: px(enfant.nombre('y')),
+      ...(largeur > 0 ? { width: px(largeur) } : {}),
+      ...(hauteur > 0 ? { height: px(hauteur) } : {}),
+    };
+  },
 };
 
 /** Vrai si une règle de rendu web existe pour ce composant. */

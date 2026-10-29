@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **29/10/2026, état à la fin de la phase 6**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 7**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -37,6 +37,7 @@
 | [F18](#f18--le-format-déchange-imbriqué) | Le format d'échange imbriqué *(phase 4)* | modèle ↔ extérieur |
 | [F19](#f19--les-23-composants-et-la-palette-par-rubriques) | Les 23 composants et la palette par rubriques *(phase 5)* | éditeur → modèle → web |
 | [F20](#f20--la-zone-libre--poser-un-élément-où-lon-veut) | La zone libre : poser un élément où l'on veut *(phase 5)* | éditeur → modèle |
+| [F21](#f21--redimensionner-en-tirant) | Redimensionner en tirant *(phase 7)* | éditeur → modèle |
 
 ---
 
@@ -683,3 +684,13 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 ```
 
 **Tests** : 14 tests de commandes, 4 de validation, 4 des règles pures, 8 d'interface ; recette Chrome à la **vraie souris** (position vérifiée au pixel, à l'écran ; glissement de 3 px ; grille et Alt : phase 6, [D96 à D98](../06-phase-6-placement-fin/01-conception-et-decisions.md)). Théorie (propriétés attachées, contrainte qui dépend du parent, limites du positionnement absolu) : [phase 5 › 04](../05-phase-5-composants-et-zone-libre/04-proprietes-attachees-et-zone-libre.md).
+
+---
+
+## F21 — Redimensionner en tirant
+
+**Ce que voit l'utilisateur** : un élément sélectionné dans une zone libre est entouré d'un **cadre** avec trois poignées : bord droit (largeur), bord bas (hauteur), coin (les deux). On tire : l'élément suit la souris (au pixel, ou par 8 px avec la grille ; Alt inverse). On lâche : la taille est enregistrée, et **un seul** Ctrl+Z l'annule. Le panneau affiche « Largeur (px) » et « Hauteur (px) » (0 = taille automatique).
+
+**Le code** : `regles-redimensionnement.ts` (règle pure) ; `CadreRedimensionnement.tsx` (calque, Pointer Events, aperçu direct pendant le geste) ; au lâcher, `executer({ type: 'modifier-proprietes', id, valeurs: { largeurCadre, hauteurCadre } })`. Dans le modèle, ce sont deux **propriétés attachées** de la Zone libre, traduites en `width` / `height` par la règle de placement de `rendu-web`.
+
+**Tests** : 4 de commande, 1 de rendu, 3 de la règle pure, 5 d'interface ; recette Chrome P7-1, P7-2 (taille vérifiée à l'écran). Détails : [phase 7](../07-phase-7-redimensionnement/00-objectifs-et-bilan.md).

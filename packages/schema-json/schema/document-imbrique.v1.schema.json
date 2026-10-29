@@ -1438,7 +1438,7 @@
             "hauteur": {
               "type": "number",
               "minimum": 0,
-              "title": "Hauteur (px, 0 = automatique)",
+              "title": "Hauteur (px)",
               "default": 160
             },
             "ajustement": {
@@ -2316,6 +2316,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         },
@@ -2399,6 +2413,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2486,6 +2514,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2584,6 +2626,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         },
@@ -2634,6 +2690,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2729,6 +2799,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -2820,6 +2904,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -2902,6 +3000,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2995,6 +3107,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -3075,6 +3201,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -3136,6 +3276,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3216,6 +3370,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -3288,6 +3456,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3372,6 +3554,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3470,6 +3666,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -3519,7 +3729,7 @@
             "hauteur": {
               "type": "number",
               "minimum": 0,
-              "title": "Hauteur (px, 0 = automatique)",
+              "title": "Hauteur (px)",
               "default": 160
             },
             "ajustement": {
@@ -3554,6 +3764,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3610,6 +3834,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3686,6 +3924,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3777,6 +4029,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         },
@@ -3858,6 +4124,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -3935,6 +4215,20 @@
               "title": "Position Y (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
             }
           }
         }
@@ -4000,6 +4294,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4079,6 +4387,20 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "largeurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "hauteurCadre": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
