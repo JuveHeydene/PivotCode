@@ -83,3 +83,14 @@ function traduire(
     enfants,
   };
 }
+
+/** Phase 11 : un élément de cet arbre (autre qu'un lien) mène-t-il à une page ? (le fichier importe alors `naviguer`) */
+export function utiliseNavigation(arbre: NoeudWeb): boolean {
+  const pile: NoeudWeb[] = [arbre];
+  while (pile.length > 0) {
+    const n = pile.pop() as NoeudWeb;
+    if (n.navigation !== undefined && n.balise !== 'a') return true;
+    pile.push(...n.enfants);
+  }
+  return false;
+}

@@ -2,7 +2,7 @@
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
 import { pagesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet } from '@plateforme/rendu-web';
+import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
 import { chaineJs, lignesJsx } from './jsx';
 
 export type FichierGenere = { readonly chemin: string; readonly contenu: string };
@@ -26,7 +26,7 @@ const ENTETE = `// Fichier généré par la plateforme low-code à partir du mod
 /** Le composant App.jsx, qui affiche la page (ou les pages, phase 8). */
 export function genererApp(document: DocumentPivot, catalogue: Catalogue): string {
   const pages = pagesDuDocument(document);
-  if (pages.length > 0) return genererAppPages(document, catalogue, pages.map((p) => p.id));
+  if (pages.length > 0) return genererAppPages(document);
   const arbre = arbreWeb(document, catalogue, { inconnu: 'erreur' });
   return [
     ENTETE,
@@ -39,51 +39,90 @@ export function genererApp(document: DocumentPivot, catalogue: Catalogue): strin
   ].join('\n');
 }
 
+/** Les pages d'un document, avec leur nom de composant et leur chemin (phase 11). */
+function pagesNommees(document: DocumentPivot): { id: string; nom: string; chemin: string; titre: string }[] {
+  const pages = pagesDuDocument(document);
+  const noms = nomsDeComposantsPages(pages.map((p) => String(p.proprietes['titre'] ?? '')));
+  return pages.map((p, i) => ({ id: p.id, nom: noms[i] ?? `Page${i + 1}`, chemin: String(p.proprietes['chemin'] ?? '/'), titre: String(p.proprietes['titre'] ?? '') }));
+}
+
 /**
- * Phase 8 : une application de plusieurs pages. Une fonction par page, et une
- * navigation par l'ADRESSE (« #/contact ») : aucune bibliothèque, le bouton
- * « précédent » du navigateur fonctionne, et une page peut être mise en favori.
- * La première page est la page d'accueil (et la page par défaut).
+ * Phase 11 (D127) : l'APPLICATION n'est plus qu'une TABLE DES ROUTES. Chaque page
+ * est dans son propre fichier (`src/pages/Accueil.jsx`), et la navigation dans un
+ * petit module (`src/navigation.js`). La première page est l'accueil (et la page par défaut).
  */
-function genererAppPages(document: DocumentPivot, catalogue: Catalogue, pages: readonly string[]): string {
-  const chemins = pages.map((id) => String(document.noeuds[id]?.proprietes['chemin'] ?? '/'));
-  const fonctions = pages.flatMap((id, i) => [
-    '',
-    `/** Page « ${String(document.noeuds[id]?.proprietes['titre'] ?? '')} » (${chemins[i]}). */`,
-    `function Page${i + 1}({ naviguer }) {`,
-    '  return (',
-    ...lignesJsx(arbreWebPage(document, catalogue, id, { inconnu: 'erreur' }), 2),
-    '  );',
-    '}',
-  ]);
+function genererAppPages(document: DocumentPivot): string {
+  const pages = pagesNommees(document);
+  const accueil = pages[0]?.nom ?? 'Page1';
   return [
     ENTETE,
-    "import { useEffect, useState } from 'react';",
+    "import { useChemin } from './navigation.js';",
+    ...pages.map((p) => `import ${p.nom} from './pages/${p.nom}.jsx';`),
     '',
-    '/** Le chemin de la page affichée, lu dans l’adresse (#/contact). */',
-    'function cheminActuel() {',
-    "  return window.location.hash.slice(1) || '/';",
-    '}',
+    '/** Les routes : le chemin de chaque page (« #/contact » dans l’adresse). */',
+    'const routes = {',
+    ...pages.map((p) => `  ${chaineJs(p.chemin)}: ${p.nom},`),
+    '};',
     '',
     'export default function App() {',
-    '  const [chemin, setChemin] = useState(cheminActuel);',
-    '  useEffect(() => {',
-    '    const suivre = () => setChemin(cheminActuel());',
-    "    window.addEventListener('hashchange', suivre);",
-    "    return () => window.removeEventListener('hashchange', suivre);",
-    '  }, []);',
-    '  const naviguer = (vers) => {',
-    '    window.location.hash = vers;',
-    '  };',
-    '  switch (chemin) {',
-    ...pages.slice(1).flatMap((_, k) => [`    case ${chaineJs(chemins[k + 1] ?? '/')}:`, `      return <Page${k + 2} naviguer={naviguer} />;`]),
-    '    default:',
-    '      return <Page1 naviguer={naviguer} />;',
-    '  }',
+    '  const chemin = useChemin();',
+    `  const Page = routes[chemin] ?? ${accueil};`,
+    '  return <Page />;',
     '}',
-    ...fonctions,
     '',
   ].join('\n');
+}
+
+/** Le module de navigation : la page affichée suit l'adresse (#/chemin) ; aucune bibliothèque. */
+const NAVIGATION_REACT = `${ENTETE}
+import { useEffect, useState } from 'react';
+
+/** Le chemin de la page affichée, lu dans l’adresse (#/contact). */
+function cheminActuel() {
+  return window.location.hash.slice(1) || '/';
+}
+
+/** Aller à une page : l’adresse change, et l’application affiche la page de ce chemin. */
+export function naviguer(vers) {
+  window.location.hash = vers;
+}
+
+/** Le chemin courant ; le composant se réaffiche quand l’adresse change (ou avec « précédent »). */
+export function useChemin() {
+  const [chemin, setChemin] = useState(cheminActuel);
+  useEffect(() => {
+    const suivre = () => setChemin(cheminActuel());
+    window.addEventListener('hashchange', suivre);
+    return () => window.removeEventListener('hashchange', suivre);
+  }, []);
+  return chemin;
+}
+`;
+
+/** Phase 11 : les fichiers des pages (un par page) et le module de navigation. Aucun pour un document d'une page. */
+export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue): FichierGenere[] {
+  const pages = pagesNommees(document);
+  if (pages.length === 0) return [];
+  return [
+    { chemin: 'src/navigation.js', contenu: NAVIGATION_REACT },
+    ...pages.map((p) => {
+      const arbre = arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' });
+      return {
+        chemin: `src/pages/${p.nom}.jsx`,
+        contenu: [
+          ENTETE,
+          ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ''] : []),
+          `/** Page « ${p.titre} » (${p.chemin}). */`,
+          `export default function ${p.nom}() {`,
+          '  return (',
+          ...lignesJsx(arbre, 2),
+          '  );',
+          '}',
+          '',
+        ].join('\n'),
+      };
+    }),
+  ];
 }
 
 /** Le projet complet, prêt à installer (`npm install`) et lancer (`npm run dev`). */
@@ -147,6 +186,7 @@ createRoot(document.getElementById('root')).render(
 `,
     },
     { chemin: 'src/App.jsx', contenu: genererApp(document, catalogue) },
+    ...genererFichiersPages(document, catalogue),
     { chemin: 'src/index.css', contenu: CSS_DE_BASE },
     {
       chemin: 'README.md',

@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 10**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -115,7 +115,7 @@
 | D107 | Supprimer une page vide les références (ON DELETE SET NULL) | ✅ En vigueur | idem |
 | D108 | `unique` (R10) et `motif` ; chemin d'une page | ✅ En vigueur | idem |
 | D109 | La page place librement ; nouveau document = Application + « Accueil » | ✅ En vigueur | idem |
-| D110 | Navigation générée par l'adresse `#/chemin`, sans bibliothèque | ✅ En vigueur | idem |
+| D110 | Navigation générée par l'adresse `#/chemin`, sans bibliothèque | ✅ En vigueur, **précisée en phase 11 (D127)** : un fichier par page, `navigation.js` | idem |
 | D111 | `navigation`, contexte de rendu, `arbreWebPage` | ✅ En vigueur | idem |
 | D112 | Éditeur : barre des pages, page courante | ✅ En vigueur | idem |
 | D113 | Aperçu : navigation ; édition : sélection | ✅ En vigueur | idem |
@@ -132,3 +132,6 @@
 | D124 | Version 2 du métamodèle et migration v1 → v2 | ✅ En vigueur | idem |
 | D125 | Redimensionner tout élément | ✅ En vigueur | idem |
 | D126 | Panneau : groupes et champ couleur | ✅ En vigueur | idem |
+| D127 | Code généré : un fichier par page ; App = table des routes ; `navigation.js` | ✅ En vigueur | [phase 11](../11-phase-11-un-fichier-par-page/00-objectifs-et-bilan.md) |
+| D128 | Nom d'une page à partir de son titre | ✅ En vigueur | idem |
+| D129 | Toujours sans bibliothèque de routage | ✅ En vigueur | idem |

@@ -171,34 +171,42 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
   });
 });
 
-describe('phase 8 : plusieurs pages (document site)', () => {
-  const code = genererApp(documentSite, catalogue);
+describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)', () => {
+  const fichiers = genererProjetReact(documentSite, catalogue);
+  const contenu = (chemin: string) => fichiers.find((f) => f.chemin === chemin)?.contenu ?? '';
+  const app = contenu('src/App.jsx');
 
-  it('une fonction par page ; l’accueil est la page par défaut', () => {
-    expect(code).toContain('function Page1({ naviguer }) {');
-    expect(code).toContain('function Page3({ naviguer }) {');
-    expect(code).toMatch(/case '\/services':\n\s+return <Page2 naviguer=\{naviguer\} \/>;/);
-    expect(code).toMatch(/default:\n\s+return <Page1 naviguer=\{naviguer\} \/>;/);
+  it('un fichier par page, nommé d’après son titre, et un module de navigation', () => {
+    expect(fichiers.map((f) => f.chemin)).toEqual(expect.arrayContaining(['src/navigation.js', 'src/pages/Accueil.jsx', 'src/pages/Services.jsx', 'src/pages/Contact.jsx']));
+    expect(contenu('src/pages/Services.jsx')).toContain('export default function Services() {');
   });
 
-  it('navigation par l’adresse : hashchange, sans bibliothèque', () => {
-    expect(code).toContain("import { useEffect, useState } from 'react';");
-    expect(code).toContain("window.addEventListener('hashchange', suivre)");
-    expect(code).not.toMatch(/react-router/);
+  it('App.jsx n’est qu’une TABLE DES ROUTES ; l’accueil est la page par défaut', () => {
+    expect(app).toContain("import Accueil from './pages/Accueil.jsx';");
+    expect(app).toMatch(/const routes = \{\n  '\/': Accueil,\n  '\/services': Services,\n  '\/contact': Contact,\n\};/);
+    expect(app).toContain('const Page = routes[chemin] ?? Accueil;');
+    expect(app).not.toContain('<button'); // aucune page DANS App
   });
 
-  it('un bouton mène à une page ; un lien a une adresse interne', () => {
-    expect(code).toContain("onClick={() => naviguer('/services')}");
-    expect(code).toContain('href="#/contact"');
-    expect(code).not.toMatch(/<a[^>]*onClick/); // un lien n'a pas besoin de onClick
+  it('navigation par l’adresse, sans bibliothèque : naviguer() et useChemin() dans navigation.js', () => {
+    const navigation = contenu('src/navigation.js');
+    expect(navigation).toContain('export function naviguer(vers)');
+    expect(navigation).toContain("window.addEventListener('hashchange', suivre)");
+    expect(fichiers.map((f) => f.contenu).join('')).not.toMatch(/react-router/);
   });
 
-  it('est déterministe', () => {
-    expect(genererApp(documentSite, catalogue)).toBe(code);
+  it('une page qui a un bouton vers une page importe naviguer ; un lien a une adresse interne', () => {
+    expect(contenu('src/pages/Accueil.jsx')).toContain("import { naviguer } from '../navigation.js';");
+    expect(contenu('src/pages/Accueil.jsx')).toContain("onClick={() => naviguer('/services')}");
+    expect(contenu('src/pages/Contact.jsx')).toContain('href="#/contact"');
   });
 
-  it('phase 9 : les couleurs du THÈME sont écrites dans le code', () => {
-    expect(code).toContain("backgroundColor: '#9d174d'");
-    expect(code).not.toContain("backgroundColor: '#2f6fde'"); // le bleu par défaut a disparu
+  it('les couleurs du THÈME sont écrites dans les pages (phase 9)', () => {
+    expect(contenu('src/pages/Accueil.jsx')).toContain("backgroundColor: '#9d174d'");
+  });
+
+  it('est déterministe ; un document d’une seule page n’a pas de dossier pages', () => {
+    expect(genererProjetReact(documentSite, catalogue)).toEqual(fichiers);
+    expect(genererProjetReact(documentDemonstration, catalogue).some((f) => f.chemin.startsWith('src/pages/'))).toBe(false);
   });
 });

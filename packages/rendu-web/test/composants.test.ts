@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { Catalogue, composantsDeBase, ICONES, PALETTE_PAR_DEFAUT, validerDocument } from '@plateforme/noyau';
 import type { Noeud, ValeurPropriete } from '@plateforme/noyau';
-import { aUneRegle, arbreWeb, arbreWebPage, decrireNoeud, documentSite, documentVitrine, ICONES_SVG, PALETTE } from '../src/index';
+import { aUneRegle, arbreWeb, arbreWebPage, decrireNoeud, documentSite, documentVitrine, ICONES_SVG, nomsDeComposantsPages, PALETTE } from '../src/index';
 import type { ElementWeb, NoeudWeb } from '../src/index';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -219,5 +219,13 @@ describe('phase 9 : le thème', () => {
   it('un document sans Application garde la palette par défaut', () => {
     const arbre = arbreWeb(documentVitrine, catalogue, { inconnu: 'erreur' });
     expect(arbre.enfants[0]?.style['color']).toBe(PALETTE['primaire']); // le titre de la vitrine
+  });
+});
+
+describe('phase 11 : noms des fichiers de pages', () => {
+  it('PascalCase sans accents ; jamais vide, ni « App », ni un chiffre au début ; sans doublon', () => {
+    expect(nomsDeComposantsPages(['Accueil', 'Nos services', 'Équipe & valeurs', 'Page 2', '2024', '', 'App', 'Accueil'])).toEqual([
+      'Accueil', 'NosServices', 'EquipeValeurs', 'Page2', 'Page2024', 'Page6', 'App2', 'Accueil2',
+    ]);
   });
 });

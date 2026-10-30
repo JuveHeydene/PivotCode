@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 10**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -709,7 +709,7 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 **Le code** :
 - `pagesDuDocument`, `pageDuNoeud` (noyau) ; `Editeur.pageCourante` ; `BarrePages.tsx` ; `Canevas` avec `pageId` (`arbreWebPage`) et `onNaviguer` ;
 - `rendu-web` : la règle du Bouton transforme `versPage` en `navigation: '/services'` grâce au contexte (`cheminDePage`) ;
-- générateurs : React (`switch` sur le chemin, une fonction `PageN` par page, `onClick={() => naviguer('/services')}`), Vue (chaîne `v-if`, `@click`) ; navigation par l'adresse `#/chemin`.
+- générateurs (phase 11) : **un fichier par page** (`src/pages/Accueil.jsx` ou `.vue`), `App` = table des routes, `src/navigation.js` (`naviguer`, `useChemin`) ; navigation par l'adresse `#/chemin`. Voir [phase 11](../11-phase-11-un-fichier-par-page/00-objectifs-et-bilan.md).
 
 **Tests** : 12 du noyau, 7 du rendu, 8 des générateurs, 8 des schémas, 15 de l'éditeur ; recette Chrome P8-1 à P8-4 ; recette d'export avec **clics réels** et « précédent ». Détails : [phase 8](../08-phase-8-pages-et-navigation/00-objectifs-et-bilan.md).
 

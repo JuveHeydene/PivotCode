@@ -84,3 +84,4 @@
 | Élément de la phase 8 | Révisé en | Lien |
 |---|---|---|
 | Le contexte de rendu : le chemin des pages | Phase 9 (**D119**) : il transmet aussi le **thème** (la palette de l'application) | [phase 9 › 01](../09-phase-9-theme/01-conception-et-decisions.md) |
+| **D110** : toutes les pages dans `App` (une fonction par page) | Phase 11 (**D127 à D129**) : **un fichier par page** (`src/pages/…`), `App` = table des routes, module `navigation.js` | [phase 11](../11-phase-11-un-fichier-par-page/00-objectifs-et-bilan.md) |

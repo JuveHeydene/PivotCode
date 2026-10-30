@@ -136,31 +136,35 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
   });
 });
 
-describe('phase 8 : plusieurs pages (document site)', () => {
-  const code = genererApp(documentSite, catalogue);
+describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)', () => {
+  const fichiers = genererProjetVue(documentSite, catalogue);
+  const contenu = (chemin: string) => fichiers.find((f) => f.chemin === chemin)?.contenu ?? '';
+  const app = contenu('src/App.vue');
 
-  it('<script setup> : le chemin suit l’adresse (hashchange)', () => {
-    expect(code).toContain('<script setup>');
-    expect(code).toContain("window.addEventListener('hashchange', suivre)");
+  it('un fichier .vue par page et un module de navigation', () => {
+    expect(fichiers.map((f) => f.chemin)).toEqual(expect.arrayContaining(['src/navigation.js', 'src/pages/Accueil.vue', 'src/pages/Services.vue', 'src/pages/Contact.vue']));
   });
 
-  it('une chaîne v-if / v-else-if / v-else : l’accueil en dernier, par défaut', () => {
-    expect(code).toMatch(/<div\s+v-if="chemin === '\/services'"/);
-    expect(code).toMatch(/<div\s+v-else-if="chemin === '\/contact'"/);
-    expect(code).toMatch(/<div v-else /);
-    expect(code.indexOf('v-else ')).toBeGreaterThan(code.indexOf('v-else-if'));
+  it('App.vue : la table des routes et <component :is>', () => {
+    expect(app).toContain("import Services from './pages/Services.vue';");
+    expect(app).toContain("const Page = computed(() => routes[chemin.value] ?? Accueil);");
+    expect(app).toContain('<component :is="Page" />');
   });
 
-  it('un bouton mène à une page ; un lien a une adresse interne', () => {
-    expect(code).toContain(`@click="naviguer('/services')"`);
-    expect(code).toContain('href="#/contact"');
+  it('navigation.js : un état partagé qui suit l’adresse', () => {
+    expect(contenu('src/navigation.js')).toContain('export const chemin = ref(lire());');
+    expect(contenu('src/navigation.js')).toContain('export function naviguer(vers)');
+  });
+
+  it('une page avec un bouton vers une page importe naviguer ; un lien a une adresse interne ; le thème est appliqué', () => {
+    const accueil = contenu('src/pages/Accueil.vue');
+    expect(accueil).toContain("import { naviguer } from '../navigation.js';");
+    expect(accueil).toContain(`@click="naviguer('/services')"`);
+    expect(contenu('src/pages/Contact.vue')).toContain('href="#/contact"');
+    expect(accueil).toContain('background-color: #9d174d');
   });
 
   it('est déterministe', () => {
-    expect(genererApp(documentSite, catalogue)).toBe(code);
-  });
-
-  it('phase 9 : les couleurs du THÈME sont écrites dans le template', () => {
-    expect(code).toContain('background-color: #9d174d');
+    expect(genererProjetVue(documentSite, catalogue)).toEqual(fichiers);
   });
 });

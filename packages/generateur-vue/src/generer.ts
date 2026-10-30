@@ -2,7 +2,7 @@
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
 import { pagesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet } from '@plateforme/rendu-web';
+import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
 import { lignesTemplate } from './template';
 
 export type FichierGenere = { readonly chemin: string; readonly contenu: string };
@@ -22,7 +22,7 @@ export const VERSIONS_VUE = {
 /** Le composant App.vue, qui affiche la page (ou les pages, phase 8). */
 export function genererApp(document: DocumentPivot, catalogue: Catalogue): string {
   const pages = pagesDuDocument(document);
-  if (pages.length > 0) return genererAppPages(document, catalogue, pages.map((p) => p.id));
+  if (pages.length > 0) return genererAppPages(document);
   const arbre = arbreWeb(document, catalogue, { inconnu: 'erreur' });
   return [
     '<!--',
@@ -36,46 +36,92 @@ export function genererApp(document: DocumentPivot, catalogue: Catalogue): strin
   ].join('\n');
 }
 
+/** Les pages d'un document, avec leur nom de composant et leur chemin (phase 11). */
+function pagesNommees(document: DocumentPivot): { id: string; nom: string; chemin: string; titre: string }[] {
+  const pages = pagesDuDocument(document);
+  const noms = nomsDeComposantsPages(pages.map((p) => String(p.proprietes['titre'] ?? '')));
+  return pages.map((p, i) => ({ id: p.id, nom: noms[i] ?? `Page${i + 1}`, chemin: String(p.proprietes['chemin'] ?? '/'), titre: String(p.proprietes['titre'] ?? '') }));
+}
+
+const ENTETE_VUE = [
+  '<!--',
+  '  Fichier généré par la plateforme low-code à partir du modèle pivot.',
+  '  Ne pas le modifier à la main : le régénérer depuis l’éditeur.',
+  '-->',
+];
+
+/** Chaîne JavaScript entre apostrophes (les chemins n'ont que a-z, 0-9, - et /). */
+const chaine = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
 /**
- * Phase 8 : une application de plusieurs pages. Navigation par l'ADRESSE
- * (« #/contact »), sans bibliothèque. Chaque page est l'élément racine d'une
- * chaîne v-if / v-else-if ; la première page (l'accueil) est le v-else final.
+ * Phase 11 (D127) : App.vue n'est plus qu'une TABLE DES ROUTES. Chaque page est dans
+ * son propre fichier (`src/pages/Accueil.vue`), la navigation dans `src/navigation.js`.
  */
-function genererAppPages(document: DocumentPivot, catalogue: Catalogue, pages: readonly string[]): string {
-  const chemin = (id: string) => String(document.noeuds[id]?.proprietes['chemin'] ?? '/');
-  const autres = pages.slice(1).flatMap((id, k) =>
-    lignesTemplate(arbreWebPage(document, catalogue, id, { inconnu: 'erreur' }), 1, [
-      `${k === 0 ? 'v-if' : 'v-else-if'}="chemin === '${chemin(id)}'"`,
-    ]),
-  );
-  const accueil = lignesTemplate(arbreWebPage(document, catalogue, pages[0] ?? '', { inconnu: 'erreur' }), 1, pages.length > 1 ? ['v-else'] : []);
+function genererAppPages(document: DocumentPivot): string {
+  const pages = pagesNommees(document);
+  const accueil = pages[0]?.nom ?? 'Page1';
   return [
-    '<!--',
-    '  Fichier généré par la plateforme low-code à partir du modèle pivot.',
-    '  Ne pas le modifier à la main : le régénérer depuis l’éditeur.',
-    '-->',
+    ...ENTETE_VUE,
     '<script setup>',
-    "import { onMounted, onUnmounted, ref } from 'vue';",
+    "import { computed } from 'vue';",
+    "import { chemin } from './navigation.js';",
+    ...pages.map((p) => `import ${p.nom} from './pages/${p.nom}.vue';`),
     '',
-    '// Le chemin de la page affichée, lu dans l’adresse (#/contact).',
-    "const lire = () => window.location.hash.slice(1) || '/';",
-    'const chemin = ref(lire());',
-    'const suivre = () => {',
-    '  chemin.value = lire();',
+    '// Les routes : le chemin de chaque page (« #/contact » dans l’adresse).',
+    'const routes = {',
+    ...pages.map((p) => `  ${chaine(p.chemin)}: ${p.nom},`),
     '};',
-    "onMounted(() => window.addEventListener('hashchange', suivre));",
-    "onUnmounted(() => window.removeEventListener('hashchange', suivre));",
-    'function naviguer(vers) {',
-    '  window.location.hash = vers;',
-    '}',
+    `const Page = computed(() => routes[chemin.value] ?? ${accueil});`,
     '</script>',
     '',
     '<template>',
-    ...autres,
-    ...accueil,
+    '  <component :is="Page" />',
     '</template>',
     '',
   ].join('\n');
+}
+
+/** Le module de navigation : un état partagé qui suit l'adresse (#/chemin) ; aucune bibliothèque. */
+const NAVIGATION_VUE = `// Fichier généré par la plateforme low-code à partir du modèle pivot.
+// Ne pas le modifier à la main : le régénérer depuis l'éditeur.
+import { ref } from 'vue';
+
+const lire = () => window.location.hash.slice(1) || '/';
+
+/** Le chemin de la page affichée, lu dans l’adresse (#/contact) ; suit aussi « précédent ». */
+export const chemin = ref(lire());
+window.addEventListener('hashchange', () => {
+  chemin.value = lire();
+});
+
+/** Aller à une page : l’adresse change, et l’application affiche la page de ce chemin. */
+export function naviguer(vers) {
+  window.location.hash = vers;
+}
+`;
+
+/** Phase 11 : les fichiers des pages (un par page) et le module de navigation. Aucun pour un document d'une page. */
+export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue): FichierGenere[] {
+  const pages = pagesNommees(document);
+  if (pages.length === 0) return [];
+  return [
+    { chemin: 'src/navigation.js', contenu: NAVIGATION_VUE },
+    ...pages.map((p) => {
+      const arbre = arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' });
+      return {
+        chemin: `src/pages/${p.nom}.vue`,
+        contenu: [
+          ...ENTETE_VUE,
+          ...(utiliseNavigation(arbre) ? ['<script setup>', "import { naviguer } from '../navigation.js';", '</script>', ''] : []),
+          `<!-- Page « ${p.titre} » (${p.chemin}). -->`,
+          '<template>',
+          ...lignesTemplate(arbre, 1),
+          '</template>',
+          '',
+        ].join('\n'),
+      };
+    }),
+  ];
 }
 
 /** Le projet complet, prêt à installer (`npm install`) et lancer (`npm run dev`). */
@@ -134,6 +180,7 @@ createApp(App).mount('#app');
 `,
     },
     { chemin: 'src/App.vue', contenu: genererApp(document, catalogue) },
+    ...genererFichiersPages(document, catalogue),
     { chemin: 'src/index.css', contenu: CSS_DE_BASE },
     {
       chemin: 'README.md',
