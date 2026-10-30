@@ -1,7 +1,7 @@
 # Référence — l'état actuel du système
 
 > 🟢 Ce dossier décrit **le système tel qu'il est aujourd'hui**, indépendamment des phases.
-> **Dernière mise à jour : 30/10/2026, état à la fin de la phase 16.**
+> **Dernière mise à jour : 30/10/2026, état à la fin de la phase 17.**
 > Pour savoir **comment** on en est arrivé là, voir les dossiers de phase (`docs/0N-phase-…/`).
 
 ## Contenu

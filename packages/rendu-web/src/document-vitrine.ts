@@ -36,7 +36,7 @@ export const documentVitrine: DocumentPivot = construire([
         ['v-avatar', 'Avatar', { initiales: 'AS', couleur: 'secondaire' }],
         ['v-nom', 'Titre', { contenu: 'Adriel S.', niveau: '3', casse: 'majuscules', police: 'Trebuchet MS' }],
         ['v-badge', 'Badge', { texte: 'Nouveau', couleur: 'succes' }],
-        ['v-badge2', 'Badge', { texte: 'Bêta', variante: 'contour', couleur: 'danger' }],
+        ['v-badge2', 'Badge', { texte: 'Bêta', variante: 'contour', couleur: 'danger', rotation: -10 }], // phase 17 : penché
         ['v-espace', 'Espace', { taille: 32 }],
         ['v-icone', 'Icone', { icone: 'cloche', taille: 28, couleur: 'primaire', description: 'Notifications' }],
         ['v-lien', 'Lien', { texte: 'Documentation', adresse: 'https://example.com/docs', nouvelOnglet: true }],
@@ -122,7 +122,7 @@ export const documentVitrine: DocumentPivot = construire([
       [
         ['v-l-titre', 'Titre', { contenu: 'Zone libre', niveau: '4', x: 16, y: 12 }],
         ['v-l-icone', 'Icone', { icone: 'etoile', taille: 40, couleur: 'secondaire', x: 220, y: 60 }],
-        ['v-l-bouton', 'Bouton', { libelle: 'Posé ici', x: 24, y: 112, largeur: 160, hauteur: 44 }],
+        ['v-l-bouton', 'Bouton', { libelle: 'Posé ici', x: 24, y: 112, largeur: 160, hauteur: 44, rotation: 6 }],
         ['v-l-badge', 'Badge', { texte: 'x = 320, y = 120', variante: 'contour', x: 320, y: 120 }],
       ],
     ],

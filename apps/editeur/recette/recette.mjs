@@ -443,6 +443,41 @@ try {
     verifier(p.x === 80 && p.y === 80, 'un seul Ctrl+Z annule taille ET position');
   });
 
+  await scenario('P17-1 Tourner un élément avec la poignée (Maj : 15°), puis l’agrandir dans SON axe', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
+    const doc = await json();
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
+    await page.getByLabel('Position X (px)').fill('200');
+    await page.getByLabel('Position Y (px)').fill('150');
+    const centre = async () => {
+      const b = await dansCanevas(id).boundingBox();
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    };
+    const c = await centre();
+    // La poignée ronde, au-dessus ; on l'amène à DROITE du centre, Maj enfoncée : 90°.
+    const p = await page.locator('[data-poignee="rotation"]').boundingBox();
+    await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2);
+    await page.keyboard.down('Shift');
+    await page.mouse.down();
+    await page.mouse.move(c.x + 60, c.y - 30, { steps: 5 });
+    await page.mouse.move(c.x + 120, c.y + 3, { steps: 5 });
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+    let q = (await json()).noeuds[id].proprietes;
+    verifier(q.rotation === 90, `rotation ${q.rotation}`);
+    verifier((await dansCanevas(id).evaluate((e) => getComputedStyle(e).transform)).startsWith('matrix(0, 1, -1, 0'), 'tourné de 90° à l’écran');
+    await capture('44-p17-rotation');
+    // Tourné de 90°, son bord droit est en BAS : on le tire vers le bas de 40 px.
+    const largeur = await dansCanevas(id).evaluate((e) => e.offsetWidth);
+    await tirerPoignee('e', 0, 40);
+    q = (await json()).noeuds[id].proprietes;
+    verifier(q.largeur === largeur + 40, `largeur ${largeur} → ${q.largeur}`);
+    const apres = await centre();
+    // Le bord du HAUT (son bord gauche, avant rotation) reste en place : le centre descend de 20.
+    verifier(Math.abs(apres.x - c.x) < 2 && Math.abs(apres.y - c.y - 20) < 2, `centre (${Math.round(apres.x - c.x)}, ${Math.round(apres.y - c.y)}) : (0, 20) attendu`);
+  });
+
   // --- Phase 8 : plusieurs pages et navigation ---
   const onglet = (nom) => page.getByRole('tab', { name: nom });
 

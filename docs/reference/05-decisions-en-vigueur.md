@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 16**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 17**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -152,7 +152,7 @@
 | D144 | Avertissement « stockage plein » | ✅ En vigueur | idem |
 | D145 | Ctrl+Z hors des champs de frappe | ✅ En vigueur | idem |
 | D146 | Huit poignées, nommées par les points cardinaux | ✅ En vigueur | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |
-| D147 | Bord gauche ou haut : le bord opposé reste en place (x / y suivent) | ✅ En vigueur | idem |
+| D147 | Bord gauche ou haut : le bord opposé reste en place (x / y suivent) | ✅ En vigueur, **étendue en phase 17 (D161)** aux éléments tournés | idem |
 | D148 | Mise en forme du texte : un groupe de propriétés par composant ; n'écrire que ce qui change | ✅ En vigueur | [phase 15](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md) |
 | D149 | Polices présentes partout (piles CSS), aucune police téléchargée | ✅ En vigueur | idem |
 | D150 | Booléen présenté en bouton bascule (`bouton`) | ✅ En vigueur | idem |
@@ -161,6 +161,9 @@
 | D153 | Texte : retours à la ligne gardés ; justifié | ✅ En vigueur, **corrigée en phase 16 (D158)** pour le code Vue | idem |
 | D154 | Une composante Forme, des variantes de palette | ✅ En vigueur | [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md) |
 | D155 | Dessin des formes : `clip-path` en pourcentages, calculé | ✅ En vigueur | idem |
-| D156 | Le cadre porte contour, ombre, rotation, opacité ; pas de fond ; pas de compression | ✅ En vigueur | idem |
+| D156 | Le cadre porte contour, ombre, rotation, opacité ; pas de fond ; pas de compression | ✅ En vigueur ; la rotation est **commune depuis la phase 17 (D159)** | idem |
 | D157 | Choisir une forme sur son aperçu (`presentation: 'formes'`) | ✅ En vigueur | idem |
 | D158 | Vue garde les retours à la ligne ; la parité compte les lignes affichées | ✅ En vigueur | idem |
+| D159 | Rotation commune à tout élément (sauf la page) | ✅ En vigueur | [phase 17](../17-phase-17-rotation/00-objectifs-et-bilan.md) |
+| D160 | Poignée de rotation : Maj par 15°, une commande, cadre tourné | ✅ En vigueur | idem |
+| D161 | Redimensionner un élément tourné : axes de l'élément, position compensée | ✅ En vigueur | idem |

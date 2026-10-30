@@ -634,7 +634,6 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       { nom: 'contour', libelle: 'Contour (px)', type: 'nombre', defaut: 0, min: 0, max: 20, obligatoire: false },
       { nom: 'couleurContour', libelle: 'Couleur du contour', type: 'couleur', defaut: 'neutre', obligatoire: false },
       { nom: 'ombre', libelle: 'Ombre portée', type: 'booleen', defaut: false, obligatoire: false },
-      { nom: 'rotation', libelle: 'Rotation (°)', type: 'nombre', defaut: 0, min: -180, max: 180, obligatoire: false },
       { nom: 'opacite', libelle: 'Opacité (%)', type: 'nombre', defaut: 100, min: 0, max: 100, obligatoire: false },
       marge,
     ],
@@ -719,7 +718,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
  * Pour un composant qui contient d'autres éléments, la hauteur est une hauteur
  * MINIMALE (le contenu peut l'agrandir) ; pour les autres, une hauteur fixe.
  */
-function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; sansFond?: true } = {}): DefinitionPropriete[] {
+function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true } = {}): DefinitionPropriete[] {
   const groupe = 'Taille et fond';
   return [
     { nom: 'largeur', libelle: 'Largeur (px)', type: 'nombre', defaut: defauts.largeur ?? 0, min: 0, obligatoire: false, groupe },
@@ -727,6 +726,11 @@ function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; 
     ...(defauts.sansFond === true
       ? []
       : [{ nom: 'fond', libelle: 'Couleur de fond', type: 'couleur', aucunPermis: true, defaut: defauts.fond ?? 'aucun', obligatoire: false, groupe } as const]),
+    // Phase 17 : tout élément peut être INCLINÉ (degrés, autour de son centre). Même nom que
+    // la rotation des formes (phase 16) : les documents existants restent valides.
+    ...(defauts.sansRotation === true
+      ? []
+      : [{ nom: 'rotation', libelle: 'Rotation (°)', type: 'nombre', defaut: 0, min: -180, max: 180, obligatoire: false, groupe } as const]),
   ];
 }
 
@@ -771,11 +775,11 @@ function typographieDe(composant: string): DefinitionPropriete[] {
 }
 
 /** Valeurs par défaut des propriétés communes qui diffèrent selon le composant. */
-const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string; sansFond?: true }>> = {
+const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true }>> = {
   // Phase 16 : une forme a son propre remplissage ; un « fond » rectangulaire derrière elle n'aurait pas de sens.
   Forme: { largeur: 120, hauteur: 120, sansFond: true },
   ZoneLibre: { hauteur: 480 },
-  Page: { hauteur: 480 },
+  Page: { hauteur: 480, sansRotation: true }, // phase 17 : on ne penche pas une page entière
   Image: { largeur: 240, hauteur: 160 }, // Image : largeur 0 = toute la place (règle de rendu)
   Carte: { fond: 'blanc' },
   BarreProgression: { hauteur: 8 }, // l'épaisseur de la barre

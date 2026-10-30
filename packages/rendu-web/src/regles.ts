@@ -607,7 +607,8 @@ const regles: Readonly<Record<string, Regle>> = {
   Forme: (l) => {
     // Deux éléments : le CADRE (taille, contour, ombre, rotation, opacité) et, dedans,
     // la FORME découpée par `clip-path`. Le contour est dessiné par des ombres sans flou
-    // (`drop-shadow`) sur le cadre : elles suivent la forme découpée. Sur l'élément
+    // (`drop-shadow`) sur le cadre : elles suivent la forme découpée (la rotation, commune
+    // depuis la phase 17, est elle aussi sur le cadre). Sur l'élément
     // découpé lui-même, elles seraient coupées avec lui.
     const c1 = l.couleur(l.texte('couleur'));
     const c2 = l.couleur(l.texte('couleur2'));
@@ -626,7 +627,6 @@ const regles: Readonly<Record<string, Regle>> = {
       ...(t > 0 ? [`${t}px 0 0`, `-${t}px 0 0`, `0 ${t}px 0`, `0 -${t}px 0`].map((d) => `drop-shadow(${d} ${cc})`) : []),
       ...(l.booleen('ombre') ? ['drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35))'] : []),
     ];
-    const rotation = l.nombre('rotation');
     const opacite = l.nombre('opacite');
     const dessin = dessinDeForme(l.texte('forme'));
     const texte = l.texte('texte');
@@ -640,7 +640,6 @@ const regles: Readonly<Record<string, Regle>> = {
         margin: px(l.nombre('marge')),
         color: '#ffffff', // le texte dans la forme ; « Couleur du texte » le remplace
         ...(filtres.length > 0 ? { filter: filtres.join(' ') } : {}),
-        ...(rotation !== 0 ? { transform: `rotate(${rotation}deg)` } : {}),
         ...(opacite < 100 ? { opacity: String(opacite / 100) } : {}),
       },
       interne: [
@@ -761,10 +760,14 @@ function styleCommun(l: Lecteur, conteneur: boolean): StyleWeb {
   const largeur = l.nombre('largeur');
   const hauteur = l.nombre('hauteur');
   const fond = l.texte('fond');
+  const rotation = l.nombre('rotation');
   return {
     ...(largeur > 0 ? { width: px(largeur) } : {}),
     ...(hauteur > 0 ? (conteneur ? { minHeight: px(hauteur) } : { height: px(hauteur) }) : {}),
     ...(fond !== '' && fond !== 'aucun' ? { backgroundColor: l.couleur(fond) } : {}),
+    // Phase 17 : une rotation autour du CENTRE (le défaut du navigateur) ; la place occupée
+    // dans la mise en page ne change pas, comme dans les outils de dessin.
+    ...(rotation !== 0 ? { transform: `rotate(${rotation}deg)` } : {}),
   };
 }
 

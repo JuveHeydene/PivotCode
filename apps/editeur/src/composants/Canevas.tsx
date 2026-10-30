@@ -57,6 +57,8 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
   const libre = parent !== undefined && catalogue.proprietesAttachees(parent.composant).some((p) => p.nom === 'x');
   const nombre = (v: unknown) => (typeof v === 'number' ? v : 0);
   const position = libre && selection !== undefined ? { x: nombre(selection.proprietes['x']), y: nombre(selection.proprietes['y']) } : undefined;
+  // Phase 17 : la rotation, si le composant en a une (pas une page).
+  const rotation = selection !== undefined && catalogue.trouverPropriete(selection.composant, 'rotation') !== undefined ? nombre(selection.proprietes['rotation']) : undefined;
   return (
     <div
       ref={conteneur}
@@ -76,7 +78,15 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
         estRacine
       />
       {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
-        <CadreRedimensionnement conteneur={conteneur} id={selectionId} grille={grille} onRedimensionner={onRedimensionner} version={document} position={position} />
+        <CadreRedimensionnement
+          conteneur={conteneur}
+          id={selectionId}
+          grille={grille}
+          onRedimensionner={onRedimensionner}
+          version={document}
+          position={position}
+          rotation={rotation}
+        />
       )}
     </div>
   );

@@ -802,6 +802,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -886,6 +893,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -978,6 +992,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -1079,6 +1100,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -1152,6 +1180,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -1361,6 +1396,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -1572,6 +1614,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -1776,6 +1825,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -1888,6 +1944,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -1989,6 +2052,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2073,6 +2143,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2174,6 +2251,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2271,6 +2355,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2483,6 +2574,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2607,6 +2705,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2724,6 +2829,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2801,6 +2913,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -2899,6 +3018,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -2993,6 +3119,13 @@
               ],
               "title": "Couleur de fond",
               "default": "blanc"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         },
@@ -3196,6 +3329,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -3305,6 +3445,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -3465,13 +3612,6 @@
               "title": "Ombre portée",
               "default": false
             },
-            "rotation": {
-              "type": "number",
-              "minimum": -180,
-              "maximum": 180,
-              "title": "Rotation (°)",
-              "default": 0
-            },
             "opacite": {
               "type": "number",
               "minimum": 0,
@@ -3587,6 +3727,13 @@
               "minimum": 0,
               "title": "Hauteur (px)",
               "default": 120
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -3682,6 +3829,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -3785,6 +3939,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             }
           }
         }
@@ -4402,6 +4563,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4499,6 +4667,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -4605,6 +4780,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -4721,6 +4903,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4807,6 +4996,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -5030,6 +5226,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -5256,6 +5459,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5474,6 +5684,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5600,6 +5817,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5715,6 +5939,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5812,6 +6043,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -5928,6 +6166,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6038,6 +6283,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -6265,6 +6517,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6403,6 +6662,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6534,6 +6800,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6624,6 +6897,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -6737,6 +7017,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6844,6 +7131,13 @@
               ],
               "title": "Couleur de fond",
               "default": "blanc"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -7062,6 +7356,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7184,6 +7485,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -7358,13 +7666,6 @@
               "title": "Ombre portée",
               "default": false
             },
-            "rotation": {
-              "type": "number",
-              "minimum": -180,
-              "maximum": 180,
-              "title": "Rotation (°)",
-              "default": 0
-            },
             "opacite": {
               "type": "number",
               "minimum": 0,
@@ -7481,6 +7782,13 @@
               "title": "Hauteur (px)",
               "default": 120
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7589,6 +7897,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -7706,6 +8021,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -8194,6 +8516,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -8291,6 +8620,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -8397,6 +8733,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -8513,6 +8856,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -8599,6 +8949,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -8822,6 +9179,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -9048,6 +9412,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9266,6 +9637,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9392,6 +9770,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9507,6 +9892,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9604,6 +9996,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -9720,6 +10119,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9830,6 +10236,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -10057,6 +10470,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10195,6 +10615,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10326,6 +10753,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10416,6 +10850,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -10529,6 +10970,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10636,6 +11084,13 @@
               ],
               "title": "Couleur de fond",
               "default": "blanc"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -10854,6 +11309,13 @@
               "title": "Couleur de fond",
               "default": "aucun"
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10976,6 +11438,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -11150,13 +11619,6 @@
               "title": "Ombre portée",
               "default": false
             },
-            "rotation": {
-              "type": "number",
-              "minimum": -180,
-              "maximum": 180,
-              "title": "Rotation (°)",
-              "default": 0
-            },
             "opacite": {
               "type": "number",
               "minimum": 0,
@@ -11273,6 +11735,13 @@
               "title": "Hauteur (px)",
               "default": 120
             },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -11381,6 +11850,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",
@@ -11498,6 +11974,13 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
             },
             "x": {
               "type": "number",

@@ -137,4 +137,4 @@ Captures :
 
 | Élément de la phase 16 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| **D156** : rotation propre aux formes | Phase 17 (**D159**) : la rotation est **commune** à tout élément (sauf une page), même nom | [phase 17](../17-phase-17-rotation/00-objectifs-et-bilan.md) |

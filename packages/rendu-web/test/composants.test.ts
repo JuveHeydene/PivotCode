@@ -50,6 +50,15 @@ describe('conteneurs', () => {
     expect(decrire('Tableau', { pleineLargeur: true }, 'Conteneur').style['width']).toBe('100%');
   });
 
+  it('phase 17 : la rotation est COMMUNE (sauf pour une page) ; 0 = aucune transformation', () => {
+    expect(decrire('Bouton', { rotation: -12 }).style['transform']).toBe('rotate(-12deg)');
+    expect(decrire('Texte', { rotation: 90 }, 'ZoneLibre').style).toMatchObject({ transform: 'rotate(90deg)', position: 'absolute' });
+    expect(decrire('Image').style['transform']).toBeUndefined();
+    expect(decrire('Forme', { rotation: 30 }).style['transform']).toBe('rotate(30deg)'); // la rotation des formes (phase 16), devenue commune
+    const sans = composantsDeBase.filter((d) => !d.proprietes.some((p) => p.nom === 'rotation')).map((d) => d.nom);
+    expect(sans.sort()).toEqual(['Application', 'Page']);
+  });
+
   it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {
     expect(decrire('Bouton', { largeur: 200, hauteur: 60, fond: '#ffcc00' }, 'Conteneur').style).toMatchObject({ width: '200px', height: '60px', backgroundColor: '#ffcc00' });
     expect(decrire('Texte', { fond: 'primaire' }).style['backgroundColor']).toBe('#2f6fde'); // un nom de la palette

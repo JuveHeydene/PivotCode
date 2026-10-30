@@ -56,3 +56,48 @@ export function tailleRedimensionnee(sens: Sens, depart: Taille, deplacement: { 
   const { largeur, hauteur } = redimensionner(sens, depart, deplacement, pas);
   return { largeur, hauteur };
 }
+
+/**
+ * Phase 17 : l'angle (en degrés, de −180 à 180) d'une poignée de rotation placée
+ * AU-DESSUS du centre, quand le pointeur est en `point`. 0° = la poignée droit au-dessus ;
+ * `pas` arrondit (15° avec Maj).
+ */
+export function angleVers(centre: { x: number; y: number }, point: { x: number; y: number }, pas = 1): number {
+  const brut = (Math.atan2(point.y - centre.y, point.x - centre.x) * 180) / Math.PI + 90;
+  return normaliserAngle(Math.round(brut / pas) * pas);
+}
+
+/** Un angle ramené entre −180 (exclu) et 180 (inclus). */
+export function normaliserAngle(angle: number): number {
+  const a = ((angle % 360) + 360) % 360;
+  return a > 180 ? a - 360 : a;
+}
+
+/**
+ * Phase 17 : un déplacement de la souris (repère de l'écran) exprimé dans les AXES d'un
+ * élément tourné de `angle` degrés : tirer le bord droit d'un élément tourné de 90°, c'est
+ * descendre la souris.
+ */
+export function versAxesElement(d: { x: number; y: number }, angle: number): { x: number; y: number } {
+  const t = (angle * Math.PI) / 180;
+  const arrondir = (v: number) => Math.round(v * 1000) / 1000 + 0; // « + 0 » : jamais −0
+  return { x: arrondir(d.x * Math.cos(t) + d.y * Math.sin(t)), y: arrondir(-d.x * Math.sin(t) + d.y * Math.cos(t)) };
+}
+
+/**
+ * Phase 17 : de combien DÉPLACER (x, y) un élément placé librement et tourné de `angle`,
+ * pour que le bord opposé à la poignée reste en place À L'ÉCRAN.
+ *
+ * Un élément tourne autour de son centre. Agrandir sa boîte (non tournée) déplace ce
+ * centre de s = (décalage + Δtaille / 2) dans SES axes ; à l'écran, le centre doit donc
+ * bouger de R(angle)·s. La boîte, elle, déplace déjà son centre de (p + Δtaille / 2)
+ * si l'on change sa position de p. D'où p = R(angle)·s − Δtaille / 2.
+ * Sans rotation, p = décalage (phase 14).
+ */
+export function decalageTourne(r: Redimensionnement, depart: Taille, angle: number): { x: number; y: number } {
+  const t = (angle * Math.PI) / 180;
+  const demi = { x: (r.largeur - depart.largeur) / 2, y: (r.hauteur - depart.hauteur) / 2 };
+  const s = { x: r.decalage.x + demi.x, y: r.decalage.y + demi.y };
+  const ecran = { x: s.x * Math.cos(t) - s.y * Math.sin(t), y: s.x * Math.sin(t) + s.y * Math.cos(t) };
+  return { x: Math.round(ecran.x - demi.x) + 0, y: Math.round(ecran.y - demi.y) + 0 };
+}

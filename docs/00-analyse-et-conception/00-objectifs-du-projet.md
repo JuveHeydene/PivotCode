@@ -91,6 +91,8 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 > Mise à jour du 30/10/2026 (quinquies) : à la demande de l'auteur, la phase 15 traite la **mise en forme du texte** ([D148 à D153](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md)). Plugins : phase 16 ; logique : phase 17.
 >
 > Mise à jour du 30/10/2026 (sexies) : à la demande de l'auteur, la phase 16 ajoute les **formes** ([D154 à D158](../16-phase-16-formes/00-objectifs-et-bilan.md)). Plugins : phase 17 ; logique : phase 18.
+>
+> Mise à jour du 30/10/2026 (septies) : à la demande de l'auteur, la phase 17 ajoute la **rotation** de tout élément ([D159 à D161](../17-phase-17-rotation/00-objectifs-et-bilan.md)). Plugins : phase 18 ; logique : phase 19.
 
 | Phase | Résultat démontrable | Objectifs servis | Lots du doc de proposition | Dossier |
 |---|---|---|---|---|
@@ -110,6 +112,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **14** | **Poignées sur tous les côtés** (redimensionner par la gauche et le haut) | OG1 | P2 | [14-phase-14-poignees-sur-tous-les-cotes/](../14-phase-14-poignees-sur-tous-les-cotes/) ✅ |
 | **15** | **Mise en forme du texte** : polices, gras, italique, souligné, barré, casse ; passages mis en forme | OG1 | P2 | [15-phase-15-mise-en-forme-du-texte/](../15-phase-15-mise-en-forme-du-texte/) ✅ |
 | **16** | **Formes** : 26 formes, dégradés (dont conique), contour, ombre, rotation | OG1 | P2 | [16-phase-16-formes/](../16-phase-16-formes/) ✅ |
-| 17 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
-| 18 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
-| 19+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |
+| **17** | **Rotation** de tout élément (poignée, Maj par 15°, redimensionner tourné) | OG1 | P2 | [17-phase-17-rotation/](../17-phase-17-rotation/) ✅ |
+| 18 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
+| 19 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
+| 20+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |

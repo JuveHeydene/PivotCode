@@ -24,6 +24,7 @@ docs/
 ├── 14-phase-14-poignees-sur-tous-les-cotes/ ← COMMENT on a réalisé la phase 14 (historique, figé)
 ├── 15-phase-15-mise-en-forme-du-texte/    ← COMMENT on a réalisé la phase 15 (historique, figé)
 ├── 16-phase-16-formes/                    ← COMMENT on a réalisé la phase 16 (historique, figé)
+├── 17-phase-17-rotation/                  ← COMMENT on a réalisé la phase 17 (historique, figé)
 ├── 0N-phase-N-…/                          ← les phases suivantes, même ossature
 └── reference/                             ← L'ÉTAT ACTUEL du système (toujours à jour)
 ```
@@ -31,7 +32,7 @@ docs/
 | Dossier | Nature | Question à laquelle il répond | Évolue ? |
 |---|---|---|---|
 | [00-analyse-et-conception/](00-analyse-et-conception/) | Analyse | Quels besoins ? Que fait l'existant ? Que veut-on construire, dans quel ordre ? | Rarement (à chaque changement de cap) |
-| [01-phase-1-…/](01-phase-1-modele-pivot-et-editeur/), [02-phase-2-…/](02-phase-2-generateurs-react-vue/), [03-phase-3-…/](03-phase-3-deplacement-et-json-schema/), [04-phase-4-…/](04-phase-4-format-d-echange-imbrique/), [05-phase-5-…/](05-phase-5-composants-et-zone-libre/), [06-phase-6-…/](06-phase-6-placement-fin/), [07-phase-7-…/](07-phase-7-redimensionnement/), [08-phase-8-…/](08-phase-8-pages-et-navigation/), [09-phase-9-…/](09-phase-9-theme/), [10-phase-10-…/](10-phase-10-proprietes-communes/), [11-phase-11-…/](11-phase-11-un-fichier-par-page/), [12-phase-12-…/](12-phase-12-ergonomie/), [13-phase-13-…/](13-phase-13-images/), [14-phase-14-…/](14-phase-14-poignees-sur-tous-les-cotes/), [15-phase-15-…/](15-phase-15-mise-en-forme-du-texte/), [16-phase-16-…/](16-phase-16-formes/) | **Historique** | Qu'a-t-on fait dans chaque phase, comment, avec quels problèmes, quelle architecture **à ce moment-là** ? | **Non**, une fois la phase close (on n'ajoute que des liens « Évolutions ultérieures ») |
+| [01-phase-1-…/](01-phase-1-modele-pivot-et-editeur/), [02-phase-2-…/](02-phase-2-generateurs-react-vue/), [03-phase-3-…/](03-phase-3-deplacement-et-json-schema/), [04-phase-4-…/](04-phase-4-format-d-echange-imbrique/), [05-phase-5-…/](05-phase-5-composants-et-zone-libre/), [06-phase-6-…/](06-phase-6-placement-fin/), [07-phase-7-…/](07-phase-7-redimensionnement/), [08-phase-8-…/](08-phase-8-pages-et-navigation/), [09-phase-9-…/](09-phase-9-theme/), [10-phase-10-…/](10-phase-10-proprietes-communes/), [11-phase-11-…/](11-phase-11-un-fichier-par-page/), [12-phase-12-…/](12-phase-12-ergonomie/), [13-phase-13-…/](13-phase-13-images/), [14-phase-14-…/](14-phase-14-poignees-sur-tous-les-cotes/), [15-phase-15-…/](15-phase-15-mise-en-forme-du-texte/), [16-phase-16-…/](16-phase-16-formes/), [17-phase-17-…/](17-phase-17-rotation/) | **Historique** | Qu'a-t-on fait dans chaque phase, comment, avec quels problèmes, quelle architecture **à ce moment-là** ? | **Non**, une fois la phase close (on n'ajoute que des liens « Évolutions ultérieures ») |
 | [reference/](reference/) | **Vivant** | Comment le système fonctionne-t-il **aujourd'hui** ? | **Oui**, à la fin de chaque phase |
 
 ## 2. État d'avancement
@@ -55,6 +56,7 @@ docs/
 | **14** | **Poignées sur tous les côtés** : huit poignées ; le bord gauche ou haut déplace aussi x / y | ✅ **Close le 30/10/2026** | [14-phase…/00-objectifs-et-bilan.md](14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |
 | **15** | **Mise en forme du texte** : polices, G I S ab, taille, couleur, interligne, casse ; passages mis en forme (sélection + G, Ctrl+B…) | ✅ **Close le 30/10/2026** | [15-phase…/00-objectifs-et-bilan.md](15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md) |
 | **16** | **Formes** : 26 formes choisies sur aperçu, dégradés linéaire / radial / conique, contour, ombre, rotation, opacité, texte | ✅ **Close le 30/10/2026** | [16-phase…/00-objectifs-et-bilan.md](16-phase-16-formes/00-objectifs-et-bilan.md) |
+| **17** | **Rotation** de tout élément : poignée (Maj : 15°), chiffres, redimensionner un élément tourné dans ses axes | ✅ **Close le 30/10/2026** | [17-phase…/00-objectifs-et-bilan.md](17-phase-17-rotation/00-objectifs-et-bilan.md) |
 
 ## 3. Conventions
 
@@ -84,7 +86,7 @@ Quand on améliore en phase N quelque chose qui avait été fait en phase M (ave
 > Ainsi, chaque phase montre l'architecture **de son époque**, et la comparaison de phases successives montre l'**évolution** du système, ce qui est utile pour le mémoire. `reference/` montre où l'on en est.
 
 ### 3.4 Les numéros de décisions et de problèmes
-- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7, D104 à D116 en phase 8, D117 à D120 en phase 9, D121 à D126 en phase 10, D127 à D129 en phase 11, D130 à D136 en phase 12, D137 à D145 en phase 13, D146 et D147 en phase 14, D148 à D153 en phase 15, D154 à D158 en phase 16 ; la phase 17 commencera à D159. Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
+- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7, D104 à D116 en phase 8, D117 à D120 en phase 9, D121 à D126 en phase 10, D127 à D129 en phase 11, D130 à D136 en phase 12, D137 à D145 en phase 13, D146 et D147 en phase 14, D148 à D153 en phase 15, D154 à D158 en phase 16, D159 à D161 en phase 17 ; la phase 18 commencera à D162. Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
 - Les problèmes du journal sont préfixés par la phase : `P1-07` désigne le problème 7 de la phase 1 (noté simplement P7 dans le journal de la phase 1).
 - [reference/05-decisions-en-vigueur.md](reference/05-decisions-en-vigueur.md) indique, pour chaque décision, si elle est **en vigueur** ou **révisée**, et où.
 
@@ -124,7 +126,7 @@ Les documents de conception se citent entre eux par leurs anciens numéros (« l
 ```bash
 pnpm install     # une fois
 pnpm dev         # éditeur sur http://localhost:5173
-pnpm test        # tous les tests (535)
-pnpm recette          # recettes des phases 1, 3, 4 et 5 dans Chrome (44 scénarios, dont le glisser-déposer, la zone libre, le redimensionnement, les pages, le thème, les panneaux à étirer, les éditeurs de données, les images et le format imbriqué) ; captures → docs/reference/captures/
+pnpm test        # tous les tests (544)
+pnpm recette          # recettes des phases 1, 3, 4 et 5 dans Chrome (45 scénarios, dont le glisser-déposer, la zone libre, le redimensionnement, les pages, le thème, les panneaux à étirer, les éditeurs de données, les images et le format imbriqué) ; captures → docs/reference/captures/
 pnpm recette:export   # recette des phases 2, 5, 8 et 13 : export React et Vue de la démo, de la vitrine, du site (navigation) et d'images téléversées et cadrées, installation, construction, parité
 ```

@@ -976,3 +976,41 @@ code {
   height: 100%;
   background: var(--accent);
 }
+
+/* Phase 17 : la poignée de rotation, au-dessus du cadre, reliée par une tige. */
+.poignee-rotation {
+  position: absolute;
+  pointer-events: auto;
+  top: -30px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: grab;
+  touch-action: none;
+}
+
+.poignee-rotation::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  left: 4px;
+  width: 2px;
+  height: 16px;
+  background: var(--accent);
+}
+
+.angle-en-cours {
+  position: absolute;
+  top: -56px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  white-space: nowrap;
+}

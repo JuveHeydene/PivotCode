@@ -69,4 +69,4 @@ Le cadre de l'élément sélectionné a maintenant **huit poignées** au lieu de
 
 | Élément de la phase 14 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| **D147** : le bord opposé reste en place (sans rotation) | Phase 17 (**D161**) : pour un élément tourné, le déplacement est lu dans ses axes et la position compense la rotation | [phase 17](../17-phase-17-rotation/00-objectifs-et-bilan.md) |

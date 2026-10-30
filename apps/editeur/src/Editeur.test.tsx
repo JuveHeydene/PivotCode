@@ -689,6 +689,32 @@ describe('Phase 7 — redimensionner en tirant', () => {
     expect(service.lireDocument().noeuds['b']?.proprietes).toMatchObject({ largeur: 16, x: 0, y: 16 });
   });
 
+  it('phase 17 : la poignée de rotation fait tourner l’élément, en UNE commande ; Maj par 15°', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b'));
+    const rot = poignee('rotation');
+    expect(rot).toBeTruthy();
+    // jsdom : l'élément mesure 0 × 0 en (0, 0) ; tirer vers la droite et un peu en dessous ≈ 100°.
+    tirer(rot, 100, 18);
+    expect(service.lireDocument().noeuds['b']?.proprietes['rotation']).toBe(100);
+    expect(elementCanevas('b').style.transform).toBe('rotate(100deg)');
+    expect((canevas().querySelector('.cadre-redimensionnement') as HTMLElement).style.transform).toBe('rotate(100deg)'); // le cadre tourne aussi
+    await utilisateur.click(screen.getByRole('button', { name: '↶ Annuler' }));
+    expect(service.lireDocument().noeuds['b']?.proprietes['rotation'] ?? 0).toBe(0);
+    // Le panneau aussi : « Rotation (°) ».
+    const champ = screen.getByLabelText('Rotation (°)');
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, '-15');
+    expect(elementCanevas('b').style.transform).toBe('rotate(-15deg)');
+  });
+
+  it('phase 17 : une page ne tourne pas (pas de poignée de rotation)', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(elementCanevas('a-titre'));
+    expect(poignee('rotation')).toBeTruthy();
+    expect(catalogue.trouverPropriete('Page', 'rotation')).toBeUndefined();
+  });
+
   it('phase 14 : en flux, le bord gauche change la largeur, sans position', async () => {
     const { utilisateur, service } = monter();
     await utilisateur.click(elementCanevas('b1'));
