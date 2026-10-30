@@ -1,8 +1,9 @@
 // Phase 7 : le CADRE DE REDIMENSIONNEMENT de l'élément sélectionné. Phase 10 : pour
 // N'IMPORTE QUEL élément (la taille est une propriété commune), pas seulement en zone libre.
-// Trois poignées (bord droit, bord bas, coin) qu'on tire à la souris. Pendant le
-// geste, seul l'affichage change (aperçu immédiat) ; au lâcher, UNE commande
-// `modifier-proprietes` enregistre largeur / hauteur (un seul Ctrl+Z).
+// Phase 14 : HUIT poignées (les quatre bords, les quatre coins) qu'on tire à la souris.
+// Pendant le geste, seul l'affichage change (aperçu immédiat) ; au lâcher, UNE commande
+// `modifier-proprietes` enregistre largeur / hauteur, et x / y si l'élément est placé
+// librement et qu'on a tiré un bord gauche ou haut (un seul Ctrl+Z).
 //
 // Le cadre est dessiné PAR-DESSUS le canevas (calque absolu), et non dans
 // l'élément : une <img> ou un <input> ne peuvent pas contenir d'autres éléments.
@@ -10,8 +11,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent as PointerEventReact, RefObject } from 'react';
 import type { NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import { GRILLE } from '../glisser-deposer/regles-depot';
-import { tailleRedimensionnee } from '../glisser-deposer/regles-redimensionnement';
-import type { Sens } from '../glisser-deposer/regles-redimensionnement';
+import { changeHauteur, changeLargeur, redimensionner, SENS } from '../glisser-deposer/regles-redimensionnement';
+import type { Redimensionnement, Sens } from '../glisser-deposer/regles-redimensionnement';
 
 type Props = {
   /** Le conteneur du canevas : le cadre est placé par rapport à lui. */
@@ -21,10 +22,27 @@ type Props = {
   onRedimensionner: (id: NoeudId, valeurs: Record<string, ValeurPropriete>) => void;
   /** Change à chaque nouveau document : le cadre se remesure. */
   version: unknown;
+  /**
+   * Phase 14 : la position (x, y) d'un élément placé LIBREMENT (page, zone libre).
+   * Tirer son bord gauche ou haut la déplace, pour que le bord opposé reste en place.
+   * Absente en flux : c'est la mise en page qui place l'élément.
+   */
+  position?: { x: number; y: number } | undefined;
 };
 
 type Boite = { left: number; top: number; width: number; height: number };
-type Geste = { sens: Sens; depart: { x: number; y: number }; largeur: number; hauteur: number; element: HTMLElement; resultat?: { largeur: number; hauteur: number } };
+type Geste = { sens: Sens; depart: { x: number; y: number }; largeur: number; hauteur: number; element: HTMLElement; resultat?: Redimensionnement };
+
+const TITRES: Readonly<Record<Sens, string>> = {
+  n: 'Tirer pour changer la hauteur (bord haut)',
+  s: 'Tirer pour changer la hauteur',
+  e: 'Tirer pour changer la largeur',
+  w: 'Tirer pour changer la largeur (bord gauche)',
+  ne: 'Tirer pour changer la largeur et la hauteur',
+  nw: 'Tirer pour changer la largeur et la hauteur',
+  se: 'Tirer pour changer la largeur et la hauteur',
+  sw: 'Tirer pour changer la largeur et la hauteur',
+};
 
 /** L'élément DOM du nœud dans le canevas (sans sélecteur CSS à échapper). */
 function elementDuNoeud(conteneur: HTMLElement, id: NoeudId): HTMLElement | undefined {
@@ -46,7 +64,7 @@ function memeBoite(avant: Boite | null, apres: Boite | null): Boite | null {
   return avant.left === apres.left && avant.top === apres.top && avant.width === apres.width && avant.height === apres.height ? avant : apres;
 }
 
-export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner, version }: Props) {
+export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner, version, position }: Props) {
   const [boite, setBoite] = useState<Boite | null>(null);
   const geste = useRef<Geste | null>(null);
 
@@ -87,11 +105,15 @@ export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner
     if (g === null || !Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
     // Alt inverse le réglage de la grille, comme pour le placement (D97).
     const pas = grille !== (e.altKey === true) ? GRILLE : 1;
-    const taille = tailleRedimensionnee(g.sens, { largeur: g.largeur, hauteur: g.hauteur }, { x: e.clientX - g.depart.x, y: e.clientY - g.depart.y }, pas);
-    g.resultat = taille;
+    const r = redimensionner(g.sens, { largeur: g.largeur, hauteur: g.hauteur }, { x: e.clientX - g.depart.x, y: e.clientY - g.depart.y }, pas, position);
+    g.resultat = r;
     // Aperçu immédiat, sans commande : seul l'affichage change pendant le geste.
-    if (g.sens !== 's') g.element.style.width = `${taille.largeur}px`;
-    if (g.sens !== 'e') g.element.style.height = `${taille.hauteur}px`;
+    if (changeLargeur(g.sens)) g.element.style.width = `${r.largeur}px`;
+    if (changeHauteur(g.sens)) g.element.style.height = `${r.hauteur}px`;
+    if (position !== undefined) {
+      g.element.style.left = `${position.x + r.decalage.x}px`;
+      g.element.style.top = `${position.y + r.decalage.y}px`;
+    }
     mesurer();
   }
 
@@ -99,18 +121,22 @@ export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner
     const g = geste.current;
     geste.current = null;
     if (g?.resultat === undefined) return;
+    const r = g.resultat;
     const valeurs: Record<string, ValeurPropriete> = {};
-    if (g.sens !== 's') valeurs['largeur'] = g.resultat.largeur;
-    if (g.sens !== 'e') valeurs['hauteur'] = g.resultat.hauteur;
+    if (changeLargeur(g.sens)) valeurs['largeur'] = r.largeur;
+    if (changeHauteur(g.sens)) valeurs['hauteur'] = r.hauteur;
+    if (position !== undefined && r.decalage.x !== 0) valeurs['x'] = position.x + r.decalage.x;
+    if (position !== undefined && r.decalage.y !== 0) valeurs['y'] = position.y + r.decalage.y;
     onRedimensionner(id, valeurs);
   }
 
   if (boite === null) return null;
-  const poignee = (sens: Sens, titre: string) => (
+  const poignee = (sens: Sens) => (
     <span
+      key={sens}
       className={`poignee poignee-${sens}`}
       role="presentation"
-      title={titre}
+      title={TITRES[sens]}
       data-poignee={sens}
       onPointerDown={(e) => debuter(sens, e)}
       onPointerMove={bouger}
@@ -121,9 +147,7 @@ export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner
   );
   return (
     <div className="cadre-redimensionnement" style={boite} aria-hidden="true">
-      {poignee('e', 'Tirer pour changer la largeur')}
-      {poignee('s', 'Tirer pour changer la hauteur')}
-      {poignee('se', 'Tirer pour changer la largeur et la hauteur')}
+      {SENS.map(poignee)}
     </div>
   );
 }

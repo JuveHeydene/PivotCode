@@ -1,7 +1,7 @@
 # Visite guidée du code actuel
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 13**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 10](../01-phase-1-modele-pivot-et-editeur/10-visite-guidee-du-code.md), [phase 2 › 09](../02-phase-2-generateurs-react-vue/09-visite-guidee-du-code.md), [phase 3 › 09](../03-phase-3-deplacement-et-json-schema/09-visite-guidee-du-code.md) ; comparer montre l'évolution.
 
 > Lis ce document **avec le code ouvert à côté**. Les chemins sont relatifs à la racine du dépôt.
@@ -125,8 +125,8 @@ Ces paquets sont des **fonctions pures**, compilées sans les types du navigateu
 | `src/glisser-deposer/regles-depot.ts` *(phase 3)* | Fonctions **pures** du glisser-déposer : `zoneDepot`, `axeDesEnfants`, `cibleDepot`, `depotPermis` ; placement libre (phase 5) : `estLibre`, `positionLibre` (au pixel, ou par pas de grille : phase 6), `positionEnCascade`, `GRILLE` | Noyau fonctionnel |
 | `src/glisser-deposer/use-glisser-deposer.ts` *(phase 3)* | Hook : lit les événements `dragstart`, `dragover` et `drop`, tient l'état (`glisse`, `survol`, `prise`), envoie `ajouter-noeud` ou `deplacer-noeud` (avec x / y dans une zone libre) ; `marqueur` (repère) | Adaptateur entrant (coquille impérative) |
 | `src/outils-editeur.ts` | Fonctions **pures** de l'éditeur : `indexerCatalogue`, `cibleAjout`, `resume`, `documentVide`, `documentExemple` | — |
-| `src/glisser-deposer/regles-redimensionnement.ts` *(phase 7)* | Règle **pure** `tailleRedimensionnee(sens, départ, déplacement, pas)` | Noyau fonctionnel |
-| `src/composants/CadreRedimensionnement.tsx` *(phase 7)* | Cadre à 3 poignées, calque au-dessus du canevas ; geste aux Pointer Events ; une commande `modifier-proprietes` au lâcher | Adaptateur entrant |
+| `src/glisser-deposer/regles-redimensionnement.ts` *(phases 7, 14)* | Règle **pure** `redimensionner(sens, départ, déplacement, pas, position?)` : huit sens (n, s, e, w et les coins), nouvelle taille et décalage du coin haut gauche | Noyau fonctionnel |
+| `src/composants/CadreRedimensionnement.tsx` *(phases 7, 14)* | Cadre à **8** poignées, calque au-dessus du canevas ; geste aux Pointer Events ; une commande `modifier-proprietes` au lâcher (taille, et x / y pour un élément placé librement) | Adaptateur entrant |
 | `src/composants/BarrePages.tsx` *(phase 8)* | Onglets des pages, « + Page » | Interface pilotée par le modèle |
 | `src/composants/Palette.tsx` | Une section par **rubrique** ; un bouton par définition et par **variante** du catalogue | Interface pilotée par les métadonnées |
 | `src/composants/Arbre.tsx` | `BrancheArbre` récursif ; `aria-current` sur la sélection | Composite |

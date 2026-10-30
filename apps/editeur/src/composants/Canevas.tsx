@@ -51,6 +51,12 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
     selection.id !== racineAffichee &&
     catalogue.trouverPropriete(selection.composant, 'largeur') !== undefined &&
     catalogue.trouverPropriete(selection.composant, 'hauteur') !== undefined;
+  // Phase 14 : un élément placé LIBREMENT (son parent lui attache x et y) se déplace quand
+  // on tire son bord gauche ou haut ; le bord opposé reste en place.
+  const parent = selection?.parentId ? trouverNoeud(document, selection.parentId) : undefined;
+  const libre = parent !== undefined && catalogue.proprietesAttachees(parent.composant).some((p) => p.nom === 'x');
+  const nombre = (v: unknown) => (typeof v === 'number' ? v : 0);
+  const position = libre && selection !== undefined ? { x: nombre(selection.proprietes['x']), y: nombre(selection.proprietes['y']) } : undefined;
   return (
     <div
       ref={conteneur}
@@ -70,7 +76,7 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
         estRacine
       />
       {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
-        <CadreRedimensionnement conteneur={conteneur} id={selectionId} grille={grille} onRedimensionner={onRedimensionner} version={document} />
+        <CadreRedimensionnement conteneur={conteneur} id={selectionId} grille={grille} onRedimensionner={onRedimensionner} version={document} position={position} />
       )}
     </div>
   );

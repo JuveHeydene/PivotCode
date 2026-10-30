@@ -669,17 +669,39 @@ describe('Phase 7 — redimensionner en tirant', () => {
   }
   const poignee = (sens: string) => canevas().querySelector(`[data-poignee="${sens}"]`) as HTMLElement;
 
-  it('un élément sélectionné dans une zone libre a un cadre avec 3 poignées', async () => {
+  it('un élément sélectionné dans une zone libre a un cadre avec 8 poignées (phase 14 : bords et coins)', async () => {
     const { utilisateur } = monter(JSON.parse(JSON.stringify(documentLibre)));
     expect(canevas().querySelector('.cadre-redimensionnement')).toBeNull();
     await utilisateur.click(elementCanevas('b'));
-    expect(canevas().querySelectorAll('.poignee')).toHaveLength(3);
+    expect([...canevas().querySelectorAll('.poignee')].map((p) => p.getAttribute('data-poignee'))).toEqual(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']);
+  });
+
+  it('phase 14 : tirer le bord GAUCHE ou le coin haut gauche d’un élément placé : le bord opposé reste, x / y suivent', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentLibre)));
+    await utilisateur.click(elementCanevas('b')); // placé en (16, 16) ; jsdom : taille de départ 0
+    tirer(poignee('nw'), -12, -10);
+    expect(service.lireDocument().noeuds['b']?.proprietes).toMatchObject({ largeur: 12, hauteur: 10, x: 4, y: 6 });
+    expect(elementCanevas('b').style.left).toBe('4px');
+    await utilisateur.click(screen.getByRole('button', { name: '↶ Annuler' })); // un seul pour la taille ET la position
+    expect(service.lireDocument().noeuds['b']?.proprietes).toMatchObject({ x: 16, y: 16 });
+    // Le bord gauche ne sort pas de la zone : x s'arrête à 0.
+    tirer(poignee('w'), -40, 0);
+    expect(service.lireDocument().noeuds['b']?.proprietes).toMatchObject({ largeur: 16, x: 0, y: 16 });
+  });
+
+  it('phase 14 : en flux, le bord gauche change la largeur, sans position', async () => {
+    const { utilisateur, service } = monter();
+    await utilisateur.click(elementCanevas('b1'));
+    tirer(poignee('w'), -20, 5);
+    const p = service.lireDocument().noeuds['b1']?.proprietes ?? {};
+    expect(p['largeur']).toBe(20);
+    expect(p['x']).toBeUndefined();
   });
 
   it('phase 10 : un cadre pour TOUT élément (ici dans un Conteneur), mais pas pour la racine affichée', async () => {
     const { utilisateur } = monter();
     await utilisateur.click(elementCanevas('b1')); // dans un Conteneur, en flux
-    expect(canevas().querySelectorAll('.poignee')).toHaveLength(3);
+    expect(canevas().querySelectorAll('.poignee')).toHaveLength(8);
     await utilisateur.click(elementCanevas('racine'));
     expect(canevas().querySelector('.cadre-redimensionnement')).toBeNull();
   });

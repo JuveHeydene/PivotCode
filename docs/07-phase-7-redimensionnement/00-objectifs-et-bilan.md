@@ -57,3 +57,4 @@ Capture : [captures/27-p7-redimensionnement.png](captures/27-p7-redimensionnemen
 | Élément de la phase 7 | Révisé en | Lien |
 |---|---|---|
 | **D100, D103** : taille attachée (`largeurCadre`), seulement en zone libre | Phase 10 (**D121, D124, D125**) : la taille est **commune** à tous les éléments (`largeur`, `hauteur`), redimensionnables partout ; migration v1 → v2 | [phase 10 › 01](../10-phase-10-proprietes-communes/01-conception-et-decisions.md) |
+| **D103** : trois poignées (droite, bas, coin bas droit) ; pas de poignées gauche / haut | Phase 14 (**D146, D147**) : **huit** poignées ; tirer le bord gauche ou haut déplace aussi x / y, le bord opposé reste en place | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |

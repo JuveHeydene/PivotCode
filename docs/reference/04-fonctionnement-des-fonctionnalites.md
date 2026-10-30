@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 13**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -694,7 +694,7 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 
 ## F21 — Redimensionner en tirant
 
-**Ce que voit l'utilisateur** : un élément sélectionné dans une zone libre est entouré d'un **cadre** avec trois poignées : bord droit (largeur), bord bas (hauteur), coin (les deux). On tire : l'élément suit la souris (au pixel, ou par 8 px avec la grille ; Alt inverse). On lâche : la taille est enregistrée, et **un seul** Ctrl+Z l'annule. Le panneau affiche « Largeur (px) » et « Hauteur (px) » (0 = taille automatique).
+**Ce que voit l'utilisateur** : un élément sélectionné est entouré d'un **cadre** avec **huit poignées** *(phase 14)* : les quatre bords et les quatre coins. Tirer le bord gauche ou haut agrandit vers la gauche ou le haut : le bord opposé reste en place, et un élément placé librement voit sa position x / y suivre. On tire : l'élément suit la souris (au pixel, ou par 8 px avec la grille ; Alt inverse). On lâche : la taille est enregistrée, et **un seul** Ctrl+Z l'annule. Le panneau affiche « Largeur (px) » et « Hauteur (px) » (0 = taille automatique).
 
 **Le code** : `regles-redimensionnement.ts` (règle pure) ; `CadreRedimensionnement.tsx` (calque, Pointer Events, aperçu direct pendant le geste) ; au lâcher, `executer({ type: 'modifier-proprietes', id, valeurs: { largeurCadre, hauteurCadre } })`. Dans le modèle, ce sont deux **propriétés attachées** de la Zone libre, traduites en `width` / `height` par la règle de placement de `rendu-web`.
 

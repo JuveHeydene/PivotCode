@@ -417,6 +417,32 @@ try {
     verifier(!p.hauteur, 'aucune hauteur choisie (0 = automatique)');
   });
 
+  await scenario('P14-1 Tirer le bord GAUCHE, puis le coin haut gauche : le bord opposé ne bouge pas à l’écran', async () => {
+    const doc = await json();
+    const id = doc.noeuds[pageDe(doc)].enfants[0];
+    await dansCanevas(id).click();
+    await page.getByLabel('Position X (px)').fill('120');
+    await page.getByLabel('Position Y (px)').fill('80');
+    const avant = await dansCanevas(id).boundingBox();
+    const droite = (b) => Math.round(b.x + b.width);
+    const bas = (b) => Math.round(b.y + b.height);
+    await tirerPoignee('w', -40, 0);
+    let apres = await dansCanevas(id).boundingBox();
+    verifier(Math.round(apres.width - avant.width) === 40 && droite(apres) === droite(avant), `bord gauche : +${Math.round(apres.width - avant.width)} px, bord droit ${droite(avant)} → ${droite(apres)}`);
+    let p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === 80 && p.largeur === Math.round(avant.width) + 40, `modèle : x ${p.x}, largeur ${p.largeur}`);
+    await tirerPoignee('nw', 20, -30);
+    apres = await dansCanevas(id).boundingBox();
+    verifier(droite(apres) === droite(avant) && bas(apres) === bas(avant), 'coin haut gauche : bords droit et bas immobiles');
+    p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === 100 && p.y === 50, `modèle : (${p.x}, ${p.y})`);
+    await capture('40-p14-poignees');
+    await page.locator('.barre h1').click();
+    await page.keyboard.press('Control+z');
+    p = (await json()).noeuds[id].proprietes;
+    verifier(p.x === 80 && p.y === 80, 'un seul Ctrl+Z annule taille ET position');
+  });
+
   // --- Phase 8 : plusieurs pages et navigation ---
   const onglet = (nom) => page.getByRole('tab', { name: nom });
 

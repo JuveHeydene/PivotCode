@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 13**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -108,7 +108,7 @@
 | D100 | Taille du cadre : propriétés attachées `largeurCadre`, `hauteurCadre` (0 = naturelle) | 🔁 **Révisée en phase 10 par D121, D124** : taille commune `largeur` / `hauteur`, migration | [phase 7 › 01](../07-phase-7-redimensionnement/01-conception-et-decisions.md) |
 | D101 | Commande `modifier-proprietes` (plusieurs propriétés, une étape) | ✅ En vigueur | idem |
 | D102 | Redimensionnement : calque, Pointer Events, aperçu direct puis une commande | ✅ En vigueur | idem |
-| D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | 🔁 **Révisée en phase 10 par D125** : cadre pour tout élément (pas encore de poignées gauche / haut) | idem |
+| D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | 🔁 **Révisée en phase 10 par D125** (cadre pour tout élément) **et en phase 14 par D146, D147** (poignées gauche et haut) | idem |
 | D104 | Une page est un nœud : Application racine, Pages enfants ; aucune migration | ✅ En vigueur | [phase 8 › 04](../08-phase-8-pages-et-navigation/04-decisions.md) |
 | D105 | Règles d'imbrication (`enfantsPermis`, `parentsPermis`) ; R3 bis, R6 bis | ✅ En vigueur | idem |
 | D106 | Type de propriété référence ; R9 | ✅ En vigueur | idem |
@@ -151,3 +151,5 @@
 | D143 | JSON abrégé à l'affichage | ✅ En vigueur | idem |
 | D144 | Avertissement « stockage plein » | ✅ En vigueur | idem |
 | D145 | Ctrl+Z hors des champs de frappe | ✅ En vigueur | idem |
+| D146 | Huit poignées, nommées par les points cardinaux | ✅ En vigueur | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |
+| D147 | Bord gauche ou haut : le bord opposé reste en place (x / y suivent) | ✅ En vigueur | idem |

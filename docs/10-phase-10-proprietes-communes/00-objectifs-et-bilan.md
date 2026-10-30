@@ -38,3 +38,4 @@
 | Élément de la phase 10 | Révisé en | Lien |
 |---|---|---|
 | *(aucune révision pour l'instant)* | | |
+| **D125** : un cadre pour tout élément, toujours avec trois poignées | Phase 14 (**D146, D147**) : huit poignées, sur tous les côtés | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |

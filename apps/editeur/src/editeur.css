@@ -564,22 +564,51 @@ code {
   touch-action: none;
 }
 
-.poignee-e {
-  right: -6px;
+.poignee-e,
+.poignee-w {
   top: calc(50% - 5px);
   cursor: ew-resize;
 }
 
+.poignee-n,
 .poignee-s {
-  bottom: -6px;
   left: calc(50% - 5px);
   cursor: ns-resize;
 }
 
+/* Phase 14 : les huit poignées, une par bord et par coin. */
+.poignee-e,
+.poignee-ne,
 .poignee-se {
   right: -6px;
+}
+
+.poignee-w,
+.poignee-nw,
+.poignee-sw {
+  left: -6px;
+}
+
+.poignee-n,
+.poignee-ne,
+.poignee-nw {
+  top: -6px;
+}
+
+.poignee-s,
+.poignee-se,
+.poignee-sw {
   bottom: -6px;
+}
+
+.poignee-nw,
+.poignee-se {
   cursor: nwse-resize;
+}
+
+.poignee-ne,
+.poignee-sw {
+  cursor: nesw-resize;
 }
 
 /* Phase 8 : la barre des pages (onglets au-dessus du canevas) */
