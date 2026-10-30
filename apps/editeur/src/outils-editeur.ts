@@ -2,6 +2,7 @@
 // comment l'interface se comporte, à partir du document et du catalogue.
 import { COMPOSANT_PAGE, COMPOSANT_RACINE, enfantPermis, trouverNoeud } from '@plateforme/noyau';
 import type { DefinitionComposant, DocumentPivot, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noyau';
+import { texteSansMarques } from '@plateforme/rendu-web';
 import { estLibre, positionEnCascade } from './glisser-deposer/regles-depot';
 
 /** Index nom → définition, construit une fois : recherche en O(1). */
@@ -69,7 +70,8 @@ export function resume(noeud: Noeud, index: IndexCatalogue, longueur = 24): stri
     .map((p) => noeud.proprietes[p.nom])
     .find((v): v is string => typeof v === 'string' && v !== '' && !estAdresse(v));
   if (valeur === undefined) return '';
-  return valeur.length > longueur ? `${valeur.slice(0, longueur - 1)}…` : valeur;
+  const texte = texteSansMarques(valeur); // phase 15 : « Un **mot** » se lit « Un mot »
+  return texte.length > longueur ? `${texte.slice(0, longueur - 1)}…` : texte;
 }
 
 /** Les valeurs par défaut d'un composant, lues dans le catalogue. */

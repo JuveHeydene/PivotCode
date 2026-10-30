@@ -26,7 +26,7 @@ describe('genererApp (Vue)', () => {
     style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start; justify-content: flex-start; padding: 8px; margin: 0px"
   >
     <p
-      style="margin: 0px; font-size: 1rem; font-weight: 400; color: #1d2129; text-align: left"
+      style="margin: 0px; font-size: 1rem; font-weight: 400; color: #1d2129; text-align: left; white-space: pre-line"
     >Bonjour</p>
   </div>
 </template>
@@ -198,5 +198,22 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
     const page = String(genererProjetVue(site, catalogue).find((f) => f.chemin === 'src/pages/Accueil.vue')?.contenu);
     expect(page).toContain("<script setup>\nimport { naviguer } from '../navigation.js';\nimport image1 from '../assets/image-1.png';\n</script>");
     expect(page.match(/<script setup>/g)).toHaveLength(1);
+  });
+});
+
+describe('phase 15 : texte riche', () => {
+  it('les passages deviennent <strong>, <em> dans le template', () => {
+    const document: DocumentPivot = {
+      versionMetamodele: 2,
+      racineId: 'r',
+      noeuds: {
+        r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
+        t: { id: 't', composant: 'Texte', proprietes: { contenu: 'Un **mot** *penché*' }, parentId: 'r', enfants: [] },
+      },
+    };
+    const app = genererApp(document, catalogue);
+    expect(app).toContain('<strong style="font-weight: 700">mot</strong>');
+    expect(app).toContain('<em style="font-style: italic">penché</em>');
+    expect(app).not.toContain('**');
   });
 });

@@ -10,6 +10,7 @@ import type { Catalogue, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noy
 import type { Attributs, ElementWeb, StyleWeb } from './element-web';
 import { ICONES_SVG } from './icones';
 import { PALETTE } from './palette';
+import { analyserTexteRiche, elementDePassage, estTexteRiche } from './texte-riche';
 
 /**
  * Lecture typée d'une propriété : valeur du nœud, sinon valeur par défaut du
@@ -95,7 +96,20 @@ const TAILLES_TITRE: Readonly<Record<string, string>> = {
   '5': '1rem',
   '6': '0.9rem',
 };
-const ALIGNEMENT_TEXTE: Readonly<Record<string, string>> = { gauche: 'left', centre: 'center', droite: 'right' };
+const ALIGNEMENT_TEXTE: Readonly<Record<string, string>> = { gauche: 'left', centre: 'center', droite: 'right', justifie: 'justify' };
+
+/** Phase 15 : chaque police proposée, avec ses polices de secours (présentes sur tous les systèmes). */
+const PILES_POLICES: Readonly<Record<string, string>> = {
+  Arial: 'Arial, Helvetica, sans-serif',
+  Verdana: 'Verdana, Geneva, sans-serif',
+  'Trebuchet MS': "'Trebuchet MS', Tahoma, sans-serif",
+  Georgia: "Georgia, 'Times New Roman', serif",
+  'Times New Roman': "'Times New Roman', Times, serif",
+  'Courier New': "'Courier New', Courier, monospace",
+  Monospace: 'ui-monospace, Menlo, Consolas, monospace',
+  Manuscrite: "'Comic Sans MS', 'Segoe Print', cursive",
+};
+const CASSES: Readonly<Record<string, string>> = { majuscules: 'uppercase', minuscules: 'lowercase', 'capitales initiales': 'capitalize' };
 const ALIGNEMENT: Readonly<Record<string, string>> = { debut: 'flex-start', centre: 'center', fin: 'flex-end', etirer: 'stretch' };
 const JUSTIFICATION: Readonly<Record<string, string>> = {
   debut: 'flex-start',
@@ -227,13 +241,16 @@ const regles: Readonly<Record<string, Regle>> = {
   // ======================= Typographie =======================
   Texte: (l) => ({
     balise: 'p',
-    texte: l.texte('contenu'),
+    // Phase 15 : un texte avec des passages mis en forme devient une suite d'éléments ;
+    // sans marqueur, il reste un simple texte (le code généré ne change pas).
+    ...(estTexteRiche(l.texte('contenu')) ? { interne: analyserTexteRiche(l.texte('contenu')).map(elementDePassage) } : { texte: l.texte('contenu') }),
     style: {
       margin: px(l.nombre('marge')),
       fontSize: TAILLES[l.texte('taille')] ?? '1rem',
       fontWeight: l.booleen('gras') ? '700' : '400',
       color: l.couleur(l.texte('couleur')),
       textAlign: ALIGNEMENT_TEXTE[l.texte('alignementTexte')] ?? 'left',
+      whiteSpace: 'pre-line', // phase 15 : un retour à la ligne tapé dans le texte est gardé
     },
   }),
 
@@ -272,8 +289,7 @@ const regles: Readonly<Record<string, Regle>> = {
         margin: px(l.nombre('marge')),
         fontSize: '1rem',
         color: l.couleur(l.texte('couleur')),
-        textDecoration: l.booleen('souligne') ? 'underline' : 'none',
-        cursor: 'pointer',
+        cursor: 'pointer', // soulignement : mise en forme du texte (phase 15)
       },
     };
   },
@@ -649,6 +665,36 @@ const placementLibre = (enfant: Lecteur, style: StyleWeb): StyleWeb => {
  * appliqué APRÈS la règle (une largeur choisie l'emporte sur « pleine largeur »).
  * 0 = taille naturelle ; pour un conteneur, la hauteur est une hauteur MINIMALE.
  */
+/**
+ * Phase 15 : la MISE EN FORME DU TEXTE, pour les composants qui la déclarent (police dans
+ * le catalogue). Appliquée après la règle : une valeur neutre (police « défaut », taille 0…)
+ * n'écrit rien et laisse le style du composant. Le gras garde le poids du composant
+ * (600 d'un badge) ; sans gras, le poids est normal. Seul ce qui CHANGE le rendu est écrit.
+ */
+function styleTypographie(l: Lecteur, regle: ElementWeb): StyleWeb {
+  const police = PILES_POLICES[l.texte('police')];
+  const taille = l.nombre('tailleTexte');
+  const couleur = l.texte('couleurTexte');
+  const interligne = l.nombre('interligne');
+  const espacement = l.nombre('espacementLettres');
+  const casse = CASSES[l.texte('casse')];
+  const poids = Number(regle.style['fontWeight'] ?? '400');
+  const gras = l.booleen('gras');
+  const decorations = [l.booleen('souligne') ? 'underline' : '', l.booleen('barre') ? 'line-through' : ''].filter((d) => d !== '');
+  return {
+    ...(police === undefined ? {} : { fontFamily: police }),
+    ...(taille > 0 ? { fontSize: px(taille) } : {}),
+    ...(gras && poids < 600 ? { fontWeight: '700' } : !gras && poids >= 600 ? { fontWeight: '400' } : {}),
+    ...(l.booleen('italique') ? { fontStyle: 'italic' } : {}),
+    // Un lien est souligné par le navigateur : « non souligné » doit être écrit.
+    ...(decorations.length > 0 ? { textDecorationLine: decorations.join(' ') } : regle.balise === 'a' ? { textDecorationLine: 'none' } : {}),
+    ...(couleur !== '' && couleur !== 'aucun' ? { color: l.couleur(couleur) } : {}),
+    ...(interligne > 0 ? { lineHeight: String(interligne / 100) } : {}),
+    ...(espacement !== 0 ? { letterSpacing: px(espacement) } : {}),
+    ...(casse === undefined ? {} : { textTransform: casse }),
+  };
+}
+
 function styleCommun(l: Lecteur, conteneur: boolean): StyleWeb {
   const largeur = l.nombre('largeur');
   const hauteur = l.nombre('hauteur');
@@ -681,6 +727,7 @@ export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent
   const element = regle(lecteur);
   const conteneur = catalogue.trouver(noeud.composant)?.accepteEnfants === true;
   const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
-  const style = { ...element.style, ...styleCommun(lecteur, conteneur) };
+  const typographie = catalogue.trouverPropriete(noeud.composant, 'police') === undefined ? {} : styleTypographie(lecteur, element);
+  const style = { ...element.style, ...typographie, ...styleCommun(lecteur, conteneur) };
   return { ...element, style: { ...style, ...(placer === undefined ? {} : placer(lecteur, style)) } };
 }

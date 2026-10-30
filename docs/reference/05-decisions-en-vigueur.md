@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -95,7 +95,7 @@
 | D87 | `attributsReact` partagé par le générateur et le canevas ; champs non contrôlés | ✅ En vigueur | idem |
 | D88 | Canevas d'édition inerte ; un lien ne quitte jamais l'éditeur | ✅ En vigueur | idem |
 | D89 | 14 icônes SVG intégrées | ✅ En vigueur | idem |
-| D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur pour le **stockage**, **précisée en phase 12 (D132 à D134)** : le panneau présente une liste et une grille | idem |
+| D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur pour le **stockage**, **précisée en phase 12 (D132 à D134)** : le panneau présente une liste et une grille ; **phase 15 (D151)** : texte riche par marqueurs | idem |
 | D91 | Image par défaut intégrée | ✅ En vigueur, **étendue en phase 13 (D137, D140)** : toute image téléversée est intégrée de la même façon ; l'Image est un cadre | idem |
 | D92 | Schémas : attachées partout à plat, exactes en imbriqué | ✅ En vigueur | idem |
 | D93 | Aiguillage `if` / `then` dans les schémas | ✅ En vigueur | idem |
@@ -153,3 +153,9 @@
 | D145 | Ctrl+Z hors des champs de frappe | ✅ En vigueur | idem |
 | D146 | Huit poignées, nommées par les points cardinaux | ✅ En vigueur | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |
 | D147 | Bord gauche ou haut : le bord opposé reste en place (x / y suivent) | ✅ En vigueur | idem |
+| D148 | Mise en forme du texte : un groupe de propriétés par composant ; n'écrire que ce qui change | ✅ En vigueur | [phase 15](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md) |
+| D149 | Polices présentes partout (piles CSS), aucune police téléchargée | ✅ En vigueur | idem |
+| D150 | Booléen présenté en bouton bascule (`bouton`) | ✅ En vigueur | idem |
+| D151 | Texte riche : marqueurs dans le texte (`**`, `*`, `__`, `~~`) | ✅ En vigueur | idem |
+| D152 | Passage : balise sémantique et style explicite ; sans marqueur, texte simple | ✅ En vigueur | idem |
+| D153 | Texte : retours à la ligne gardés ; justifié | ✅ En vigueur | idem |

@@ -124,7 +124,7 @@ const alignementTexte: DefinitionPropriete = {
   nom: 'alignementTexte',
   libelle: 'Alignement du texte',
   type: 'choix',
-  choix: ['gauche', 'centre', 'droite'],
+  choix: ['gauche', 'centre', 'droite', 'justifie'], // phase 15 : justifié
   defaut: 'gauche',
   obligatoire: false,
 };
@@ -302,7 +302,8 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'typographie',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'contenu', libelle: 'Contenu', type: 'texte', defaut: 'Nouveau texte', obligatoire: true },
+      // Phase 15 : des passages mis en forme dans le texte (**gras**, *italique*…).
+      { nom: 'contenu', libelle: 'Contenu', type: 'texte', multiligne: true, presentation: 'texte-riche', defaut: 'Nouveau texte', obligatoire: true },
       {
         nom: 'taille',
         libelle: 'Taille',
@@ -312,7 +313,6 @@ const definitionsPropres: readonly DefinitionComposant[] = [
         obligatoire: false,
       },
       couleur('neutre'),
-      { nom: 'gras', libelle: 'Gras', type: 'booleen', defaut: false, obligatoire: false },
       alignementTexte,
       marge,
     ],
@@ -347,7 +347,6 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       { nom: 'adresse', libelle: 'Adresse (URL)', type: 'texte', defaut: 'https://example.com', obligatoire: true },
       { nom: 'nouvelOnglet', libelle: 'Ouvrir dans un nouvel onglet', type: 'booleen', defaut: false, obligatoire: false },
       couleur('primaire'),
-      { nom: 'souligne', libelle: 'Souligné', type: 'booleen', defaut: true, obligatoire: false },
       versPage('Aller à la page (remplace l’adresse)'),
       marge,
     ],
@@ -653,6 +652,45 @@ function communes(defauts: { largeur?: number; hauteur?: number; fond?: string }
   ];
 }
 
+/**
+ * Phase 15 : la MISE EN FORME DU TEXTE, pour les composants dont le contenu est un texte.
+ * Une valeur « neutre » (police « défaut », taille 0, casse « normale »…) laisse le style
+ * propre du composant. `gras` et `souligne` existaient déjà (Texte, Lien) : mêmes noms,
+ * donc les documents existants restent valides.
+ */
+export const POLICES = ['défaut', 'Arial', 'Verdana', 'Trebuchet MS', 'Georgia', 'Times New Roman', 'Courier New', 'Monospace', 'Manuscrite'] as const;
+
+function typographie(defauts: { gras?: boolean; souligne?: boolean }): DefinitionPropriete[] {
+  const groupe = 'Mise en forme du texte';
+  const bascule = (nom: string, libelle: string, bouton: string, defaut = false): DefinitionPropriete => ({ nom, libelle, type: 'booleen', bouton, defaut, obligatoire: false, groupe });
+  return [
+    bascule('gras', 'Gras', 'G', defauts.gras),
+    bascule('italique', 'Italique', 'I'),
+    bascule('souligne', 'Souligné', 'S', defauts.souligne),
+    bascule('barre', 'Barré', 'ab'),
+    { nom: 'police', libelle: 'Police', type: 'choix', choix: POLICES, defaut: 'défaut', obligatoire: false, groupe },
+    { nom: 'tailleTexte', libelle: 'Taille du texte (px)', type: 'nombre', defaut: 0, min: 0, max: 200, obligatoire: false, groupe },
+    { nom: 'couleurTexte', libelle: 'Couleur du texte', type: 'couleur', aucunPermis: true, defaut: 'aucun', obligatoire: false, groupe },
+    { nom: 'interligne', libelle: 'Interligne (%)', type: 'nombre', defaut: 0, min: 0, max: 400, obligatoire: false, groupe },
+    { nom: 'espacementLettres', libelle: 'Espacement des lettres (px)', type: 'nombre', defaut: 0, min: -5, max: 40, obligatoire: false, groupe },
+    { nom: 'casse', libelle: 'Casse', type: 'choix', choix: ['normale', 'majuscules', 'minuscules', 'capitales initiales'], defaut: 'normale', obligatoire: false, groupe },
+  ];
+}
+
+/** Phase 15 : les composants dont le texte se met en forme, et leurs valeurs par défaut propres. */
+const TYPOGRAPHIE: Readonly<Record<string, { gras?: boolean; souligne?: boolean }>> = {
+  Texte: {},
+  Titre: { gras: true },
+  Lien: { souligne: true },
+  Bouton: {},
+  Badge: { gras: true },
+};
+
+function typographieDe(composant: string): DefinitionPropriete[] {
+  const defauts = TYPOGRAPHIE[composant];
+  return defauts === undefined ? [] : typographie(defauts);
+}
+
 /** Valeurs par défaut des propriétés communes qui diffèrent selon le composant. */
 const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string }>> = {
   ZoneLibre: { hauteur: 480 },
@@ -664,5 +702,5 @@ const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: num
 
 /** Le catalogue de base : chaque composant visible reçoit les propriétés communes. */
 export const composantsDeBase: readonly DefinitionComposant[] = definitionsPropres.map((d) =>
-  d.nom === 'Application' ? d : { ...d, proprietes: [...d.proprietes, ...communes(DEFAUTS_COMMUNS[d.nom])] },
+  d.nom === 'Application' ? d : { ...d, proprietes: [...d.proprietes, ...typographieDe(d.nom), ...communes(DEFAUTS_COMMUNS[d.nom])] },
 );

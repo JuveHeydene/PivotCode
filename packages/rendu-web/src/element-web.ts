@@ -34,7 +34,12 @@ export type Balise =
   | 'td'
   | 'hr'
   | 'svg'
-  | 'path';
+  | 'path'
+  // Phase 15 : les passages d'un texte riche.
+  | 'strong'
+  | 'em'
+  | 'u'
+  | 's';
 
 /** Éléments sans contenu : ils s'écrivent `<input … />`. */
 export const BALISES_VIDES: ReadonlySet<Balise> = new Set<Balise>(['input', 'img', 'hr', 'path']);

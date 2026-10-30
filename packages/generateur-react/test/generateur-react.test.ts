@@ -39,6 +39,7 @@ export default function App() {
           fontWeight: '400',
           color: '#1d2129',
           textAlign: 'left',
+          whiteSpace: 'pre-line',
         }}
       >
         Bonjour
@@ -253,5 +254,23 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
     expect(contenu('src/pages/Contact.jsx')).toContain("import image1 from '../assets/image-1.png';");
     expect(contenu('src/pages/Services.jsx')).not.toContain('import image');
     expect(fichiers.filter((f) => f.chemin.startsWith('src/assets/')).map((f) => f.chemin)).toEqual(['src/assets/image-1.png']);
+  });
+});
+
+describe('phase 15 : texte riche et mise en forme', () => {
+  it('les passages deviennent <strong>, <em>… ; la police est écrite dans le style', () => {
+    const document: DocumentPivot = {
+      versionMetamodele: 2,
+      racineId: 'r',
+      noeuds: {
+        r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
+        t: { id: 't', composant: 'Texte', proprietes: { contenu: 'Un **mot** *penché*', police: 'Georgia' }, parentId: 'r', enfants: [] },
+      },
+    };
+    const app = genererApp(document, catalogue);
+    expect(app).toMatch(/<strong\s+style=\{\{ fontWeight: '700' \}\}\s*>\s*mot\s*<\/strong>/);
+    expect(app).toMatch(/<em\s+style=\{\{ fontStyle: 'italic' \}\}\s*>\s*penché\s*<\/em>/);
+    expect(app).toContain(`fontFamily: 'Georgia, \\'Times New Roman\\', serif'`); // apostrophes échappées
+    expect(app).not.toContain('**');
   });
 });

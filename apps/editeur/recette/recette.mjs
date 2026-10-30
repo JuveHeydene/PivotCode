@@ -161,7 +161,7 @@ try {
     await page.getByRole('button', { name: 'Nouveau document' }).click();
     await page.getByRole('button', { name: '+ Texte', exact: true }).click();
     await page.getByLabel('Contenu').fill('Inscription');
-    await page.getByLabel('Taille').selectOption('grand');
+    await page.getByLabel('Taille', { exact: true }).selectOption('grand');
     await page.locator('.canevas').click({ position: { x: 5, y: 5 } });
     await page.getByRole('button', { name: '+ Conteneur', exact: true }).click();
     await page.getByLabel('Direction').selectOption('ligne');
@@ -652,6 +652,35 @@ try {
     await deposer('logo.svg', 'image/svg+xml', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c00"/></svg>'));
     await page.waitForFunction(() => document.querySelector('.canevas img')?.getAttribute('src')?.startsWith('data:image/svg+xml'));
     verifier(page.url().startsWith('http://localhost'), 'toujours dans l’éditeur');
+  });
+
+  // --- Phase 15 : mise en forme du texte ---
+  await scenario('P15-1 Mettre en forme un passage (sélection + G, Ctrl+I) puis tout l’élément (barre, police)', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Texte', exact: true }).click();
+    const zone = page.getByLabel(/^Contenu/);
+    await zone.fill('Un mot vraiment important');
+    // Sélectionner « important » au clavier (Fin, puis Maj + Ctrl + ←), comme un utilisateur.
+    await zone.press('End');
+    await zone.press('Control+Shift+ArrowLeft');
+    await page.getByRole('button', { name: 'Gras (sélection)' }).click();
+    // « vraiment » sélectionné, puis Ctrl+I.
+    await zone.evaluate((z) => z.setSelectionRange(7, 15));
+    await zone.press('Control+i');
+    const texte = Object.values((await json()).noeuds).find((n) => n.composant === 'Texte');
+    verifier(texte.proprietes.contenu === 'Un mot *vraiment* **important**', `contenu : ${texte.proprietes.contenu}`);
+    const p = dansCanevas(texte.id);
+    verifier((await p.locator('strong').textContent()) === 'important', '<strong> dans le canevas');
+    verifier((await p.locator('em').evaluate((e) => getComputedStyle(e).fontStyle)) === 'italic', '<em> en italique à l’écran');
+    // Tout l'élément : souligné par la barre, police Georgia, majuscules.
+    const barre = page.getByRole('toolbar', { name: 'Mise en forme du texte' });
+    await barre.getByRole('button', { name: 'Souligné' }).click();
+    await page.getByLabel('Police').selectOption('Georgia');
+    await page.getByLabel('Casse').selectOption('majuscules');
+    const style = await p.evaluate((e) => [getComputedStyle(e).textDecorationLine, getComputedStyle(e).fontFamily, getComputedStyle(e).textTransform]);
+    verifier(style[0] === 'underline' && style[1].startsWith('Georgia') && style[2] === 'uppercase', `rendu : ${style}`);
+    verifier((await barre.getByRole('button', { name: 'Souligné' }).getAttribute('aria-pressed')) === 'true', 'le bouton dit son état');
+    await capture('41-p15-mise-en-forme');
   });
 
   // --- Phase 4 : format d'échange imbriqué ---

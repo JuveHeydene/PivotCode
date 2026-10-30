@@ -31,7 +31,7 @@ describe('decrireNoeud', () => {
     expect(decrireNoeud(documentDemo.noeuds['titre']!, catalogue)).toEqual({
       balise: 'p',
       texte: 'Créer un compte',
-      style: { margin: '0px', fontSize: '1.6rem', fontWeight: '700', color: '#2f6fde', textAlign: 'center' },
+      style: { margin: '0px', fontSize: '1.6rem', fontWeight: '700', color: '#2f6fde', textAlign: 'center', whiteSpace: 'pre-line' },
     });
   });
 

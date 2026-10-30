@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -43,6 +43,7 @@
 | [F24](#f24--taille-et-fond-de-tout-élément) | Taille et fond de tout élément *(phase 10)* | éditeur → modèle → code |
 | [F25](#f25--panneaux-à-étirer-listes-doptions-et-tableaux) | Panneaux à étirer ; listes d'options et tableaux *(phase 12)* | éditeur → modèle |
 | [F26](#f26--téléverser-et-cadrer-une-image) | Téléverser et cadrer une image *(phase 13)* | éditeur → modèle → code |
+| [F27](#f27--mettre-en-forme-le-texte) | Mettre en forme le texte *(phase 15)* | éditeur → modèle → code |
 
 ---
 
@@ -763,3 +764,16 @@ Détails : [phase 12](../12-phase-12-ergonomie/00-objectifs-et-bilan.md).
 - export : `extraireImages` (rendu-web) remplace chaque adresse `data:` par un fichier `src/assets/image-N.ext`, importé par la page (`src={image1}`, `:src="image1"`).
 
 Détails : [phase 13](../13-phase-13-images/00-objectifs-et-bilan.md).
+
+---
+
+## F27 — Mettre en forme le texte
+
+**Ce que voit l'utilisateur** : pour un Texte, un Titre, un Lien, un Bouton ou un Badge, une section « Mise en forme du texte » : les boutons **G I S ab** (gras, italique, souligné, barré), la police, la taille, la couleur du texte, l'interligne, l'espacement des lettres et la casse. Dans le contenu d'un Texte, on sélectionne des mots puis G, I, S, ab (ou Ctrl+B, Ctrl+I, Ctrl+U) : seul ce passage est mis en forme.
+
+**Le code** :
+- noyau : `typographie()` ajoute le groupe aux composants de `TYPOGRAPHIE` ; un booléen avec `bouton` s'affiche en bouton bascule ; le contenu du Texte a `presentation: 'texte-riche'` ;
+- rendu-web : `styleTypographie` (après la règle, seulement ce qui change) ; `analyserTexteRiche` découpe le texte en passages, `elementDePassage` en fait `strong`, `em`, `u`, `s` ;
+- éditeur : `BarreMiseEnForme`, `ChampTexteRiche` ; `basculerMarque` (fonction pure) entoure ou libère la sélection.
+
+Détails : [phase 15](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md).

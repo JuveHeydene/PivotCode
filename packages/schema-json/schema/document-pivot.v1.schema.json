@@ -1002,6 +1002,7 @@
           "properties": {
             "contenu": {
               "type": "string",
+              "description": "Texte ; passages mis en forme : **gras**, *italique*, __souligné__, ~~barré~~ (\\* pour une étoile).",
               "title": "Contenu",
               "default": "Nouveau texte"
             },
@@ -1037,17 +1038,13 @@
               "title": "Couleur",
               "default": "neutre"
             },
-            "gras": {
-              "type": "boolean",
-              "title": "Gras",
-              "default": false
-            },
             "alignementTexte": {
               "type": "string",
               "enum": [
                 "gauche",
                 "centre",
-                "droite"
+                "droite",
+                "justifie"
               ],
               "title": "Alignement du texte",
               "default": "gauche"
@@ -1057,6 +1054,97 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
             },
             "largeur": {
               "type": "number",
@@ -1195,7 +1283,8 @@
               "enum": [
                 "gauche",
                 "centre",
-                "droite"
+                "droite",
+                "justifie"
               ],
               "title": "Alignement du texte",
               "default": "gauche"
@@ -1205,6 +1294,97 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": true
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
             },
             "largeur": {
               "type": "number",
@@ -1336,11 +1516,6 @@
               "title": "Couleur",
               "default": "primaire"
             },
-            "souligne": {
-              "type": "boolean",
-              "title": "Souligné",
-              "default": true
-            },
             "versPage": {
               "type": "string",
               "description": "Identifiant d’un nœud Page, ou \"\" (aucun).",
@@ -1352,6 +1527,97 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": true
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
             },
             "largeur": {
               "type": "number",
@@ -2143,6 +2409,97 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
+            },
             "largeur": {
               "type": "number",
               "minimum": 0,
@@ -2928,6 +3285,97 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": true
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
             },
             "largeur": {
               "type": "number",

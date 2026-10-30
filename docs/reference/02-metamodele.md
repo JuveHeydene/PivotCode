@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 14**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.
@@ -229,7 +229,8 @@ Le langage qui décrit les composants (M2) s'est enrichi de quatre notions, sans
 | Variante | `variantes` | `Conteneur` → « Ligne » (`direction: ligne`) | Une entrée de palette préréglée ; **un seul** composant dans le modèle |
 | **Propriété attachée** | `proprietesEnfants` | `ZoneLibre` → `x`, `y`, `largeurCadre`, `hauteurCadre` (phase 7) | Une propriété **définie par le parent**, **stockée dans l'enfant**, valable seulement chez ce parent (comme `Canvas.Left` en WPF) |
 | Texte multiligne | `multiligne` | `Tableau.lignes` | Données **stockées** en texte (une valeur par ligne) |
-| Présentation *(phases 9, 12 et 13)* | `presentation`, `source` | `options` → `'liste'` ; `selection` → `'option'` (source `options`) ; `Tableau.lignes` → `'tableau'` (source `entetes`) ; couleurs → `'couleur'` ; `Image.source`, `Avatar.image` → `'image'` (adresse web ou image intégrée `data:`) | Dit au panneau **comment montrer** la valeur (une liste, un choix, une grille) ; la valeur stockée ne change pas. Le JSON Schema en déduit une `description` du format |
+| Présentation *(phases 9, 12 et 13)* | `presentation`, `source` | `options` → `'liste'` ; `selection` → `'option'` (source `options`) ; `Tableau.lignes` → `'tableau'` (source `entetes`) ; couleurs → `'couleur'` ; `Image.source`, `Avatar.image` → `'image'` (adresse web ou image intégrée `data:`) ; `Texte.contenu` → `'texte-riche'` (`**gras**`, `*italique*`, `__souligné__`, `~~barré~~`) *(phase 15)* |
+| Bouton bascule *(phase 15)* | `bouton` (booléen) | `gras` → « G », `italique` → « I » | Le panneau réunit ces booléens dans une barre d'outils | Dit au panneau **comment montrer** la valeur (une liste, un choix, une grille) ; la valeur stockée ne change pas. Le JSON Schema en déduit une `description` du format |
 
 `Catalogue.proprieteDuNoeud(composant, parent, nom)` donne, en O(1), la définition d'une propriété **pour un nœud donné** : la sienne, sinon celle attachée par son parent. La validation (R5 bis), les commandes, le rendu et le panneau posent tous cette question.
 

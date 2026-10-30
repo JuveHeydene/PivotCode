@@ -32,6 +32,8 @@ const PROPRIETES = [
   // Phase 13 : le cadrage d'une image (point visible, zoom) et le cadre qui coupe.
   // (transformOrigin est exclu : le navigateur le calcule en pixels, il dépend de la largeur.)
   'objectPosition', 'transform', 'overflowX', 'overflowY',
+  // Phase 15 : la mise en forme du texte.
+  'fontStyle', 'letterSpacing', 'textTransform', 'whiteSpace',
 ];
 
 /** Signature d'un sous-arbre DOM : exécutée DANS la page. */

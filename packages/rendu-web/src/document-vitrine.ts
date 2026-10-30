@@ -25,14 +25,16 @@ export const documentVitrine: DocumentPivot = construire([
   { direction: 'colonne', espacement: 20, alignement: 'etirer', margeInterne: 24, fond: 'clair' },
   [
     ['v-titre', 'Titre', { contenu: 'Vitrine des composants', niveau: '1', couleur: 'primaire' }],
-    ['v-intro', 'Texte', { contenu: 'Chaque élément de cette page vient du catalogue. Le même modèle donne React et Vue.', couleur: 'gris' }],
+    // Phase 15 : des passages mis en forme, et un texte mis en forme en entier.
+    ['v-intro', 'Texte', { contenu: 'Chaque élément de cette page vient du **catalogue**. Le *même* modèle donne __React__ et __Vue__, ~~sans~~ réécriture.', couleur: 'gris' }],
+    ['v-citation', 'Texte', { contenu: 'Une citation en Georgia, italique,\nsur deux lignes.', police: 'Georgia', italique: true, tailleTexte: 18, interligne: 150, espacementLettres: 1, alignementTexte: 'centre' }],
     [
       'v-entete',
       'Conteneur',
       { direction: 'ligne', espacement: 12, alignement: 'centre' },
       [
         ['v-avatar', 'Avatar', { initiales: 'AS', couleur: 'secondaire' }],
-        ['v-nom', 'Titre', { contenu: 'Adriel S.', niveau: '3' }],
+        ['v-nom', 'Titre', { contenu: 'Adriel S.', niveau: '3', casse: 'majuscules', police: 'Trebuchet MS' }],
         ['v-badge', 'Badge', { texte: 'Nouveau', couleur: 'succes' }],
         ['v-badge2', 'Badge', { texte: 'Bêta', variante: 'contour', couleur: 'danger' }],
         ['v-espace', 'Espace', { taille: 32 }],

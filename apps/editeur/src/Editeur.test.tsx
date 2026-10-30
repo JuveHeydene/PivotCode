@@ -1029,3 +1029,39 @@ describe('Phase 13 — images : téléverser, cadrer', () => {
     expect(screen.getByText('STOCKAGE_PLEIN')).toBeTruthy();
   });
 });
+
+describe('Phase 15 — mise en forme du texte', () => {
+  it('la barre G I S ab met en forme TOUT l’élément ; les boutons disent leur état', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(elementCanevas('b1'));
+    const barre = screen.getByRole('toolbar', { name: 'Mise en forme du texte' });
+    const gras = within(barre).getByRole('button', { name: 'Gras' });
+    expect(gras.getAttribute('aria-pressed')).toBe('false');
+    await utilisateur.click(gras);
+    await utilisateur.click(within(barre).getByRole('button', { name: 'Italique' }));
+    expect(service.lireDocument().noeuds['b1']?.proprietes).toMatchObject({ gras: true, italique: true });
+    expect(gras.getAttribute('aria-pressed')).toBe('true');
+    expect(elementCanevas('b1').style.fontWeight).toBe('700');
+    expect(elementCanevas('b1').style.fontStyle).toBe('italic');
+    await utilisateur.selectOptions(screen.getByLabelText('Police'), 'Georgia');
+    expect(elementCanevas('b1').style.fontFamily).toContain('Georgia');
+  });
+
+  it('un PASSAGE d’un texte : sélectionner un mot, puis G (ou Ctrl+I) ; le canevas montre <strong>, <em>', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Texte' }));
+    const zone = screen.getByLabelText(/^Contenu/) as HTMLTextAreaElement;
+    await utilisateur.clear(zone);
+    await utilisateur.type(zone, 'Un mot important');
+    zone.setSelectionRange(7, 16);
+    await utilisateur.click(screen.getByRole('button', { name: 'Gras (sélection)' }));
+    expect(service.lireDocument().noeuds['n1']?.proprietes['contenu']).toBe('Un mot **important**');
+    expect(elementCanevas('n1').querySelector('strong')?.textContent).toBe('important');
+    zone.setSelectionRange(3, 6);
+    await utilisateur.keyboard('{Control>}i{/Control}');
+    expect(service.lireDocument().noeuds['n1']?.proprietes['contenu']).toBe('Un *mot* **important**');
+    expect(elementCanevas('n1').querySelector('em')?.textContent).toBe('mot');
+    // L'arbre montre le texte, sans les marqueurs.
+    expect(screen.getByText('« Un mot important »')).toBeTruthy();
+  });
+});

@@ -37,9 +37,10 @@ export type DefinitionPropriete =
        * Phase 12 : « liste » (une ligne par option, à ajouter, déplacer, supprimer),
        * « option » (une des lignes de la propriété `source`), « tableau » (une grille ;
        * `source` = la propriété des en-têtes). Phase 13 : « image » (une adresse, ou une
-       * image téléversée, rangée DANS la valeur en adresse `data:`). La VALEUR reste un texte.
+       * image téléversée, rangée DANS la valeur en adresse `data:`). Phase 15 : « texte-riche »
+       * (des passages en **gras**, *italique*, __souligné__, ~~barré~~). La VALEUR reste un texte.
        */
-      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image';
+      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image' | 'texte-riche';
       /** Phase 12 : la propriété liée (les options d'un choix, les en-têtes d'un tableau). */
       readonly source?: string;
       /**
@@ -55,7 +56,15 @@ export type DefinitionPropriete =
       readonly min?: number;
       readonly max?: number;
     })
-  | (BasePropriete & { readonly type: 'booleen'; readonly defaut: boolean })
+  | (BasePropriete & {
+      readonly type: 'booleen';
+      readonly defaut: boolean;
+      /**
+       * Phase 15 : présenter la case comme un BOUTON BASCULE d'une barre d'outils, avec
+       * ce symbole (« G » pour gras, « I » pour italique…), comme dans un traitement de texte.
+       */
+      readonly bouton?: string;
+    })
   | (BasePropriete & {
       readonly type: 'choix';
       readonly defaut: string;

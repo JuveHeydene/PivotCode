@@ -899,3 +899,52 @@ code {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* ---------- Phase 15 : mise en forme du texte ---------- */
+.barre-mise-en-forme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.bouton-format {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+}
+
+.bouton-format[aria-pressed='true'] {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.format-gras {
+  font-weight: 700;
+}
+
+.format-italique {
+  font-style: italic;
+}
+
+.format-souligne {
+  text-decoration: underline;
+}
+
+.format-barre {
+  text-decoration: line-through;
+}
+
+.champ-texte-riche {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.champ-texte-riche textarea {
+  width: 100%;
+  resize: vertical;
+}

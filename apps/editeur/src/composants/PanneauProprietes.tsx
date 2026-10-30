@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 import { NOMS_COULEURS } from '@plateforme/noyau';
 import { EditeurListe, EditeurTableau } from './EditeursDonnees';
 import { ChampImage, EditeurCadrage } from './EditeursImage';
+import { BarreMiseEnForme, ChampTexteRiche } from './EditeursTexte';
 import { versListe } from '../outils-donnees';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
@@ -58,7 +59,9 @@ export function PanneauProprietes({
       ) : (
         // Phase 10 : les propriétés d'un même GROUPE (« Taille et fond ») sont réunies.
         groupes(definition.proprietes.filter((p) => !editeesParTableau.has(p.nom))).map(([groupe, liste]) => {
-          const champs = liste.map((p) =>
+          // Phase 15 : les booléens qui déclarent un `bouton` forment une barre d'outils (G I S ab).
+          const bascules = liste.filter((p) => p.type === 'booleen' && p.bouton !== undefined);
+          const champs = liste.filter((p) => !bascules.includes(p)).map((p) =>
             p.type === 'texte' && p.presentation === 'tableau' && p.source !== undefined ? (
               <div key={`${noeud.id}/${p.nom}`} className="champ champ-tableau">
                 <span className="libelle-champ">{p.libelle}</span>
@@ -89,6 +92,9 @@ export function PanneauProprietes({
           ) : (
             <fieldset key={groupe} className="groupe-proprietes">
               <legend>{groupe}</legend>
+              {bascules.length > 0 && (
+                <BarreMiseEnForme libelle={groupe} proprietes={bascules} valeurs={noeud.proprietes} onModifier={(nom, v) => onModifier(nom, v)} />
+              )}
               {cadre && (
                 <EditeurCadrage
                   key={`${noeud.id}/cadrage`}
@@ -138,6 +144,7 @@ export function PanneauProprietes({
 /** L'aide affichée sous chaque groupe de propriétés. */
 const INDICES_GROUPES: Readonly<Record<string, string>> = {
   'Taille et fond': 'Taille : 0 = automatique. Tire aussi les poignées du cadre dans le canevas.',
+  'Mise en forme du texte': 'S’applique à tout le texte de l’élément. Police, taille, interligne : 0 ou « défaut » = le style du composant.',
   Cadrage: 'Clique ou glisse dans l’image pour choisir le point qui reste visible ; le zoom agrandit autour de ce point. L’image elle-même n’est pas modifiée.',
 };
 
@@ -168,6 +175,8 @@ function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) 
               </option>
             ))}
           </select>
+        ) : definition.presentation === 'texte-riche' ? (
+          <ChampTexteRiche id={id} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
         ) : definition.presentation === 'image' ? (
           <ChampImage
             id={id}
