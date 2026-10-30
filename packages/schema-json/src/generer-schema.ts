@@ -10,7 +10,7 @@
 // noyau vérifie) : la clé d'un nœud égale à son id, l'existence de la racine, la
 // cohérence parentId / enfants, l'absence de cycle. Voir la théorie de la phase 3.
 // Le format IMBRIQUÉ (en bas du fichier) fait disparaître ces limites (phase 4).
-import { enfantPermis, racinePermise } from '@plateforme/noyau';
+import { enfantPermis, MOTIF_COULEUR, NOMS_COULEURS, racinePermise, VERSION_METAMODELE } from '@plateforme/noyau';
 import type { Catalogue, DefinitionComposant, DefinitionPropriete } from '@plateforme/noyau';
 import { FORMAT_IMBRIQUE } from '@plateforme/format-imbrique';
 
@@ -27,6 +27,13 @@ function schemaPropriete(p: DefinitionPropriete): SchemaJson {
       // Phase 8 : une forme imposée (chemin d'une page) est une contrainte LOCALE : exprimable.
       // L'unicité (`unique`), elle, compare des nœuds entre eux : non exprimable (R10).
       return { type: 'string', ...(p.motif === undefined ? {} : { pattern: p.motif }), ...commun };
+    case 'couleur':
+      // Phase 10 : un nom de la palette, une couleur libre #rrggbb, ou « aucun » pour un fond. Locale : exprimable.
+      return {
+        type: 'string',
+        anyOf: [{ enum: [...(p.aucunPermis === true ? ['aucun'] : []), ...NOMS_COULEURS] }, { pattern: MOTIF_COULEUR }],
+        ...commun,
+      };
     case 'reference':
       // Phase 8 : l'existence du nœud visé est une règle RÉFÉRENTIELLE (R9) : non exprimable.
       return { type: 'string', description: `Identifiant d’un nœud ${p.cible}, ou "" (aucun).`, ...commun };
@@ -123,7 +130,7 @@ export function genererSchemaJson(catalogue: Catalogue): SchemaJson {
     required: ['versionMetamodele', 'racineId', 'noeuds'],
     additionalProperties: false,
     properties: {
-      versionMetamodele: { const: 1 },
+      versionMetamodele: { const: VERSION_METAMODELE },
       racineId: { type: 'string', description: 'Identifiant du nœud racine.' },
       noeuds: {
         type: 'object',
@@ -192,7 +199,7 @@ export function genererSchemaImbrique(catalogue: Catalogue): SchemaJson {
     additionalProperties: false,
     properties: {
       format: { const: FORMAT_IMBRIQUE },
-      versionMetamodele: { const: 1 },
+      versionMetamodele: { const: VERSION_METAMODELE },
       racine: { $ref: '#/$defs/Racine' },
     },
     $defs: {

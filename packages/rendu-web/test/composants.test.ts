@@ -41,12 +41,19 @@ describe('conteneurs', () => {
     expect(decrire('Bouton', {}, 'Conteneur').style['position']).toBeUndefined();
   });
 
-  it('phase 7 : taille du cadre dans une Zone libre (0 = taille naturelle)', () => {
-    expect(decrire('Bouton', { x: 1, y: 2, largeurCadre: 200, hauteurCadre: 60 }, 'ZoneLibre').style).toMatchObject({ width: '200px', height: '60px' });
-    const naturel = decrire('Bouton', { x: 1, y: 2 }, 'ZoneLibre').style;
+  it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {
+    expect(decrire('Bouton', { largeur: 200, hauteur: 60, fond: '#ffcc00' }, 'Conteneur').style).toMatchObject({ width: '200px', height: '60px', backgroundColor: '#ffcc00' });
+    expect(decrire('Texte', { fond: 'primaire' }).style['backgroundColor']).toBe('#2f6fde'); // un nom de la palette
+    const naturel = decrire('Bouton', {}).style;
     expect(naturel['height']).toBeUndefined();
-    // Le cadre remplace la largeur propre de l'élément (une Image de 240 px devient 320 px).
-    expect(decrire('Image', { largeurCadre: 320 }, 'ZoneLibre').style['width']).toBe('320px');
+    expect(naturel['width']).toBeUndefined();
+    // Un conteneur : hauteur MINIMALE (le contenu peut l'agrandir).
+    expect(decrire('Conteneur', { hauteur: 120 }).style).toMatchObject({ minHeight: '120px' });
+    // Image : la largeur choisie remplace « toute la place » ; 0 = toute la place.
+    expect(decrire('Image', { largeur: 320 }).style['width']).toBe('320px');
+    expect(decrire('Image', { largeur: 0 }).style['width']).toBe('100%');
+    // Une Zone libre a 480 px de hauteur minimale par défaut.
+    expect(decrire('ZoneLibre').style['minHeight']).toBe('480px');
   });
 
   it('Grille : n colonnes égales', () => {

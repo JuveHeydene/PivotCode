@@ -39,12 +39,16 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
   const arbre =
     pageId === undefined ? arbreWeb(document, catalogue, { inconnu: 'remplacer' }) : arbreWebPage(document, catalogue, pageId, { inconnu: 'remplacer' });
   const conteneur = useRef<HTMLDivElement>(null);
-  // Le cadre de redimensionnement apparaît si le PARENT de la sélection lui attache
-  // une taille de cadre (lu dans le catalogue : aucun nom de composant ici).
+  // Phase 10 : le cadre de redimensionnement apparaît pour TOUT élément qui a les
+  // propriétés communes largeur et hauteur (lu dans le catalogue), sauf la racine
+  // affichée (la page, ou le document d'une seule page).
   const selection = selectionId === null ? undefined : trouverNoeud(document, selectionId);
-  const parent = selection?.parentId ? trouverNoeud(document, selection.parentId) : undefined;
+  const racineAffichee = pageId ?? document.racineId;
   const redimensionnable =
-    parent !== undefined && catalogue.proprietesAttachees(parent.composant).some((p) => p.nom === 'largeurCadre');
+    selection !== undefined &&
+    selection.id !== racineAffichee &&
+    catalogue.trouverPropriete(selection.composant, 'largeur') !== undefined &&
+    catalogue.trouverPropriete(selection.composant, 'hauteur') !== undefined;
   return (
     <div
       ref={conteneur}

@@ -11,6 +11,7 @@ import { enfantPermis, racinePermise, verifierValeur } from './composant';
 import type { ErreurModele } from './erreur';
 import { erreur } from './erreur';
 import type { DocumentPivot, Noeud, NoeudId } from './noeud';
+import { VERSION_METAMODELE } from './migration';
 
 // --- Gardes de type : permettent à TypeScript d'affiner `unknown`. ---
 
@@ -30,14 +31,14 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
   // R1 — forme générale. Sans elle, les autres règles n'ont pas de sens.
   if (
     !estObjet(candidat) ||
-    candidat['versionMetamodele'] !== 1 ||
+    candidat['versionMetamodele'] !== VERSION_METAMODELE ||
     !estTexte(candidat['racineId']) ||
     !estObjet(candidat['noeuds'])
   ) {
     return [
       erreur(
         'FORME_INVALIDE',
-        'Le document doit être un objet { versionMetamodele: 1, racineId: texte, noeuds: objet }.',
+        `Le document doit être un objet { versionMetamodele: ${VERSION_METAMODELE}, racineId: texte, noeuds: objet }.`,
       ),
     ];
   }
@@ -262,5 +263,5 @@ export function copierDocumentValide(candidat: unknown): DocumentPivot {
       },
     ]),
   );
-  return { versionMetamodele: 1, racineId: source.racineId, noeuds };
+  return { versionMetamodele: 2, racineId: source.racineId, noeuds };
 }

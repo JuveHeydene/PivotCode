@@ -48,7 +48,7 @@ describe('Catalogue — propriétés attachées (phase 5)', () => {
   const catalogue = new Catalogue(composantsDeBase);
 
   it('la Zone libre attache x et y à ses enfants', () => {
-    expect(catalogue.proprietesAttachees('ZoneLibre').map((p) => p.nom)).toEqual(['x', 'y', 'largeurCadre', 'hauteurCadre']);
+    expect(catalogue.proprietesAttachees('ZoneLibre').map((p) => p.nom)).toEqual(['x', 'y']);
     expect(catalogue.proprietesAttachees('Conteneur')).toEqual([]);
     expect(catalogue.estNomAttache('x')).toBe(true);
     expect(catalogue.estNomAttache('libelle')).toBe(false);

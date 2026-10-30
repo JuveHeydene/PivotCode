@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 9**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 10**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -105,10 +105,10 @@
 | D97 | Grille de 8 px : réglage de l'éditeur (bouton), inversé par Alt | ✅ En vigueur | idem |
 | D98 | Flèches : 1 px ; Maj : 8 px | ✅ En vigueur | idem |
 | D99 | Le résumé de l'arbre ignore les adresses | ✅ En vigueur | idem |
-| D100 | Taille du cadre : propriétés attachées `largeurCadre`, `hauteurCadre` (0 = naturelle) | ✅ En vigueur | [phase 7 › 01](../07-phase-7-redimensionnement/01-conception-et-decisions.md) |
+| D100 | Taille du cadre : propriétés attachées `largeurCadre`, `hauteurCadre` (0 = naturelle) | 🔁 **Révisée en phase 10 par D121, D124** : taille commune `largeur` / `hauteur`, migration | [phase 7 › 01](../07-phase-7-redimensionnement/01-conception-et-decisions.md) |
 | D101 | Commande `modifier-proprietes` (plusieurs propriétés, une étape) | ✅ En vigueur | idem |
 | D102 | Redimensionnement : calque, Pointer Events, aperçu direct puis une commande | ✅ En vigueur | idem |
-| D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | ✅ En vigueur | idem |
+| D103 | Pas de cadre hors zone libre ; pas de poignées gauche / haut (pour l'instant) | 🔁 **Révisée en phase 10 par D125** : cadre pour tout élément (pas encore de poignées gauche / haut) | idem |
 | D104 | Une page est un nœud : Application racine, Pages enfants ; aucune migration | ✅ En vigueur | [phase 8 › 04](../08-phase-8-pages-et-navigation/04-decisions.md) |
 | D105 | Règles d'imbrication (`enfantsPermis`, `parentsPermis`) ; R3 bis, R6 bis | ✅ En vigueur | idem |
 | D106 | Type de propriété référence ; R9 | ✅ En vigueur | idem |
@@ -126,3 +126,9 @@
 | D118 | Valeurs par défaut de la palette dans le catalogue | ✅ En vigueur | idem |
 | D119 | Thème transmis par le contexte de rendu (`Lecteur.couleur`) | ✅ En vigueur | idem |
 | D120 | « 🎨 Thème » et sélecteur de couleur | ✅ En vigueur | idem |
+| D121 | Propriétés communes : largeur, hauteur, fond | ✅ En vigueur | [phase 10 › 01](../10-phase-10-proprietes-communes/01-conception-et-decisions.md) |
+| D122 | Type couleur : palette ou #rrggbb | ✅ En vigueur | idem |
+| D123 | `styleCommun`, appliqué après la règle | ✅ En vigueur | idem |
+| D124 | Version 2 du métamodèle et migration v1 → v2 | ✅ En vigueur | idem |
+| D125 | Redimensionner tout élément | ✅ En vigueur | idem |
+| D126 | Panneau : groupes et champ couleur | ✅ En vigueur | idem |

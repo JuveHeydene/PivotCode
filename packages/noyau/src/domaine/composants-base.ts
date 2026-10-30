@@ -1,3 +1,4 @@
+import { NOMS_COULEURS } from './composant';
 import type { DefinitionComposant, DefinitionPropriete } from './composant';
 
 // Ajouter un composant = ajouter une entrée ici. La palette, le panneau de
@@ -5,13 +6,17 @@ import type { DefinitionComposant, DefinitionPropriete } from './composant';
 // Pour qu'il s'affiche, il faut aussi une règle de rendu dans @plateforme/rendu-web.
 //
 // Phase 2 : propriétés de mise en page et de style, toutes FACULTATIVES pour
-// que les documents de la phase 1 restent valides (versionMetamodele = 1).
+// que les documents de la phase 1 restent valides (versionMetamodele = 1 à l'époque).
 // Phase 5 : 20 composants de plus, rangés par rubrique ; les propriétés
 // obligatoires des nouveaux composants ont toutes une valeur par défaut, et les
 // anciens composants n'ont rien perdu : les documents existants restent valides.
 
-/** Noms des couleurs de la palette. Le modèle ne contient que ces NOMS (D36). */
-export const COULEURS = ['primaire', 'secondaire', 'succes', 'danger', 'neutre', 'gris', 'clair', 'blanc'] as const;
+// Phase 10 : la version 2 du métamodèle. Chaque composant (sauf l'Application) a
+// trois propriétés COMMUNES : largeur, hauteur et couleur de fond (voir `communes`).
+// Une couleur est un nom de la palette OU une couleur libre (type 'couleur').
+
+/** Noms des couleurs de la palette. Le modèle contient ces NOMS, ou une couleur libre #rrggbb. */
+export const COULEURS = NOMS_COULEURS;
 
 /**
  * Phase 9 : les valeurs PAR DÉFAUT de la palette. Elles étaient dans rendu-web
@@ -54,8 +59,6 @@ const theme: readonly DefinitionPropriete[] = COULEURS.map((nom) => ({
   obligatoire: false,
 }));
 
-/** Couleurs « d'accent », lisibles en texte blanc sur fond coloré. */
-const COULEURS_ACCENT = ['primaire', 'secondaire', 'succes', 'danger', 'neutre'] as const;
 
 /** Les noms d'icônes disponibles (les dessins sont dans @plateforme/rendu-web). */
 export const ICONES = [
@@ -86,14 +89,6 @@ const marge: DefinitionPropriete = {
   obligatoire: false,
 };
 
-const fond: DefinitionPropriete = {
-  nom: 'fond',
-  libelle: 'Fond',
-  type: 'choix',
-  choix: ['aucun', ...COULEURS],
-  defaut: 'aucun',
-  obligatoire: false,
-};
 
 const bordure: DefinitionPropriete = { nom: 'bordure', libelle: 'Bordure', type: 'booleen', defaut: false, obligatoire: false };
 const arrondi: DefinitionPropriete = { nom: 'arrondi', libelle: 'Arrondi (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false };
@@ -117,11 +112,10 @@ const margeInterne = (defaut: number): DefinitionPropriete => ({
   obligatoire: false,
 });
 
-const couleur = (defaut: string, choix: readonly string[] = COULEURS): DefinitionPropriete => ({
+const couleur = (defaut: string): DefinitionPropriete => ({
   nom: 'couleur',
   libelle: 'Couleur',
-  type: 'choix',
-  choix,
+  type: 'couleur',
   defaut,
   obligatoire: false,
 });
@@ -169,14 +163,13 @@ const selection: DefinitionPropriete = {
 };
 
 /**
- * Position et taille d'un enfant dans une Zone libre : propriétés ATTACHÉES
- * (voir composant.ts). Phase 7 : la taille du CADRE, 0 = taille naturelle.
+ * Position d'un enfant dans une Zone libre (ou une Page) : propriétés ATTACHÉES
+ * (voir composant.ts). Phase 7 : la taille du cadre y était aussi attachée ; en
+ * phase 10, la taille devient COMMUNE à tous les éléments (migration v1 → v2).
  */
 const positions: readonly DefinitionPropriete[] = [
   { nom: 'x', libelle: 'Position X (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
   { nom: 'y', libelle: 'Position Y (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
-  { nom: 'largeurCadre', libelle: 'Largeur (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
-  { nom: 'hauteurCadre', libelle: 'Hauteur (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false },
 ];
 
 /** Phase 8 : une RÉFÉRENCE vers une page de l'application ('' = aucune). */
@@ -197,7 +190,7 @@ export const IMAGE_PAR_DEFAUT =
       '<circle cx="80" cy="56" r="18" fill="#c4c9d2"/><path d="M20 140 90 80l40 36 30-24 60 48z" fill="#c4c9d2"/></svg>',
   );
 
-export const composantsDeBase: readonly DefinitionComposant[] = [
+const definitionsPropres: readonly DefinitionComposant[] = [
   // ======================= Conteneurs =======================
   {
     nom: 'Conteneur',
@@ -231,7 +224,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
         obligatoire: false,
       },
       margeInterne(8),
-      fond,
       bordure,
       arrondi,
       marge,
@@ -249,8 +241,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
     categorie: 'conteneurs',
     accepteEnfants: true,
     proprietes: [
-      { nom: 'hauteur', libelle: 'Hauteur minimale (px)', type: 'nombre', defaut: 480, min: 40, obligatoire: false },
-      fond,
       bordure,
       arrondi,
       marge,
@@ -266,7 +256,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'colonnes', libelle: 'Nombre de colonnes', type: 'nombre', defaut: 3, min: 1, max: 12, obligatoire: false },
       espacement(12),
       margeInterne(0),
-      fond,
       marge,
     ],
   },
@@ -279,7 +268,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'titre', libelle: 'Titre (facultatif)', type: 'texte', defaut: 'Nouvelle section', obligatoire: false },
       espacement(12),
       margeInterne(24),
-      fond,
       bordure,
       arrondi,
       marge,
@@ -447,7 +435,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
         defaut: 'principal',
         obligatoire: false,
       },
-      couleur('primaire', COULEURS_ACCENT),
+      couleur('primaire'),
       pleineLargeur(false),
       desactive,
       versPage('Aller à la page (au clic)'),
@@ -477,8 +465,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
     proprietes: [
       { nom: 'source', libelle: 'Adresse de l’image (URL)', type: 'texte', defaut: IMAGE_PAR_DEFAUT, obligatoire: true },
       { nom: 'description', libelle: 'Description (texte alternatif)', type: 'texte', defaut: 'Image', obligatoire: true },
-      { nom: 'largeur', libelle: 'Largeur (px, 0 = toute la place)', type: 'nombre', defaut: 240, min: 0, obligatoire: false },
-      { nom: 'hauteur', libelle: 'Hauteur (px)', type: 'nombre', defaut: 160, min: 0, obligatoire: false },
       {
         nom: 'ajustement',
         libelle: 'Ajustement',
@@ -537,7 +523,6 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'titre', libelle: 'Titre (facultatif)', type: 'texte', defaut: 'Titre de la carte', obligatoire: false },
       espacement(8),
       margeInterne(16),
-      { ...fond, defaut: 'blanc' },
       { nom: 'ombre', libelle: 'Ombre', type: 'booleen', defaut: true, obligatoire: false },
       { ...arrondi, defaut: 10 },
       marge,
@@ -550,7 +535,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
     accepteEnfants: false,
     proprietes: [
       { nom: 'texte', libelle: 'Texte', type: 'texte', defaut: 'Nouveau', obligatoire: true },
-      couleur('primaire', COULEURS_ACCENT),
+      couleur('primaire'),
       {
         nom: 'variante',
         libelle: 'Variante',
@@ -571,7 +556,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
       { nom: 'initiales', libelle: 'Initiales', type: 'texte', defaut: 'AB', obligatoire: true },
       { nom: 'image', libelle: 'Photo (URL, facultative)', type: 'texte', defaut: '', obligatoire: false },
       { nom: 'taille', libelle: 'Taille (px)', type: 'nombre', defaut: 48, min: 16, max: 256, obligatoire: false },
-      couleur('primaire', COULEURS_ACCENT),
+      couleur('primaire'),
       marge,
     ],
   },
@@ -595,8 +580,7 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
     accepteEnfants: false,
     proprietes: [
       { nom: 'valeur', libelle: 'Avancement (%)', type: 'nombre', defaut: 60, min: 0, max: 100, obligatoire: true },
-      couleur('primaire', COULEURS_ACCENT),
-      { nom: 'hauteur', libelle: 'Épaisseur (px)', type: 'nombre', defaut: 8, min: 2, max: 40, obligatoire: false },
+      couleur('primaire'),
       { nom: 'description', libelle: 'Description (lecteurs d’écran)', type: 'texte', defaut: 'Progression', obligatoire: false },
       marge,
     ],
@@ -629,11 +613,38 @@ export const composantsDeBase: readonly DefinitionComposant[] = [
         motif: '^/[a-z0-9/-]*$',
         unique: true,
       },
-      { nom: 'hauteur', libelle: 'Hauteur minimale (px)', type: 'nombre', defaut: 480, min: 40, obligatoire: false },
-      fond,
     ],
     parentsPermis: ['Application'], // une page n'existe que dans une application
     // Une page place ses enfants librement, comme une Zone libre.
     proprietesEnfants: positions,
   },
 ];
+
+/**
+ * Phase 10 : les trois propriétés COMMUNES, avec leurs valeurs par défaut.
+ * 0 = taille naturelle (largeur, hauteur) ; « aucun » = pas de fond.
+ * Pour un composant qui contient d'autres éléments, la hauteur est une hauteur
+ * MINIMALE (le contenu peut l'agrandir) ; pour les autres, une hauteur fixe.
+ */
+function communes(defauts: { largeur?: number; hauteur?: number; fond?: string } = {}): DefinitionPropriete[] {
+  const groupe = 'Taille et fond';
+  return [
+    { nom: 'largeur', libelle: 'Largeur (px)', type: 'nombre', defaut: defauts.largeur ?? 0, min: 0, obligatoire: false, groupe },
+    { nom: 'hauteur', libelle: 'Hauteur (px)', type: 'nombre', defaut: defauts.hauteur ?? 0, min: 0, obligatoire: false, groupe },
+    { nom: 'fond', libelle: 'Couleur de fond', type: 'couleur', aucunPermis: true, defaut: defauts.fond ?? 'aucun', obligatoire: false, groupe },
+  ];
+}
+
+/** Valeurs par défaut des propriétés communes qui diffèrent selon le composant. */
+const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string }>> = {
+  ZoneLibre: { hauteur: 480 },
+  Page: { hauteur: 480 },
+  Image: { largeur: 240, hauteur: 160 }, // Image : largeur 0 = toute la place (règle de rendu)
+  Carte: { fond: 'blanc' },
+  BarreProgression: { hauteur: 8 }, // l'épaisseur de la barre
+};
+
+/** Le catalogue de base : chaque composant visible reçoit les propriétés communes. */
+export const composantsDeBase: readonly DefinitionComposant[] = definitionsPropres.map((d) =>
+  d.nom === 'Application' ? d : { ...d, proprietes: [...d.proprietes, ...communes(DEFAUTS_COMMUNS[d.nom])] },
+);

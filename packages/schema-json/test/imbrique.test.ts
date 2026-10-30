@@ -151,7 +151,7 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
   const INEXPRIMABLES = new Set(['IDENTIFIANT_DEJA_UTILISE', 'REFERENCE_INVALIDE', 'VALEUR_EN_DOUBLE']);
 
   it('schéma accepte ⇒ import accepte (sauf identifiant en double) ; import refuse ⇒ schéma refuse (idem)', () => {
-    const compte = { lesDeuxRefusent: 0, lesDeuxAcceptent: 0, seulementIdDouble: 0, contradiction: 0 };
+    const compte = { lesDeuxRefusent: 0, lesDeuxAcceptent: 0, seulementIdDouble: 0, migreParImport: 0, contradiction: 0 };
     fc.assert(
       fc.property(fc.array(corruption, { minLength: 1, maxLength: 4 }), (corruptions) => {
         // Phase 5 : la vitrine (23 composants, dont une Zone libre).
@@ -172,9 +172,12 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
         if (accepte && codes.length === 0) compte.lesDeuxAcceptent++;
         else if (!accepte && codes.length > 0) compte.lesDeuxRefusent++;
         else if (accepte && inexprimable) compte.seulementIdDouble++;
+        else if (!accepte && codes.length === 0 && d.versionMetamodele === 1) compte.migreParImport++;
         else compte.contradiction++;
         expect(accepte && codes.length > 0 && !inexprimable).toBe(false);
-        expect(!accepte && codes.length === 0).toBe(false);
+        // Phase 10 : l'import MIGRE un document de la version 1, que le schéma (version 2) refuse :
+        // c'est la seule tolérance permise ici (strict dans ce qu'on produit, tolérant dans ce qu'on accepte).
+        expect(!accepte && codes.length === 0 && d.versionMetamodele !== 1).toBe(false);
       }),
       { numRuns: 1000 },
     );
@@ -189,7 +192,7 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
 describe('phase 5 : propriétés attachées dans le format IMBRIQUÉ (exactes)', () => {
   const doc = (parent: string) => ({
     format: 'pivot-imbrique',
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racine: { composant: parent, proprietes: {}, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 4 } }] },
   });
 
@@ -221,7 +224,7 @@ describe('phase 8 : pages, imbrication, références, unicité (format IMBRIQUÉ
     d.racine.enfants!.push({ composant: 'Texte', proprietes: { contenu: 'x' } } as N);
     expect(schemaImbriqueAccepte(d)).toBe(false);
     expect(codesImport(d)).toContain('ENFANT_NON_PERMIS');
-    const pageRacine = { format: 'pivot-imbrique', versionMetamodele: 1, racine: { composant: 'Page', proprietes: { titre: 'A', chemin: '/' } } };
+    const pageRacine = { format: 'pivot-imbrique', versionMetamodele: 2, racine: { composant: 'Page', proprietes: { titre: 'A', chemin: '/' } } };
     expect(schemaImbriqueAccepte(pageRacine)).toBe(false);
     expect(codesImport(pageRacine)).toEqual(['RACINE_NON_PERMISE']);
   });

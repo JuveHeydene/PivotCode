@@ -2,6 +2,7 @@
 // « libellé ». Il lit la DefinitionComposant du nœud et choisit un champ
 // selon le `type` de chaque DefinitionPropriete.
 import { useId, useState } from 'react';
+import { NOMS_COULEURS } from '@plateforme/noyau';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
 type Props = {
@@ -34,9 +35,21 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, sup
       {definition === undefined ? (
         <p>Composant absent du catalogue.</p>
       ) : (
-        definition.proprietes.map((p) => (
-          <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} cibles={cibles} onModifier={(v) => onModifier(p.nom, v)} />
-        ))
+        // Phase 10 : les propriétés d'un même GROUPE (« Taille et fond ») sont réunies.
+        groupes(definition.proprietes).map(([groupe, liste]) => {
+          const champs = liste.map((p) => (
+            <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} cibles={cibles} onModifier={(v) => onModifier(p.nom, v)} />
+          ));
+          return groupe === '' ? (
+            champs
+          ) : (
+            <fieldset key={groupe} className="groupe-proprietes">
+              <legend>{groupe}</legend>
+              {champs}
+              <p className="indice">Taille : 0 = automatique. Tire aussi les poignées du cadre dans le canevas.</p>
+            </fieldset>
+          );
+        })
       )}
       {attachees !== undefined && attachees.proprietes.length > 0 && (
         <fieldset className="proprietes-attachees">
@@ -96,6 +109,9 @@ function Champ({ definition, valeur, cibles, onModifier }: PropsChamp) {
       break;
     case 'booleen':
       champ = <input id={id} type="checkbox" checked={valeur === true} onChange={(e) => onModifier(e.target.checked)} />;
+      break;
+    case 'couleur':
+      champ = <ChampCouleur id={id} valeur={typeof valeur === 'string' ? valeur : definition.defaut} aucun={definition.aucunPermis === true} onModifier={onModifier} />;
       break;
     case 'reference':
       // Phase 8 : une liste des nœuds visables (les pages), et « (aucune) ».
@@ -187,5 +203,43 @@ function ChampTexte({ id, multiligne, valeur, onModifier }: { id: string; multil
     <textarea id={id} rows={4} value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
   ) : (
     <input id={id} type="text" value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
+  );
+}
+
+/** Les propriétés rangées par groupe, dans l'ordre : d'abord celles sans groupe. */
+function groupes(proprietes: readonly DefinitionPropriete[]): [string, DefinitionPropriete[]][] {
+  const ordre = new Map<string, DefinitionPropriete[]>([['', []]]);
+  for (const p of proprietes) {
+    const g = p.groupe ?? '';
+    if (!ordre.has(g)) ordre.set(g, []);
+    ordre.get(g)!.push(p);
+  }
+  return [...ordre.entries()].filter(([, liste]) => liste.length > 0);
+}
+
+/**
+ * Phase 10 : une COULEUR. Une liste propose les couleurs de la palette (qui suivent
+ * le thème de l'application) et « Personnalisée… » ; une couleur personnalisée se
+ * choisit avec le sélecteur du navigateur et s'enregistre en #rrggbb.
+ */
+function ChampCouleur({ id, valeur, aucun, onModifier }: { id: string; valeur: string; aucun: boolean; onModifier: (v: string) => void }) {
+  const libre = valeur.startsWith('#');
+  return (
+    <span className="champ-couleur">
+      <select
+        id={id}
+        value={libre ? 'personnalisee' : valeur}
+        onChange={(e) => onModifier(e.target.value === 'personnalisee' ? '#ffcc00' : e.target.value)}
+      >
+        {aucun && <option value="aucun">aucun</option>}
+        {NOMS_COULEURS.map((c) => (
+          <option key={c} value={c}>
+            {c}
+          </option>
+        ))}
+        <option value="personnalisee">Personnalisée…</option>
+      </select>
+      {libre && <input type="color" aria-label="Couleur personnalisée" value={valeur.toLowerCase()} onChange={(e) => onModifier(e.target.value)} />}
+    </span>
   );
 }

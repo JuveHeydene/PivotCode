@@ -4,6 +4,7 @@ import type { Catalogue, DefinitionComposant } from '../domaine/composant';
 import { creerDocumentInitial } from '../domaine/document-initial';
 import { erreur } from '../domaine/erreur';
 import type { DocumentPivot } from '../domaine/noeud';
+import { migrerDocument } from '../domaine/migration';
 import { copierDocumentValide, validerDocument } from '../domaine/validation';
 import type { DepotDocument } from './ports/depot-document';
 import type { GenerateurIdentifiants } from './ports/generateur-identifiants';
@@ -36,7 +37,8 @@ export class EditeurApplicatif implements ServiceEditeur {
     this.#identifiants = identifiants;
     this.#depot = depot;
 
-    const charge = depot.charger();
+    // Phase 10 : un document enregistré par une version précédente est migré.
+    const charge = migrerDocument(depot.charger());
     if (charge !== null && validerDocument(charge, catalogue).length === 0) {
       this.#document = copierDocumentValide(charge);
     } else {

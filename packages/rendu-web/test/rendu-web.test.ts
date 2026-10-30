@@ -81,7 +81,7 @@ describe('arbreWeb', () => {
   });
 
   const avecInconnu: DocumentPivot = {
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: 'r',
     noeuds: {
       r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['x'] },

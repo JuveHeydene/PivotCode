@@ -624,3 +624,22 @@ code {
   border-radius: 4px;
   background: var(--surface);
 }
+
+/* Phase 10 : groupe « Taille et fond » du panneau */
+.groupe-proprietes {
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 6px 10px 8px;
+  margin: 4px 0 0;
+}
+
+.groupe-proprietes legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.groupe-proprietes .indice {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+}

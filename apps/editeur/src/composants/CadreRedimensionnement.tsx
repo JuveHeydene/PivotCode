@@ -1,7 +1,8 @@
-// Phase 7 : le CADRE DE REDIMENSIONNEMENT d'un élément sélectionné dans une zone libre.
+// Phase 7 : le CADRE DE REDIMENSIONNEMENT de l'élément sélectionné. Phase 10 : pour
+// N'IMPORTE QUEL élément (la taille est une propriété commune), pas seulement en zone libre.
 // Trois poignées (bord droit, bord bas, coin) qu'on tire à la souris. Pendant le
 // geste, seul l'affichage change (aperçu immédiat) ; au lâcher, UNE commande
-// `modifier-proprietes` enregistre largeurCadre / hauteurCadre (un seul Ctrl+Z).
+// `modifier-proprietes` enregistre largeur / hauteur (un seul Ctrl+Z).
 //
 // Le cadre est dessiné PAR-DESSUS le canevas (calque absolu), et non dans
 // l'élément : une <img> ou un <input> ne peuvent pas contenir d'autres éléments.
@@ -99,8 +100,8 @@ export function CadreRedimensionnement({ conteneur, id, grille, onRedimensionner
     geste.current = null;
     if (g?.resultat === undefined) return;
     const valeurs: Record<string, ValeurPropriete> = {};
-    if (g.sens !== 's') valeurs['largeurCadre'] = g.resultat.largeur;
-    if (g.sens !== 'e') valeurs['hauteurCadre'] = g.resultat.hauteur;
+    if (g.sens !== 's') valeurs['largeur'] = g.resultat.largeur;
+    if (g.sens !== 'e') valeurs['hauteur'] = g.resultat.hauteur;
     onRedimensionner(id, valeurs);
   }
 

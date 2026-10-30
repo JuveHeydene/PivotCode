@@ -397,12 +397,12 @@ try {
     const apres = await dansCanevas(id).boundingBox();
     verifier(Math.round(apres.width - avant.width) === 80 && Math.round(apres.height - avant.height) === 30, `taille à l’écran : +${Math.round(apres.width - avant.width)}, +${Math.round(apres.height - avant.height)}`);
     const p = (await json()).noeuds[id].proprietes;
-    verifier(p.largeurCadre === Math.round(avant.width) + 80 && p.hauteurCadre === Math.round(avant.height) + 30, `modèle : ${p.largeurCadre} × ${p.hauteurCadre}`);
+    verifier(p.largeur === Math.round(avant.width) + 80 && p.hauteur === Math.round(avant.height) + 30, `modèle : ${p.largeur} × ${p.hauteur}`);
     await capture('27-p7-redimensionnement');
     await page.locator('.barre h1').click();
     await page.keyboard.press('Control+z');
     const q = (await json()).noeuds[id].proprietes;
-    verifier(q.largeurCadre === undefined && q.hauteurCadre === undefined, 'un seul Ctrl+Z annule largeur ET hauteur');
+    verifier(!q.largeur && !q.hauteur, 'un seul Ctrl+Z annule largeur ET hauteur');
   });
 
   await scenario('P7-2 Tirer le bord droit : seule la largeur change', async () => {
@@ -414,7 +414,7 @@ try {
     const apres = await dansCanevas(id).boundingBox();
     verifier(Math.round(apres.width - avant.width) === 57 && Math.round(apres.height) === Math.round(avant.height), 'largeur +57, hauteur inchangée');
     const p = (await json()).noeuds[id].proprietes;
-    verifier(p.hauteurCadre === undefined, 'aucune hauteur enregistrée');
+    verifier(!p.hauteur, 'aucune hauteur choisie (0 = automatique)');
   });
 
   // --- Phase 8 : plusieurs pages et navigation ---
@@ -489,6 +489,26 @@ try {
     verifier((await fondDu('a-bouton')) === 'rgb(157, 23, 77)', 'Ctrl+Z rend le thème d’avant');
   });
 
+  // --- Phase 10 : propriétés communes (taille, fond) pour TOUS les éléments ---
+  await scenario('P10-1 Redimensionner un bouton EN FLUX (dans une ligne) à la souris, puis au clavier', async () => {
+    await chargerExemple();
+    await dansCanevas('b1').click();
+    const avant = await dansCanevas('b1').boundingBox();
+    await tirerPoignee('se', 60, 20);
+    const apres = await dansCanevas('b1').boundingBox();
+    verifier(Math.round(apres.width - avant.width) === 60 && Math.round(apres.height - avant.height) === 20, `+60 × +20 à l’écran, reçu +${Math.round(apres.width - avant.width)} × +${Math.round(apres.height - avant.height)}`);
+    await page.getByLabel('Largeur (px)').fill('200');
+    verifier(Math.round((await dansCanevas('b1').boundingBox()).width) === 200, 'largeur saisie : 200 px');
+  });
+
+  await scenario('P10-2 Une couleur de fond libre sur un texte', async () => {
+    await dansCanevas('t1').click();
+    await page.getByLabel('Couleur de fond').selectOption({ label: 'Personnalisée…' });
+    await page.getByLabel('Couleur personnalisée').fill('#ffcc00');
+    verifier((await dansCanevas('t1').evaluate((e) => getComputedStyle(e).backgroundColor)) === 'rgb(255, 204, 0)', 'fond jaune');
+    await capture('34-p10-taille-et-fond');
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 
@@ -515,7 +535,7 @@ try {
       JSON.stringify(
         {
           format: 'pivot-imbrique',
-          versionMetamodele: 1,
+          versionMetamodele: 2,
           racine: {
             composant: 'Conteneur',
             proprietes: { direction: 'colonne', espacement: 12 },

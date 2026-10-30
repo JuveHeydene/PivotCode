@@ -20,7 +20,8 @@ describe('le schéma lui-même', () => {
     const bouton = (schema['$defs'] as Record<string, { properties: { proprietes: { properties: Record<string, unknown>; required: string[] } } }>)['Bouton']!;
     const p = bouton.properties.proprietes;
     expect(p.properties['libelle']).toEqual({ type: 'string', title: 'Libellé', default: 'Bouton' });
-    expect(p.properties['couleur']).toMatchObject({ type: 'string', enum: ['primaire', 'secondaire', 'succes', 'danger', 'neutre'] });
+    // Phase 10 : une couleur = un nom de la palette OU #rrggbb.
+    expect(p.properties['couleur']).toMatchObject({ type: 'string', anyOf: [{ enum: ['primaire', 'secondaire', 'succes', 'danger', 'neutre', 'gris', 'clair', 'blanc'] }, { pattern: '^#[0-9a-fA-F]{6}$' }] });
     expect(p.properties['desactive']).toMatchObject({ type: 'boolean', default: false });
     expect(p.properties['marge']).toMatchObject({ type: 'number', minimum: 0 });
     expect(p.required).toEqual(['libelle']);
@@ -36,7 +37,7 @@ describe('documents valides', () => {
 
 describe('violations que le schéma SAIT exprimer : refusées par les deux', () => {
   it.each<[string, (d: Doc) => void]>([
-    ['autre version du métamodèle', (d) => { d.versionMetamodele = 2; }],
+    ['autre version du métamodèle', (d) => { d.versionMetamodele = 3; }],
     ['composant inconnu', (d) => { d.noeuds['titre']!['composant'] = 'Carrousel'; }],
     ['propriété obligatoire absente', (d) => { delete d.noeuds['titre']!.proprietes['contenu']; }],
     ['propriété inconnue', (d) => { d.noeuds['titre']!.proprietes['clignotement'] = true; }],
@@ -80,7 +81,7 @@ describe('strict dans ce qu’on produit, tolérant dans ce qu’on accepte', ()
 
 describe('phase 5 : propriétés attachées dans le format À PLAT', () => {
   const zone = (enfantDansZone: boolean) => ({
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: 'z',
     noeuds: {
       z: { id: 'z', composant: enfantDansZone ? 'ZoneLibre' : 'Conteneur', proprietes: {}, parentId: null, enfants: ['b'] },

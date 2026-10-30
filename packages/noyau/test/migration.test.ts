@@ -1,0 +1,82 @@
+// Phase 10 : la première MIGRATION du métamodèle, version 1 → version 2.
+import { describe, it, expect } from 'vitest';
+import { Catalogue, composantsDeBase, EditeurApplicatif, migrerDocument, validerDocument, VERSION_METAMODELE } from '../src/index';
+import { DepotMemoire, GenerateurSequentiel } from './doublures';
+
+const catalogue = new Catalogue(composantsDeBase);
+
+/** Un document de la phase 7 (version 1) : un bouton redimensionné dans une zone libre. */
+const documentV1 = {
+  versionMetamodele: 1,
+  racineId: 'z',
+  noeuds: {
+    z: { id: 'z', composant: 'ZoneLibre', proprietes: { hauteur: 300 }, parentId: null, enfants: ['b', 'i'] },
+    b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 20, largeurCadre: 160, hauteurCadre: 0 }, parentId: 'z', enfants: [] },
+    i: { id: 'i', composant: 'Image', proprietes: { source: 'data:,', description: 'I', largeur: 240, largeurCadre: 320 }, parentId: 'z', enfants: [] },
+  },
+};
+
+describe('migration v1 → v2', () => {
+  it('la version actuelle est 2', () => {
+    expect(VERSION_METAMODELE).toBe(2);
+  });
+
+  it('largeurCadre devient la largeur COMMUNE ; une taille 0 (naturelle) disparaît', () => {
+    const v2 = migrerDocument(documentV1) as typeof documentV1;
+    expect(v2.versionMetamodele).toBe(2);
+    expect(v2.noeuds.b.proprietes).toEqual({ libelle: 'OK', x: 10, y: 20, largeur: 160 });
+  });
+
+  it('le cadre l’emporte sur la taille propre (il la remplaçait déjà à l’écran)', () => {
+    const v2 = migrerDocument(documentV1) as typeof documentV1;
+    expect(v2.noeuds.i.proprietes).toMatchObject({ largeur: 320 });
+  });
+
+  it('le document migré est VALIDE ; l’original n’est pas modifié', () => {
+    const copie = JSON.parse(JSON.stringify(documentV1));
+    expect(validerDocument(migrerDocument(documentV1), catalogue)).toEqual([]);
+    expect(documentV1).toEqual(copie);
+  });
+
+  it('un document v2, ou qui n’est pas un document, est renvoyé tel quel', () => {
+    const v2 = migrerDocument(documentV1);
+    expect(migrerDocument(v2)).toBe(v2);
+    expect(migrerDocument(null)).toBeNull();
+    expect(migrerDocument('x')).toBe('x');
+  });
+
+  it('remplacer-document et le chargement du stockage migrent automatiquement', () => {
+    const service = new EditeurApplicatif(catalogue, new GenerateurSequentiel(), new DepotMemoire(JSON.parse(JSON.stringify(documentV1))));
+    expect(service.lireDocument().versionMetamodele).toBe(2);
+    expect(service.lireDocument().noeuds['b']?.proprietes['largeur']).toBe(160);
+    const r = service.executer({ type: 'remplacer-document', document: JSON.parse(JSON.stringify(documentV1)) });
+    expect(r.succes).toBe(true);
+  });
+});
+
+describe('propriétés communes (phase 10)', () => {
+  it('tout composant visible a largeur, hauteur et fond ; l’Application non', () => {
+    for (const d of catalogue.lister()) {
+      const noms = d.proprietes.map((p) => p.nom);
+      if (d.nom === 'Application') expect(noms).not.toContain('largeur');
+      else expect(noms, d.nom).toEqual(expect.arrayContaining(['largeur', 'hauteur', 'fond']));
+    }
+  });
+
+  it('une couleur : un nom de la palette, une couleur libre, ou « aucun » pour un fond', () => {
+    const fond = catalogue.trouverPropriete('Texte', 'fond')!;
+    const couleur = catalogue.trouverPropriete('Texte', 'couleur')!;
+    expect(fond.type).toBe('couleur');
+    const doc = (proprietes: Record<string, unknown>) => ({
+      versionMetamodele: 2,
+      racineId: 't',
+      noeuds: { t: { id: 't', composant: 'Texte', proprietes: { contenu: 'a', ...proprietes }, parentId: null, enfants: [] } },
+    });
+    const codes = (p: Record<string, unknown>) => validerDocument(doc(p), catalogue).map((e) => e.code);
+    expect(codes({ fond: '#ffcc00', couleur: 'primaire' })).toEqual([]);
+    expect(codes({ fond: 'aucun' })).toEqual([]);
+    expect(codes({ couleur: 'aucun' })).toEqual(['PROPRIETE_TYPE_INVALIDE']); // « aucun » : seulement pour un fond
+    expect(codes({ fond: 'rose' })).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+    expect(couleur.type).toBe('couleur');
+  });
+});

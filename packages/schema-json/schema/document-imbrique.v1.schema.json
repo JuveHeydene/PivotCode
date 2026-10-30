@@ -15,7 +15,7 @@
       "const": "pivot-imbrique"
     },
     "versionMetamodele": {
-      "const": 1
+      "const": 2
     },
     "racine": {
       "$ref": "#/$defs/Racine"
@@ -725,22 +725,6 @@
               "title": "Marge interne (px)",
               "default": 8
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -757,6 +741,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         },
@@ -790,28 +809,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "hauteur": {
-              "type": "number",
-              "minimum": 40,
-              "title": "Hauteur minimale (px)",
-              "default": 480
-            },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -828,6 +825,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 480
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         },
@@ -880,27 +912,46 @@
               "title": "Marge interne (px)",
               "default": 0
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "marge": {
               "type": "number",
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         },
@@ -951,22 +1002,6 @@
               "title": "Marge interne (px)",
               "default": 24
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -983,6 +1018,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         },
@@ -1021,6 +1091,41 @@
               "minimum": 0,
               "title": "Taille (px)",
               "default": 24
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1067,15 +1172,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -1100,6 +1212,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1149,15 +1296,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -1177,6 +1331,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1224,15 +1413,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -1253,6 +1449,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1330,6 +1561,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1396,6 +1662,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1445,6 +1746,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1509,6 +1845,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1569,6 +1940,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1614,12 +2020,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -1645,6 +2061,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1704,15 +2155,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -1727,6 +2185,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1767,18 +2260,6 @@
               "title": "Description (texte alternatif)",
               "default": "Image"
             },
-            "largeur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px, 0 = toute la place)",
-              "default": 240
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
-              "default": 160
-            },
             "ajustement": {
               "type": "string",
               "enum": [
@@ -1799,6 +2280,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 240
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 160
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1841,6 +2357,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         },
@@ -1903,6 +2454,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -1946,22 +2532,6 @@
               "title": "Marge interne (px)",
               "default": 16
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "blanc"
-            },
             "ombre": {
               "type": "boolean",
               "title": "Ombre",
@@ -1978,6 +2548,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
             }
           }
         },
@@ -2021,12 +2626,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -2045,6 +2660,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -2093,12 +2743,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -2108,6 +2768,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -2143,15 +2838,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "gris"
@@ -2161,6 +2863,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 8
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -2199,22 +2936,25 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 2,
-              "maximum": 40,
-              "title": "Épaisseur (px)",
-              "default": 8
             },
             "description": {
               "type": "string",
@@ -2226,6 +2966,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 8
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             }
           }
         }
@@ -2355,26 +3130,39 @@
               "title": "Chemin (adresse)",
               "default": "/"
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
             "hauteur": {
               "type": "number",
-              "minimum": 40,
-              "title": "Hauteur minimale (px)",
+              "minimum": 0,
+              "title": "Hauteur (px)",
               "default": 480
             },
             "fond": {
               "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
-              "title": "Fond",
+              "title": "Couleur de fond",
               "default": "aucun"
             }
           }
@@ -2765,22 +3553,6 @@
               "title": "Marge interne (px)",
               "default": 8
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -2798,6 +3570,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -2809,20 +3616,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2858,28 +3651,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "hauteur": {
-              "type": "number",
-              "minimum": 40,
-              "title": "Hauteur minimale (px)",
-              "default": 480
-            },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -2897,6 +3668,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 480
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -2908,20 +3714,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -2976,27 +3768,46 @@
               "title": "Marge interne (px)",
               "default": 0
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "marge": {
               "type": "number",
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -3009,20 +3820,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3075,22 +3872,6 @@
               "title": "Marge interne (px)",
               "default": 24
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -3108,6 +3889,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3119,20 +3935,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3174,6 +3976,41 @@
               "title": "Taille (px)",
               "default": 24
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3185,20 +4022,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3247,15 +4070,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -3281,6 +4111,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3292,20 +4157,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3357,15 +4208,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -3386,6 +4244,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3397,20 +4290,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3460,15 +4339,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -3490,6 +4376,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3501,20 +4422,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3595,6 +4502,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3606,20 +4548,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3689,6 +4617,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3700,20 +4663,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3766,6 +4715,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3777,20 +4761,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3858,6 +4828,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3869,20 +4874,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -3946,6 +4937,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -3957,20 +4983,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4018,12 +5030,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -4050,6 +5072,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4061,20 +5118,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4136,15 +5179,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -4160,6 +5210,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4171,20 +5256,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4227,18 +5298,6 @@
               "title": "Description (texte alternatif)",
               "default": "Image"
             },
-            "largeur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px, 0 = toute la place)",
-              "default": 240
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
-              "default": 160
-            },
             "ajustement": {
               "type": "string",
               "enum": [
@@ -4260,6 +5319,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 240
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 160
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4271,20 +5365,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4330,6 +5410,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4341,20 +5456,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4420,6 +5521,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4431,20 +5567,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4490,22 +5612,6 @@
               "title": "Marge interne (px)",
               "default": 16
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "blanc"
-            },
             "ombre": {
               "type": "boolean",
               "title": "Ombre",
@@ -4523,6 +5629,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4534,20 +5675,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4593,12 +5720,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -4618,6 +5755,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4629,20 +5801,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4693,12 +5851,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -4708,6 +5876,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -4720,20 +5923,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4771,15 +5960,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "gris"
@@ -4789,6 +5985,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 8
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -4801,20 +6032,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -4855,22 +6072,25 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 2,
-              "maximum": 40,
-              "title": "Épaisseur (px)",
-              "default": 8
             },
             "description": {
               "type": "string",
@@ -4883,6 +6103,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 8
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4894,20 +6149,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5319,22 +6560,6 @@
               "title": "Marge interne (px)",
               "default": 8
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -5352,6 +6577,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5363,20 +6623,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5412,28 +6658,6 @@
           "type": "object",
           "additionalProperties": false,
           "properties": {
-            "hauteur": {
-              "type": "number",
-              "minimum": 40,
-              "title": "Hauteur minimale (px)",
-              "default": 480
-            },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -5451,6 +6675,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 480
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5462,20 +6721,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5530,27 +6775,46 @@
               "title": "Marge interne (px)",
               "default": 0
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "marge": {
               "type": "number",
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -5563,20 +6827,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5629,22 +6879,6 @@
               "title": "Marge interne (px)",
               "default": 24
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "aucun"
-            },
             "bordure": {
               "type": "boolean",
               "title": "Bordure",
@@ -5662,6 +6896,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5673,20 +6942,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5728,6 +6983,41 @@
               "title": "Taille (px)",
               "default": 24
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5739,20 +7029,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5801,15 +7077,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -5835,6 +7118,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5846,20 +7164,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -5911,15 +7215,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -5940,6 +7251,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5951,20 +7297,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6014,15 +7346,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -6044,6 +7383,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6055,20 +7429,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6149,6 +7509,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6160,20 +7555,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6243,6 +7624,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6254,20 +7670,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6320,6 +7722,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6331,20 +7768,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6412,6 +7835,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6423,20 +7881,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6500,6 +7944,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6511,20 +7990,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6572,12 +8037,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -6604,6 +8079,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6615,20 +8125,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6690,15 +8186,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "neutre"
@@ -6714,6 +8217,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6725,20 +8263,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6781,18 +8305,6 @@
               "title": "Description (texte alternatif)",
               "default": "Image"
             },
-            "largeur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px, 0 = toute la place)",
-              "default": 240
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
-              "default": 160
-            },
             "ajustement": {
               "type": "string",
               "enum": [
@@ -6814,6 +8326,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 240
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 160
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6825,20 +8372,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6884,6 +8417,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6895,20 +8463,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -6974,6 +8528,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6985,20 +8574,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -7044,22 +8619,6 @@
               "title": "Marge interne (px)",
               "default": 16
             },
-            "fond": {
-              "type": "string",
-              "enum": [
-                "aucun",
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
-              ],
-              "title": "Fond",
-              "default": "blanc"
-            },
             "ombre": {
               "type": "boolean",
               "title": "Ombre",
@@ -7077,6 +8636,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7088,20 +8682,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -7147,12 +8727,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -7172,6 +8762,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7183,20 +8808,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -7247,12 +8858,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
@@ -7262,6 +8883,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -7274,20 +8930,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -7325,15 +8967,22 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre",
-                "gris",
-                "clair",
-                "blanc"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "gris"
@@ -7343,6 +8992,41 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 8
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
             },
             "x": {
               "type": "number",
@@ -7355,20 +9039,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }
@@ -7409,22 +9079,25 @@
             },
             "couleur": {
               "type": "string",
-              "enum": [
-                "primaire",
-                "secondaire",
-                "succes",
-                "danger",
-                "neutre"
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
               ],
               "title": "Couleur",
               "default": "primaire"
-            },
-            "hauteur": {
-              "type": "number",
-              "minimum": 2,
-              "maximum": 40,
-              "title": "Épaisseur (px)",
-              "default": 8
             },
             "description": {
               "type": "string",
@@ -7437,6 +9110,41 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 8
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7448,20 +9156,6 @@
               "type": "number",
               "minimum": 0,
               "title": "Position Y (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "largeurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Largeur (px)",
-              "default": 0,
-              "description": "Propriété attachée : fournie par le parent."
-            },
-            "hauteurCadre": {
-              "type": "number",
-              "minimum": 0,
-              "title": "Hauteur (px)",
               "default": 0,
               "description": "Propriété attachée : fournie par le parent."
             }

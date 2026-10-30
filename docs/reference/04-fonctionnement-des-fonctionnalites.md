@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 9**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 10**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -40,6 +40,7 @@
 | [F21](#f21--redimensionner-en-tirant) | Redimensionner en tirant *(phase 7)* | éditeur → modèle |
 | [F22](#f22--plusieurs-pages-et-la-navigation) | Plusieurs pages et la navigation *(phase 8)* | éditeur → modèle → code |
 | [F23](#f23--le-thème-de-lapplication) | Le thème de l'application *(phase 9)* | éditeur → modèle → code |
+| [F24](#f24--taille-et-fond-de-tout-élément) | Taille et fond de tout élément *(phase 10)* | éditeur → modèle → code |
 
 ---
 
@@ -721,3 +722,11 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 **Le code** : propriétés `couleurPrimaire`… de l'Application (noyau) ; `contexteDu(document)` construit la palette (défaut + thème) ; chaque règle demande `l.couleur(nom)`. Le panneau présente ces propriétés avec `<input type="color">`.
 
 **Tests** : 9 tests ; recette Chrome P9-1 ; parité du site **avec son thème** en React et en Vue. Détails : [phase 9](../09-phase-9-theme/00-objectifs-et-bilan.md).
+
+---
+
+## F24 — Taille et fond de tout élément
+
+**Ce que voit l'utilisateur** : n'importe quel élément sélectionné (sauf la page) a un cadre à poignées ; on tire pour changer sa taille, en flux comme en zone libre. Le panneau a une section « Taille et fond » : largeur, hauteur (0 = automatique) et couleur de fond (une couleur de la palette, ou « Personnalisée… » avec le sélecteur de couleur).
+
+**Le code** : propriétés communes ajoutées par `communes()` (noyau) ; `styleCommun` (rendu-web) ; `CadreRedimensionnement` écrit `largeur` / `hauteur` ; `ChampCouleur`. Les anciens documents sont migrés (version 2). Détails : [phase 10](../10-phase-10-proprietes-communes/00-objectifs-et-bilan.md).

@@ -39,7 +39,7 @@ describe('creerDocumentInitial', () => {
   it('une Application qui contient une page « Accueil » (phase 8, D104)', () => {
     const doc = creerDocumentInitial(catalogue, nouvelId);
     expect(doc).toEqual({
-      versionMetamodele: 1,
+      versionMetamodele: 2,
       racineId: 'n1',
       noeuds: {
         n1: {
@@ -53,7 +53,7 @@ describe('creerDocumentInitial', () => {
         n2: {
           id: 'n2',
           composant: 'Page',
-          proprietes: { titre: 'Accueil', chemin: '/', hauteur: 480, fond: 'aucun' },
+          proprietes: { titre: 'Accueil', chemin: '/', largeur: 0, hauteur: 480, fond: 'aucun' },
           parentId: 'n1',
           enfants: [],
         },
@@ -69,7 +69,7 @@ describe('ajouter-noeud', () => {
     expect(document.noeuds['n1']).toEqual({
       id: 'n1',
       composant: 'Bouton',
-      proprietes: { libelle: 'Bouton', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, versPage: '', marge: 0 },
+      proprietes: { libelle: 'Bouton', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, versPage: '', marge: 0, largeur: 0, hauteur: 0, fond: 'aucun' },
       parentId: 'racine',
       enfants: [],
     });
@@ -232,7 +232,7 @@ describe('modifier-propriete', () => {
     ['nœud inexistant', { type: 'modifier-propriete', id: 'absent', nom: 'libelle', valeur: 'x' }, 'NOEUD_INTROUVABLE'],
     ['propriété inconnue', { type: 'modifier-propriete', id: 'b1', nom: 'clignotement', valeur: true }, 'PROPRIETE_INCONNUE'],
     ['nombre sous le minimum', { type: 'modifier-propriete', id: 'c1', nom: 'margeInterne', valeur: -4 }, 'PROPRIETE_TYPE_INVALIDE'],
-    ['couleur hors palette', { type: 'modifier-propriete', id: 't1', nom: 'couleur', valeur: 'rose' }, 'PROPRIETE_CHOIX_INVALIDE'],
+    ['couleur ni de la palette ni #rrggbb', { type: 'modifier-propriete', id: 't1', nom: 'couleur', valeur: 'rose' }, 'PROPRIETE_TYPE_INVALIDE'],
     ['mauvais type', { type: 'modifier-propriete', id: 'c1', nom: 'espacement', valeur: '8' }, 'PROPRIETE_TYPE_INVALIDE'],
     ['nombre non fini', { type: 'modifier-propriete', id: 'c1', nom: 'espacement', valeur: Number.NaN }, 'PROPRIETE_TYPE_INVALIDE'],
     ['choix non permis', { type: 'modifier-propriete', id: 'b1', nom: 'variante', valeur: 'danger' }, 'PROPRIETE_CHOIX_INVALIDE'],
@@ -282,7 +282,7 @@ describe('remplacer-document', () => {
 
 /** Une Zone libre (z) contenant un Bouton (b) en x = 10, y = 20, à côté d'un Conteneur (c). */
 const docLibre: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'z',
   noeuds: {
     z: { id: 'z', composant: 'ZoneLibre', proprietes: {}, parentId: null, enfants: ['b', 'c'] },
@@ -362,14 +362,14 @@ describe('modifier-propriete : propriétés attachées (phase 5)', () => {
 
 describe('modifier-proprietes (phase 7)', () => {
   it('largeur et hauteur du cadre en UNE commande (un seul Ctrl+Z)', () => {
-    const { document, evenements } = reussi(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeurCadre: 200, hauteurCadre: 60 } }));
-    expect(document.noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 200, hauteurCadre: 60 });
+    const { document, evenements } = reussi(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeur: 200, hauteur: 60 } }));
+    expect(document.noeuds['b']?.proprietes).toMatchObject({ largeur: 200, hauteur: 60 });
     expect(evenements).toHaveLength(2);
   });
 
   it('tout ou rien : une valeur refusée annule tout', () => {
-    expect(codesErreur(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeurCadre: 200, hauteurCadre: -1 } }))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
-    expect(codesErreur(appliquer(documentExemple, { type: 'modifier-proprietes', id: 'b1', valeurs: { largeurCadre: 200 } }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
+    expect(codesErreur(appliquer(docLibre, { type: 'modifier-proprietes', id: 'b', valeurs: { largeur: 200, hauteur: -1 } }))).toEqual(['PROPRIETE_TYPE_INVALIDE']);
+    expect(codesErreur(appliquer(documentExemple, { type: 'modifier-proprietes', id: 'b1', valeurs: { largeur: 200, x: 5 } }))).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
   });
 
   it('valeurs identiques : LE MÊME document', () => {

@@ -4,7 +4,7 @@
 import type { DocumentPivot } from '@plateforme/noyau';
 
 export const documentDemonstration: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'page',
   noeuds: {
     page: {

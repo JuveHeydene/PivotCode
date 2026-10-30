@@ -12,7 +12,15 @@ type BasePropriete = {
   readonly libelle: string;
   /** Obligatoire = la clé doit être présente dans `proprietes`. */
   readonly obligatoire: boolean;
+  /** Phase 10 : section du panneau (« Taille et fond » pour les propriétés communes). */
+  readonly groupe?: string;
 };
+
+/** Noms des couleurs de la palette (D36). Le modèle ne contient que ces NOMS, ou une couleur libre. */
+export const NOMS_COULEURS = ['primaire', 'secondaire', 'succes', 'danger', 'neutre', 'gris', 'clair', 'blanc'] as const;
+
+/** Une couleur libre : #rrggbb. */
+export const MOTIF_COULEUR = '^#[0-9a-fA-F]{6}$';
 
 // Union discriminée par `type` : la valeur par défaut a forcément le bon type,
 // et `choix` n'existe (et n'est obligatoire) que pour le type 'choix'.
@@ -45,6 +53,11 @@ export type DefinitionPropriete =
       readonly defaut: string;
       readonly choix: readonly string[];
     })
+  /**
+   * Phase 10 : une COULEUR : un nom de la palette (« primaire », qui suit le thème),
+   * ou une couleur libre « #rrggbb » ; et « aucun » si `aucunPermis` (un fond).
+   */
+  | (BasePropriete & { readonly type: 'couleur'; readonly defaut: string; readonly aucunPermis?: boolean })
   /**
    * Phase 8 : une RÉFÉRENCE vers un autre nœud, d'un composant donné (`cible`) :
    * la valeur est son identifiant, ou '' (aucun). Exemple : le bouton « Contact »
@@ -224,6 +237,11 @@ export function verifierValeur(definition: DefinitionPropriete, valeur: unknown)
         return `forme non respectée (attendu : ${definition.motif})`;
       }
       return null;
+    case 'couleur':
+      if (typeof valeur !== 'string') return 'une couleur (texte) est attendue';
+      if (definition.aucunPermis === true && valeur === 'aucun') return null;
+      if ((NOMS_COULEURS as readonly string[]).includes(valeur) || new RegExp(MOTIF_COULEUR).test(valeur)) return null;
+      return `couleur non reconnue (un nom : ${NOMS_COULEURS.join(', ')}, ou #rrggbb)`;
     case 'reference':
       // Ici, seulement la forme : l'existence du nœud visé est une règle du DOCUMENT (R9).
       return typeof valeur === 'string' ? null : 'un identifiant (texte) est attendu';

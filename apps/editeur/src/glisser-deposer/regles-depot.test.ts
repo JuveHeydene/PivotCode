@@ -99,7 +99,7 @@ describe('phase 5 : placement libre', () => {
 
   it('positionEnCascade : 44 px plus bas à chaque enfant, nouvelle colonne tous les 10', () => {
     const zone = (n: number): DocumentPivot => ({
-      versionMetamodele: 1,
+      versionMetamodele: 2,
       racineId: 'z',
       noeuds: {
         z: { id: 'z', composant: 'ZoneLibre', proprietes: {}, parentId: null, enfants: Array.from({ length: n }, (_, i) => `e${i}`) },
@@ -115,7 +115,7 @@ describe('phase 5 : placement libre', () => {
 describe('phase 8 : règles d’imbrication dans le glisser-déposer', () => {
   const indexComplet = indexerCatalogue(composantsDeBase);
   const site: DocumentPivot = {
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: 'app',
     noeuds: {
       app: { id: 'app', composant: 'Application', proprietes: { nom: 'A' }, parentId: null, enfants: ['p1', 'p2'] },

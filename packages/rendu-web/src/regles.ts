@@ -30,6 +30,8 @@ export class Lecteur {
 
   /** Phase 9 : la valeur d'une couleur nommée, selon le thème de l'application (sinon la palette). */
   couleur(nom: string): string {
+    // Phase 10 : une couleur libre « #rrggbb » est écrite telle quelle.
+    if (nom.startsWith('#')) return nom;
     const palette = this.#contexte.palette ?? PALETTE;
     return palette[nom] ?? palette['neutre'] ?? PALETTE['neutre'] ?? '#000000';
   }
@@ -112,12 +114,10 @@ const GENRES_SAISIE: Readonly<Record<string, string>> = {
 
 // --- Morceaux de style partagés ---------------------------------------------
 
-/** Fond, bordure et arrondi communs aux conteneurs. */
+/** Bordure et arrondi des conteneurs. (Le fond est une propriété COMMUNE depuis la phase 10.) */
 function decor(l: Lecteur): StyleWeb {
-  const fond = l.texte('fond');
   const arrondi = l.nombre('arrondi');
   return {
-    ...(fond !== 'aucun' && fond !== '' ? { backgroundColor: l.couleur(fond) } : {}),
     ...(l.booleen('bordure') ? { border: '1px solid #d8dce3' } : {}),
     ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
   };
@@ -180,14 +180,13 @@ const regles: Readonly<Record<string, Regle>> = {
   // Une page place ses enfants librement, comme une Zone libre.
   Page: (l) => ({
     balise: 'div',
-    style: { position: 'relative', minHeight: px(l.nombre('hauteur')), ...decor(l) },
+    style: { position: 'relative', ...decor(l) }, // hauteur : propriété commune (hauteur minimale)
   }),
 
   ZoneLibre: (l) => ({
     balise: 'div',
     style: {
-      position: 'relative',
-      minHeight: px(l.nombre('hauteur')),
+      position: 'relative', // hauteur : propriété commune (hauteur minimale, 480 par défaut)
       margin: px(l.nombre('marge')),
       ...decor(l),
     },
@@ -423,17 +422,17 @@ const regles: Readonly<Record<string, Regle>> = {
 
   // ======================= Affichage de données =======================
   Image: (l) => {
-    const largeur = l.nombre('largeur');
-    const hauteur = l.nombre('hauteur');
+    // Largeur et hauteur sont COMMUNES (phase 10). Pour une image, 0 a un sens propre :
+    // largeur 0 = toute la place, hauteur 0 = automatique (proportions gardées).
     const arrondi = l.nombre('arrondi');
     return {
       balise: 'img',
       attributs: { src: l.texte('source'), alt: l.texte('description') },
       style: {
         display: 'block',
-        width: largeur > 0 ? px(largeur) : '100%',
+        ...(l.nombre('largeur') > 0 ? {} : { width: '100%' }),
         maxWidth: '100%',
-        height: hauteur > 0 ? px(hauteur) : 'auto',
+        ...(l.nombre('hauteur') > 0 ? {} : { height: 'auto' }),
         objectFit: l.texte('ajustement') === 'contenir' ? 'contain' : 'cover',
         margin: px(l.nombre('marge')),
         ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
@@ -506,7 +505,6 @@ const regles: Readonly<Record<string, Regle>> = {
         padding: px(l.nombre('margeInterne')),
         margin: px(l.nombre('marge')),
         border: '1px solid #e5e7eb',
-        ...(l.texte('fond') !== 'aucun' ? { backgroundColor: l.couleur(l.texte('fond')) } : {}),
         ...(l.nombre('arrondi') > 0 ? { borderRadius: px(l.nombre('arrondi')) } : {}),
         ...(l.booleen('ombre') ? { boxShadow: '0 2px 8px rgba(16, 24, 40, 0.08)' } : {}),
       },
@@ -598,8 +596,7 @@ const regles: Readonly<Record<string, Regle>> = {
       attributs,
       style: {
         alignSelf: 'stretch',
-        width: '100%',
-        height: px(l.nombre('hauteur')),
+        width: '100%', // l'épaisseur est la hauteur COMMUNE (8 px par défaut)
         margin: px(l.nombre('marge')),
         overflow: 'hidden',
         borderRadius: '999px',
@@ -616,19 +613,28 @@ const regles: Readonly<Record<string, Regle>> = {
  * Règles de PLACEMENT : comment un parent place chacun de ses enfants, à partir
  * des propriétés qu'il leur ATTACHE (phase 5). La Zone libre lit x et y.
  */
-/** Position et taille d'un enfant : propriétés attachées x, y, largeurCadre, hauteurCadre. */
-const placementLibre = (enfant: Lecteur): StyleWeb => {
-  // Phase 7 : une taille de cadre (0 = taille naturelle de l'élément).
-  const largeur = enfant.nombre('largeurCadre');
-  const hauteur = enfant.nombre('hauteurCadre');
+/** Position d'un enfant : propriétés attachées x, y. (Sa taille est commune depuis la phase 10.) */
+const placementLibre = (enfant: Lecteur): StyleWeb => ({
+  position: 'absolute',
+  left: px(enfant.nombre('x')),
+  top: px(enfant.nombre('y')),
+});
+
+/**
+ * Phase 10 : le style des propriétés COMMUNES, le même pour tous les composants,
+ * appliqué APRÈS la règle (une largeur choisie l'emporte sur « pleine largeur »).
+ * 0 = taille naturelle ; pour un conteneur, la hauteur est une hauteur MINIMALE.
+ */
+function styleCommun(l: Lecteur, conteneur: boolean): StyleWeb {
+  const largeur = l.nombre('largeur');
+  const hauteur = l.nombre('hauteur');
+  const fond = l.texte('fond');
   return {
-    position: 'absolute',
-    left: px(enfant.nombre('x')),
-    top: px(enfant.nombre('y')),
     ...(largeur > 0 ? { width: px(largeur) } : {}),
-    ...(hauteur > 0 ? { height: px(hauteur) } : {}),
+    ...(hauteur > 0 ? (conteneur ? { minHeight: px(hauteur) } : { height: px(hauteur) }) : {}),
+    ...(fond !== '' && fond !== 'aucun' ? { backgroundColor: l.couleur(fond) } : {}),
   };
-};
+}
 
 const placements: Readonly<Record<string, (enfant: Lecteur) => StyleWeb>> = {
   ZoneLibre: placementLibre,
@@ -649,6 +655,7 @@ export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent
   if (regle === undefined) return null;
   const lecteur = new Lecteur(noeud, catalogue, composantParent, contexte);
   const element = regle(lecteur);
+  const conteneur = catalogue.trouver(noeud.composant)?.accepteEnfants === true;
   const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
-  return placer === undefined ? element : { ...element, style: { ...element.style, ...placer(lecteur) } };
+  return { ...element, style: { ...element.style, ...styleCommun(lecteur, conteneur), ...(placer === undefined ? {} : placer(lecteur)) } };
 }

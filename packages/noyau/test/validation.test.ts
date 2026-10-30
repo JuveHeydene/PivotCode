@@ -8,7 +8,7 @@ const catalogue = new Catalogue(composantsDeBase);
 
 function documentValide(): DocumentPivot {
   return {
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: 'racine',
     noeuds: {
       racine: { id: 'racine', composant: 'Conteneur', proprietes: { direction: 'colonne', espacement: 8 }, parentId: null, enfants: ['t1'] },
@@ -47,7 +47,9 @@ describe('validerDocument', () => {
     });
 
     it('refuse une autre version du métamodèle', () => {
-      expect(codes({ ...documentValide(), versionMetamodele: 2 })).toEqual(['FORME_INVALIDE']);
+      // Phase 10 : la version actuelle est 2 ; une version 1 doit d'abord être MIGRÉE (migrerDocument).
+      expect(codes({ ...documentValide(), versionMetamodele: 3 })).toEqual(['FORME_INVALIDE']);
+      expect(codes({ ...documentValide(), versionMetamodele: 1 })).toEqual(['FORME_INVALIDE']);
     });
 
     it('refuse noeuds sous forme de tableau', () => {
@@ -209,7 +211,7 @@ describe('validerDocument', () => {
           enfants: i === profondeur - 1 ? [] : [`c${i + 1}`],
         };
       }
-      expect(codes({ versionMetamodele: 1, racineId: 'c0', noeuds })).toEqual([]);
+      expect(codes({ versionMetamodele: 2, racineId: 'c0', noeuds })).toEqual([]);
     });
   });
 
@@ -225,14 +227,14 @@ describe('validerDocument', () => {
   });
 
   it('garde une clé "__proto__" comme une clé ordinaire (JSON.parse)', () => {
-    const json = '{"versionMetamodele":1,"racineId":"r","noeuds":{"r":{"id":"r","composant":"Conteneur","proprietes":{"__proto__":1},"parentId":null,"enfants":[]}}}';
+    const json = '{"versionMetamodele":2,"racineId":"r","noeuds":{"r":{"id":"r","composant":"Conteneur","proprietes":{"__proto__":1},"parentId":null,"enfants":[]}}}';
     expect(codes(JSON.parse(json))).toEqual(['PROPRIETE_INCONNUE']);
   });
 });
 
 describe('R5 bis — propriétés attachées (phase 5)', () => {
   const zone = (enfant: Record<string, unknown>, parent = 'ZoneLibre') => ({
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: 'z',
     noeuds: {
       z: { id: 'z', composant: parent, proprietes: {}, parentId: null, enfants: ['t'] },
@@ -249,7 +251,7 @@ describe('R5 bis — propriétés attachées (phase 5)', () => {
   });
 
   it('x sur la racine : aucun parent ne la fournit', () => {
-    const d = { versionMetamodele: 1, racineId: 'z', noeuds: { z: { id: 'z', composant: 'ZoneLibre', proprietes: { x: 1 }, parentId: null, enfants: [] } } };
+    const d = { versionMetamodele: 2, racineId: 'z', noeuds: { z: { id: 'z', composant: 'ZoneLibre', proprietes: { x: 1 }, parentId: null, enfants: [] } } };
     expect(validerDocument(d, catalogue).map((e) => e.code)).toEqual(['PROPRIETE_ATTACHEE_HORS_CONTEXTE']);
   });
 

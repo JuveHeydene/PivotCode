@@ -9,7 +9,7 @@ const codes = (x: unknown): string[] => {
   const r = depuisImbrique(x, catalogue);
   return r.succes ? [] : r.erreurs.map((e) => e.code);
 };
-const doc = (racine: unknown) => ({ format: FORMAT_IMBRIQUE, versionMetamodele: 1, racine });
+const doc = (racine: unknown) => ({ format: FORMAT_IMBRIQUE, versionMetamodele: 2, racine });
 
 describe('à plat → imbriqué', () => {
   it('chaque conteneur contient ses enfants, dans l’ordre', () => {
@@ -66,14 +66,14 @@ describe('imbriqué → à plat', () => {
   });
 
   it('une clé « __proto__ » devient un vrai nœud, sans toucher aux prototypes', () => {
-    const r = depuisImbrique(JSON.parse('{"format":"pivot-imbrique","versionMetamodele":1,"racine":{"id":"__proto__","composant":"Conteneur","proprietes":{}}}'), catalogue);
+    const r = depuisImbrique(JSON.parse('{"format":"pivot-imbrique","versionMetamodele":2,"racine":{"id":"__proto__","composant":"Conteneur","proprietes":{}}}'), catalogue);
     expect(r.succes).toBe(true);
     expect(Object.hasOwn((r as { document: DocumentPivot }).document.noeuds, '__proto__')).toBe(true);
   });
 });
 
 describe('imbriqué → à plat : refus', () => {
-  it.each([null, 42, [], {}, documentDemonstration, { ...doc({ composant: 'Conteneur' }), versionMetamodele: 2 }])('forme générale invalide : %j', (x) => {
+  it.each([null, 42, [], {}, documentDemonstration, { ...doc({ composant: 'Conteneur' }), versionMetamodele: 3 }])('forme générale invalide : %j', (x) => {
     expect(codes(x)).toEqual(['FORME_INVALIDE']);
   });
 

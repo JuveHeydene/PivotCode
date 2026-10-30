@@ -7,7 +7,7 @@ import { attributsReact, chaineJs, genererApp, genererProjetReact, texteJsx } fr
 const catalogue = new Catalogue(composantsDeBase);
 
 const minimal: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'r',
   noeuds: {
     r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },

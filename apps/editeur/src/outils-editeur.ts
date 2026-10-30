@@ -80,7 +80,7 @@ function defauts(index: IndexCatalogue, composant: string): Record<string, Valeu
 /** Un document neuf : une Application et sa page « Accueil » (phase 8), construit à partir du catalogue. */
 export function documentVide(index: IndexCatalogue, id: NoeudId, idPage: NoeudId): DocumentPivot {
   return {
-    versionMetamodele: 1,
+    versionMetamodele: 2,
     racineId: id,
     noeuds: {
       [id]: { id, composant: COMPOSANT_RACINE, proprietes: defauts(index, COMPOSANT_RACINE), parentId: null, enfants: [idPage] },
@@ -99,7 +99,7 @@ export function nouvellePage(document: DocumentPivot): { titre: string; chemin: 
 
 /** Le document de l'étape 2 : sert de démonstration (bouton « Charger l'exemple »). */
 export const documentExemple: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'racine',
   noeuds: {
     racine: { id: 'racine', composant: 'Conteneur', proprietes: { direction: 'colonne', espacement: 8 }, parentId: null, enfants: ['t1', 'c1'] },

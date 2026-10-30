@@ -74,7 +74,7 @@ describe('robustesse', () => {
       ),
     })).noeud;
     fc.assert(
-      fc.property(fc.oneof({ weight: 1, arbitrary: fc.anything() }, { weight: 4, arbitrary: noeud.map((racine) => ({ format: 'pivot-imbrique', versionMetamodele: 1, racine })) }), (x) => {
+      fc.property(fc.oneof({ weight: 1, arbitrary: fc.anything() }, { weight: 4, arbitrary: noeud.map((racine) => ({ format: 'pivot-imbrique', versionMetamodele: 2, racine })) }), (x) => {
         expect(() => depuisImbrique(x, catalogue)).not.toThrow();
       }),
       { numRuns: 1000 },

@@ -83,6 +83,8 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 > Mise à jour du 30/10/2026 : à la demande de l'auteur, la phase 7 traite le **redimensionnement** et la phase 8 **plusieurs pages et la navigation** (avancée avant les plugins, comme recommandé le 29/10). Les plugins passent en phase 9.
 >
 > Mise à jour du 30/10/2026 (bis) : la phase 9 traite le **thème** (prévu avec les pages dans la proposition du 29/10). Plugins : phase 10 ; logique : phase 11.
+>
+> Mise à jour du 30/10/2026 (ter) : retours de l'auteur sur l'éditeur : phases 10 (propriétés communes), 11 (un fichier par page), 12 (ergonomie), 13 (images). Plugins : phase 14 ; logique : phase 15.
 
 | Phase | Résultat démontrable | Objectifs servis | Lots du doc de proposition | Dossier |
 |---|---|---|---|---|
@@ -95,6 +97,10 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **7** | **Redimensionner un élément en le tirant** | OG1, OQ3 | P2 | [07-phase-7-redimensionnement/](../07-phase-7-redimensionnement/) ✅ |
 | **8** | **Plusieurs pages et navigation** | OG1, OG2 | P1, P2, P4 | [08-phase-8-pages-et-navigation/](../08-phase-8-pages-et-navigation/) ✅ |
 | **9** | **Thème de l'application** (couleurs) | OG1, OG2 | P1, P2 | [09-phase-9-theme/](../09-phase-9-theme/) ✅ |
-| 10 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
-| 11 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
-| 12+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |
+| **10** | **Propriétés communes** (taille et fond de tout élément) ; métamodèle v2 | OG1 | P1, P2 | [10-phase-10-proprietes-communes/](../10-phase-10-proprietes-communes/) ✅ |
+| 11 | **Architecture du code généré** : un fichier par page | OG2 | P4 | en cours |
+| 12 | **Ergonomie de l'éditeur** : panneaux redimensionnables, éditeurs de listes et de tableaux | OG1 | P2 | à venir |
+| 13 | **Images** : téléversement, recadrage, export | OG1, OG2 | P2, P4 | à venir |
+| 14 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
+| 15 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
+| 16+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |

@@ -245,7 +245,7 @@ describe('Persistance et historique', () => {
   });
 
   it('un document corrompu dans le stockage est ignoré au démarrage', () => {
-    monter({ versionMetamodele: 1, racineId: 'x', noeuds: { x: 'cassé' } });
+    monter({ versionMetamodele: 2, racineId: 'x', noeuds: { x: 'cassé' } });
     expect(Object.keys(jsonAffiche().noeuds)).toEqual(['n1', 'n2']); // une Application et sa page (phase 8)
   });
 
@@ -289,7 +289,7 @@ describe('Phase 2 — aperçu et export', () => {
     const { utilisateur } = monter();
     await utilisateur.click(elementCanevas('c1'));
     await utilisateur.selectOptions(screen.getByLabelText('Alignement des enfants'), 'centre');
-    await utilisateur.selectOptions(screen.getByLabelText('Fond'), 'clair');
+    await utilisateur.selectOptions(screen.getByLabelText('Couleur de fond'), 'clair'); // propriété commune (phase 10)
     expect(jsonAffiche().noeuds['c1']?.proprietes).toMatchObject({ alignement: 'centre', fond: 'clair' });
     expect(elementCanevas('c1').style.alignItems).toBe('center');
   });
@@ -432,7 +432,7 @@ describe('Phase 4 — format d’échange imbriqué', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
     const imbrique = {
       format: 'pivot-imbrique',
-      versionMetamodele: 1,
+      versionMetamodele: 2,
       racine: { composant: 'Conteneur', proprietes: {}, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'Collé' } }] },
     };
     fireEvent.change(screen.getByLabelText('Modèle pivot (JSON) en édition'), { target: { value: JSON.stringify(imbrique) } });
@@ -466,7 +466,7 @@ describe('Phase 4 — format d’échange imbriqué', () => {
 
 /** Une zone libre (z) avec un Bouton (b) en (16, 16) : le document de départ des tests de placement. */
 const documentLibre: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'z',
   noeuds: {
     z: { id: 'z', composant: 'ZoneLibre', proprietes: { hauteur: 400 }, parentId: null, enfants: ['b'] },
@@ -676,20 +676,43 @@ describe('Phase 7 — redimensionner en tirant', () => {
     expect(canevas().querySelectorAll('.poignee')).toHaveLength(3);
   });
 
-  it('pas de cadre hors d’une zone libre, ni en aperçu', async () => {
+  it('phase 10 : un cadre pour TOUT élément (ici dans un Conteneur), mais pas pour la racine affichée', async () => {
     const { utilisateur } = monter();
-    await utilisateur.click(elementCanevas('b1')); // dans un Conteneur
+    await utilisateur.click(elementCanevas('b1')); // dans un Conteneur, en flux
+    expect(canevas().querySelectorAll('.poignee')).toHaveLength(3);
+    await utilisateur.click(elementCanevas('racine'));
     expect(canevas().querySelector('.cadre-redimensionnement')).toBeNull();
+  });
+
+  it('phase 10 : redimensionner un élément EN FLUX, puis saisir sa taille au clavier', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(elementCanevas('b1'));
+    tirer(poignee('se'), 150, 44);
+    expect(jsonAffiche().noeuds['b1']?.proprietes).toMatchObject({ largeur: 150, hauteur: 44 });
+    expect(elementCanevas('b1').style.width).toBe('150px');
+    const champ = screen.getByLabelText('Largeur (px)');
+    await utilisateur.clear(champ);
+    await utilisateur.type(champ, '90');
+    expect(elementCanevas('b1').style.width).toBe('90px');
+  });
+
+  it('phase 10 : une couleur de fond sur n’importe quel élément, de la palette ou personnalisée', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(elementCanevas('t1'));
+    await utilisateur.selectOptions(screen.getByLabelText('Couleur de fond'), 'Personnalisée…');
+    fireEvent.change(screen.getByLabelText('Couleur personnalisée'), { target: { value: '#ffcc00' } });
+    expect(jsonAffiche().noeuds['t1']?.proprietes['fond']).toBe('#ffcc00');
+    expect(elementCanevas('t1').style.backgroundColor).toBe('rgb(255, 204, 0)');
   });
 
   it('tirer le coin : largeur ET hauteur en UNE commande (un seul Ctrl+Z)', async () => {
     const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentLibre)));
     await utilisateur.click(elementCanevas('b'));
     tirer(poignee('se'), 123, 41); // jsdom : taille de départ 0
-    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 123, hauteurCadre: 41 });
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeur: 123, hauteur: 41 });
     expect(elementCanevas('b').style.width).toBe('123px');
     service.annuler();
-    expect(service.lireDocument().noeuds['b']?.proprietes['largeurCadre']).toBeUndefined();
+    expect(service.lireDocument().noeuds['b']?.proprietes['largeur']).toBeUndefined(); // comme avant le geste
   });
 
   it('le bord droit ne change que la largeur ; la grille arrondit à 8 px', async () => {
@@ -697,8 +720,8 @@ describe('Phase 7 — redimensionner en tirant', () => {
     await utilisateur.click(screen.getByRole('button', { name: '⌗ Grille 8 px' }));
     await utilisateur.click(elementCanevas('b'));
     tirer(poignee('e'), 123, 41);
-    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeurCadre: 120 });
-    expect(jsonAffiche().noeuds['b']?.proprietes['hauteurCadre']).toBeUndefined();
+    expect(jsonAffiche().noeuds['b']?.proprietes).toMatchObject({ largeur: 120 });
+    expect(jsonAffiche().noeuds['b']?.proprietes['hauteur']).toBeUndefined(); // seule la largeur est écrite
   });
 
   it('le panneau montre la taille ; 0 = taille automatique', async () => {

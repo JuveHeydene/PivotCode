@@ -10,7 +10,7 @@ function bandeau(page: string, courant: string) {
     [id('nav')]: {
       id: id('nav'),
       composant: 'Conteneur',
-      proprietes: { direction: 'ligne', espacement: 16, alignement: 'centre', margeInterne: 12, fond: 'primaire', x: 0, y: 0, largeurCadre: 720 },
+      proprietes: { direction: 'ligne', espacement: 16, alignement: 'centre', margeInterne: 12, fond: 'primaire', x: 0, y: 0, largeur: 720 },
       parentId: page,
       enfants: [id('logo'), id('l-accueil'), id('l-services'), id('l-contact')],
     },
@@ -37,7 +37,7 @@ function bandeau(page: string, courant: string) {
 }
 
 export const documentSite: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'site',
   noeuds: {
     // Phase 9 : un THÈME propre à l'application (prune et rose pâle au lieu du bleu et du gris).
@@ -108,7 +108,7 @@ export const documentSite: DocumentPivot = {
     'c-champ': {
       id: 'c-champ',
       composant: 'ChampTexte',
-      proprietes: { libelle: 'Votre courriel', genre: 'email', indication: 'vous@exemple.com', x: 24, y: 140, largeurCadre: 320 },
+      proprietes: { libelle: 'Votre courriel', genre: 'email', indication: 'vous@exemple.com', x: 24, y: 140, largeur: 320 },
       parentId: 'p-contact',
       enfants: [],
     },

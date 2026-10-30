@@ -9,7 +9,7 @@
 //
 // Les deux fonctions sont pures, déterministes et ITÉRATIVES (pile explicite) :
 // pas de débordement de la pile d'appels sur un arbre très profond.
-import { validerDocument } from '@plateforme/noyau';
+import { migrerProprietesV1, validerDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, ErreurModele, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 
 /** Valeur du champ `format` : distingue un document imbriqué d'un document à plat. */
@@ -26,7 +26,7 @@ export type NoeudImbrique = {
 
 export type DocumentImbrique = {
   readonly format: typeof FORMAT_IMBRIQUE;
-  readonly versionMetamodele: 1;
+  readonly versionMetamodele: 2;
   readonly racine: NoeudImbrique;
 };
 
@@ -67,7 +67,7 @@ export function versImbrique(document: DocumentPivot, options: OptionsExport = {
       pile.push([enfant, copieEnfant]);
     }
   }
-  return { format: FORMAT_IMBRIQUE, versionMetamodele: 1, racine: sortie };
+  return { format: FORMAT_IMBRIQUE, versionMetamodele: 2, racine: sortie };
 }
 
 export type ResultatImport =
@@ -117,7 +117,8 @@ export function depuisImbrique(candidat: unknown, catalogue: Catalogue): Resulta
   if (
     !estObjet(candidat) ||
     candidat['format'] !== FORMAT_IMBRIQUE ||
-    candidat['versionMetamodele'] !== 1 ||
+    // Phase 10 : un document imbriqué de la version 1 est accepté et MIGRÉ (voir plus bas).
+    (candidat['versionMetamodele'] !== 1 && candidat['versionMetamodele'] !== 2) ||
     !estObjet(candidat['racine'])
   ) {
     return {
@@ -125,11 +126,13 @@ export function depuisImbrique(candidat: unknown, catalogue: Catalogue): Resulta
       erreurs: [
         {
           code: 'FORME_INVALIDE',
-          message: `Un document imbriqué doit être un objet { format: "${FORMAT_IMBRIQUE}", versionMetamodele: 1, racine: nœud }.`,
+          message: `Un document imbriqué doit être un objet { format: "${FORMAT_IMBRIQUE}", versionMetamodele: 2, racine: nœud }.`,
         },
       ],
     };
   }
+
+  const versionUn = candidat['versionMetamodele'] === 1;
 
   // 1. Parcours en profondeur (pile explicite), dans l'ordre de lecture.
   //    `vus` détecte un même objet rencontré deux fois : impossible depuis du
@@ -200,13 +203,15 @@ export function depuisImbrique(candidat: unknown, catalogue: Catalogue): Resulta
       {
         id: e.id as NoeudId,
         composant: e.valeur['composant'] as string,
-        proprietes: { ...((e.valeur['proprietes'] ?? {}) as Record<string, ValeurPropriete>) },
+        proprietes: (versionUn
+          ? migrerProprietesV1((e.valeur['proprietes'] ?? {}) as Record<string, unknown>)
+          : { ...((e.valeur['proprietes'] ?? {}) as Record<string, ValeurPropriete>) }) as Record<string, ValeurPropriete>,
         parentId: e.parent === null ? null : idDe(e.parent),
         enfants: e.enfants.map(idDe),
       },
     ]),
   );
-  const document: DocumentPivot = { versionMetamodele: 1, racineId: idDe(0), noeuds };
+  const document: DocumentPivot = { versionMetamodele: 2, racineId: idDe(0), noeuds };
 
   // 4. Le noyau vérifie tout le reste (catalogue, propriétés, enfants interdits…).
   //    On ajoute le chemin aux messages. Un identifiant FABRIQUÉ ne dit rien à

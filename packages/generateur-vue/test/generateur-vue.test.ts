@@ -7,7 +7,7 @@ import { genererApp, genererProjetVue, texteVue } from '../src/index';
 const catalogue = new Catalogue(composantsDeBase);
 
 const minimal: DocumentPivot = {
-  versionMetamodele: 1,
+  versionMetamodele: 2,
   racineId: 'r',
   noeuds: {
     r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
@@ -125,7 +125,7 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
 
   it('un attribut contenant des guillemets est échappé', () => {
     const doc: DocumentPivot = {
-      versionMetamodele: 1,
+      versionMetamodele: 2,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['l'] },

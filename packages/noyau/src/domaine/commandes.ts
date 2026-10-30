@@ -12,6 +12,7 @@ import type { ErreurModele } from './erreur';
 import { erreur } from './erreur';
 import type { DocumentPivot, Noeud, NoeudId, ValeurPropriete } from './noeud';
 import { estDansSousArbre, trouverNoeud } from './noeud';
+import { migrerDocument } from './migration';
 import { copierDocumentValide, validerDocument } from './validation';
 
 export type Commande =
@@ -392,7 +393,9 @@ function remplacerDocument(
   { document }: Extract<Commande, { type: 'remplacer-document' }>,
   catalogue: Catalogue,
 ): ResultatCommande {
-  const erreurs = validerDocument(document, catalogue);
+  // Phase 10 : un document d'une version précédente est d'abord MIGRÉ, puis validé.
+  const migre = migrerDocument(document);
+  const erreurs = validerDocument(migre, catalogue);
   if (erreurs.length > 0) return echec(...erreurs);
-  return { succes: true, document: copierDocumentValide(document), evenements: [{ type: 'document-remplace' }] };
+  return { succes: true, document: copierDocumentValide(migre), evenements: [{ type: 'document-remplace' }] };
 }
