@@ -233,7 +233,7 @@ describe('phase 18 : la logique en Vue', () => {
   const contenu = (c: string) => String(fichiers.find((f) => f.chemin === c)?.contenu ?? '');
 
   it('un module logique.js (état réactif, définir, notifier, aides) et Notifications.vue', () => {
-    expect(contenu('src/logique.js')).toContain('export const etat = reactive({\n  prenom: "Awa",\n  visites: 0,\n});');
+    expect(contenu('src/logique.js')).toContain('export const etat = reactive({\n  prenom: "Awa",\n  visites: 0,\n  rdv: false,');
     expect(contenu('src/logique.js')).toContain('export function plus(a, b)');
     expect(contenu('src/Notifications.vue')).toContain('v-for="n in notifications"');
     expect(contenu('src/App.vue')).toContain('<Notifications />');
@@ -250,3 +250,13 @@ describe('phase 18 : la logique en Vue', () => {
   });
 });
 
+
+describe('phase 19 : conditions, champs reliés, onglets en Vue', () => {
+  const accueil = String(genererProjetVue(documentSite, catalogue).find((f) => f.chemin === 'src/pages/Accueil.vue')?.contenu);
+  it('v-if, v-model, :style', () => {
+    expect(accueil).toContain('v-if="(L.etat.visites &gt;= 3)"');
+    expect(accueil).toContain('v-model="L.etat.prenom"');
+    expect(accueil).toContain('v-model="L.etat.rappel"');
+    expect(accueil).toContain(':style="(L.etat.onglet === &quot;Retouches&quot;) ? {&quot;color&quot;:&quot;#9d174d&quot;');
+  });
+});

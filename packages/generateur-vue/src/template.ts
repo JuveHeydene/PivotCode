@@ -2,7 +2,7 @@
 //
 // Phase 5 : attributs HTML (écrits tels quels : Vue et le HTML les comprennent),
 // sous-éléments internes et enveloppe des enfants (<li>).
-import { actionsJs, BALISES_VIDES, echapperHtml, partieJs, styleEnLigne } from '@plateforme/rendu-web';
+import { actionsJs, BALISES_VIDES, echapperHtml, expressionJs, partieJs, styleEnLigne } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
@@ -42,7 +42,20 @@ function attributs(e: ElementWeb, enPlus: readonly string[] = []): string[] {
     ...(e.navigation !== undefined && e.balise !== 'a' ? [`naviguer('${e.navigation.replace(/'/g, "\\'")}')`] : []),
   ];
   if (instructions.length > 0) liste.push(`@click="${echapperHtml(instructions.join('; '))}"`);
+  // Phase 19 : affichage conditionnel, champ relié (v-model sur l'état réactif), style conditionnel.
+  if (e.visibleSi !== undefined) liste.unshift(`v-if="${echapperHtml(expressionJs(e.visibleSi, 'L.etat'))}"`);
+  if (e.champLie !== undefined) {
+    const modele = e.champLie.sorte === 'nombre' ? 'v-model.number' : 'v-model';
+    liste.push(`${modele}="${echapperHtml(expressionJs(e.champLie.variable, 'L.etat'))}"`);
+  }
+
   if (Object.keys(e.style).length > 0) liste.push(`style="${echapperHtml(styleEnLigne(e.style))}"`);
+  // Phase 19 : le style CONDITIONNEL vient APRÈS le style fixe : Vue les fusionne dans l'ordre
+  // des attributs, et le dernier l'emporte (P19-03).
+  if (e.styleSi !== undefined && e.styleSi.length > 0) {
+    const parties = e.styleSi.map((s) => `${expressionJs(s.condition, 'L.etat')} ? ${JSON.stringify(s.style)} : {}`);
+    liste.push(`:style="${echapperHtml(parties.length === 1 ? (parties[0] ?? '') : `[${parties.join(', ')}]`)}"`);
+  }
   return liste;
 }
 

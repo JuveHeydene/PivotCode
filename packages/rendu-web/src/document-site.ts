@@ -46,19 +46,23 @@ export const documentSite: DocumentPivot = {
       composant: 'Application',
       proprietes: { nom: 'Atelier Awa', couleurPrimaire: '#9d174d', couleurClair: '#fdf2f8' },
       parentId: null,
-      enfants: ['p-accueil', 'p-services', 'p-contact', 'v-prenom', 'v-visites'],
+      enfants: ['p-accueil', 'p-services', 'p-contact', 'v-prenom', 'v-visites', 'v-rdv', 'v-rappel', 'v-onglet'],
     },
     // Phase 18 : la LOGIQUE : deux variables, un texte qui les montre, un bouton qui compte.
     'v-prenom': { id: 'v-prenom', composant: 'Variable', proprietes: { nom: 'prenom', type: 'texte', valeur: 'Awa' }, parentId: 'site', enfants: [] },
     'v-visites': { id: 'v-visites', composant: 'Variable', proprietes: { nom: 'visites', type: 'nombre', valeur: '0' }, parentId: 'site', enfants: [] },
+    // Phase 19 : une modale (ouverte par rdv), un formulaire RELIÉ, des onglets, un texte conditionnel.
+    'v-rdv': { id: 'v-rdv', composant: 'Variable', proprietes: { nom: 'rdv', type: 'booléen', valeur: 'faux' }, parentId: 'site', enfants: [] },
+    'v-rappel': { id: 'v-rappel', composant: 'Variable', proprietes: { nom: 'rappel', type: 'booléen', valeur: 'faux' }, parentId: 'site', enfants: [] },
+    'v-onglet': { id: 'v-onglet', composant: 'Variable', proprietes: { nom: 'onglet', type: 'texte', valeur: 'Couture' }, parentId: 'site', enfants: [] },
 
     // ---- Accueil -------------------------------------------------------------
     'p-accueil': {
       id: 'p-accueil',
       composant: 'Page',
-      proprietes: { titre: 'Accueil', chemin: '/', hauteur: 360, fond: 'clair' },
+      proprietes: { titre: 'Accueil', chemin: '/', hauteur: 520, fond: 'clair' },
       parentId: 'site',
-      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton', 'a-compter', 'a-compteur'],
+      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton', 'a-compter', 'a-compteur', 'a-fidele', 'a-rdv', 'a-onglets', 'a-modale'],
     },
     ...bandeau('p-accueil', 'p-accueil'),
     'a-titre': { id: 'a-titre', composant: 'Titre', proprietes: { contenu: 'Bienvenue à l’atelier', niveau: '1', x: 24, y: 88 }, parentId: 'p-accueil', enfants: [] },
@@ -88,6 +92,41 @@ export const documentSite: DocumentPivot = {
       composant: 'Texte',
       proprietes: { contenu: 'Bonjour **{{ prenom }}**, vous avez compté {{ visites }} fois.', x: 24, y: 264 },
       parentId: 'p-accueil',
+      enfants: [],
+    },
+    // Phase 19 : visible seulement à partir de 3 visites.
+    'a-fidele': { id: 'a-fidele', composant: 'Badge', proprietes: { texte: 'Cliente fidèle', couleur: 'succes', visibleSi: 'visites >= 3', x: 420, y: 206 }, parentId: 'p-accueil', enfants: [] },
+    'a-rdv': {
+      id: 'a-rdv',
+      composant: 'Bouton',
+      proprietes: { libelle: 'Prendre rendez-vous', actions: 'définir rdv = vrai', x: 24, y: 304 },
+      parentId: 'p-accueil',
+      enfants: [],
+    },
+    'a-onglets': {
+      id: 'a-onglets',
+      composant: 'Onglets',
+      proprietes: { onglets: 'Couture\nRetouches', variable: 'onglet', largeur: 420, x: 24, y: 360 },
+      parentId: 'p-accueil',
+      enfants: ['a-o1', 'a-o2'],
+    },
+    'a-o1': { id: 'a-o1', composant: 'Texte', proprietes: { contenu: 'Robes et costumes sur mesure, en deux semaines.' }, parentId: 'a-onglets', enfants: [] },
+    'a-o2': { id: 'a-o2', composant: 'Texte', proprietes: { contenu: 'Ourlets et ajustements en 48 h.' }, parentId: 'a-onglets', enfants: [] },
+    'a-modale': {
+      id: 'a-modale',
+      composant: 'Modale',
+      proprietes: { titre: 'Rendez-vous de {{ prenom }}', ouverture: 'rdv' },
+      parentId: 'p-accueil',
+      enfants: ['a-m-prenom', 'a-m-rappel', 'a-m-resume', 'a-m-valider'],
+    },
+    'a-m-prenom': { id: 'a-m-prenom', composant: 'ChampTexte', proprietes: { libelle: 'Votre prénom', lieA: 'prenom' }, parentId: 'a-modale', enfants: [] },
+    'a-m-rappel': { id: 'a-m-rappel', composant: 'CaseACocher', proprietes: { libelle: 'Me rappeler la veille', lieA: 'rappel' }, parentId: 'a-modale', enfants: [] },
+    'a-m-resume': { id: 'a-m-resume', composant: 'Texte', proprietes: { contenu: 'Rappel : {{ rappel ? "oui" : "non" }}', couleur: 'gris' }, parentId: 'a-modale', enfants: [] },
+    'a-m-valider': {
+      id: 'a-m-valider',
+      composant: 'Bouton',
+      proprietes: { libelle: 'Valider', actions: 'définir rdv = faux\nnotifier "Rendez-vous noté pour " + prenom', pleineLargeur: true },
+      parentId: 'a-modale',
       enfants: [],
     },
 

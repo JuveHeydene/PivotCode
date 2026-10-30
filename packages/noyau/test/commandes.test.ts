@@ -74,6 +74,7 @@ describe('ajouter-noeud', () => {
         // Phase 15 : la mise en forme du texte (valeurs neutres).
         gras: false, italique: false, souligne: false, barre: false, police: 'défaut', tailleTexte: 0, couleurTexte: 'aucun', interligne: 0, espacementLettres: 0, casse: 'normale',
         largeur: 0, hauteur: 0, fond: 'aucun', rotation: 0, // phase 17 : rotation commune
+        visibleSi: '', // phase 19 : affichage conditionnel commun
       },
       parentId: 'racine',
       enfants: [],

@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 18**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -176,3 +176,10 @@
 | D168 | Code généré : magasin d'état sans bibliothèque, aides communes, équivalence testée | ✅ En vigueur | idem |
 | D169 | Notifications | ✅ En vigueur | idem |
 | D170 | Canevas : valeurs de départ en édition, état vivant en aperçu | ✅ En vigueur | idem |
+| D171 | Champ relié à une variable (contrôlé en React, `v-model` en Vue) | ✅ En vigueur | [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md) |
+| D172 | « Visible si », commun à tout élément | ✅ En vigueur | idem |
+| D173 | La Modale (fixe, voile par ombre, « ✕ », non placée) | ✅ En vigueur | idem |
+| D174 | Les Onglets reliés à une variable | ✅ En vigueur | idem |
+| D175 | `styleSi` et `visibiliteEnfants` dans la représentation intermédiaire | ✅ En vigueur | idem |
+| D176 | Le CSS de l'éditeur n'atteint aucun bouton du canevas | ✅ En vigueur | idem |
+| D177 | La recette d'export joue un scénario | ✅ En vigueur | idem |

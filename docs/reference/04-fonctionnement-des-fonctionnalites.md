@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 18**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -46,6 +46,7 @@
 | [F27](#f27--mettre-en-forme-le-texte) | Mettre en forme le texte *(phase 15)* | éditeur → modèle → code |
 | [F28](#f28--les-formes) | Les formes *(phase 16)* | éditeur → modèle → code |
 | [F29](#f29--la-logique--variables-liaisons-actions) | La logique : variables, liaisons, actions *(phase 18)* | éditeur → modèle → code |
+| [F30](#f30--formulaires-reliés-affichage-conditionnel-modale-onglets) | Formulaires reliés, affichage conditionnel, modale, onglets *(phase 19)* | éditeur → modèle → code |
 
 ---
 
@@ -806,3 +807,13 @@ Détails : [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md).
 - éditeur : `logique-canevas.ts` (interprète), `EditeursLogique.tsx`.
 
 Détails : [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md).
+
+---
+
+## F30 — Formulaires reliés, affichage conditionnel, modale, onglets
+
+**Ce que voit l'utilisateur** : un champ a « Relié à la variable » ; tout élément a « Visible si » (section Logique) ; la rubrique Conteneurs propose une **Modale** (ouverte par une variable booléenne, fermée par ✕) et des **Onglets** (reliés à une variable ; l'enfant n° i est le contenu de l'onglet n° i). En édition, un élément caché est estompé ; une modale fermée apparaît quand on la sélectionne.
+
+**Le code** : `lieA`, `visibleSi`, Modale, Onglets (noyau) ; `champLie`, `visibleSi`, `styleSi`, `visibiliteEnfants` (représentation intermédiaire) ; React : champs contrôlés, `cond ? (…) : null`, styles étalés ; Vue : `v-model`, `v-if`, `:style` (en dernier).
+
+Détails : [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md).

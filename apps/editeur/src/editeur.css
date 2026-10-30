@@ -29,9 +29,12 @@ body {
   font: inherit;
 }
 
-/* Les boutons DE L'ÉDITEUR seulement : ceux du canevas portent data-noeud-id et
-   reçoivent tout leur style des règles de rendu (parité avec le code exporté). */
-button:not([data-noeud-id]) {
+/* Les boutons DE L'ÉDITEUR seulement. Ceux du CANEVAS (les nœuds, et aussi leurs
+   sous-éléments : onglets, « ✕ » d'une modale) reçoivent tout leur style des règles
+   de rendu (parité avec le code exporté ; phase 19, P19-02). `:where()` ne compte pas dans
+   la spécificité : celle de ces règles reste celle d'avant (sinon elles l'emporteraient sur
+   les réglages des barres d'outils). */
+button:not([data-noeud-id]):not(:where(.canevas button)) {
   cursor: pointer;
   border: 1px solid var(--bordure);
   background: var(--surface);
@@ -39,27 +42,27 @@ button:not([data-noeud-id]) {
   padding: 4px 10px;
 }
 
-button:not([data-noeud-id]):hover:not(:disabled) {
+button:not([data-noeud-id]):not(:where(.canevas button)):hover:not(:disabled) {
   border-color: var(--accent);
 }
 
-button:not([data-noeud-id]):disabled {
+button:not([data-noeud-id]):not(:where(.canevas button)):disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-button:not([data-noeud-id]).principal {
+button:not([data-noeud-id]):not(:where(.canevas button)).principal {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
 }
 
-button:not([data-noeud-id]).danger {
+button:not([data-noeud-id]):not(:where(.canevas button)).danger {
   color: var(--danger);
   border-color: var(--danger);
 }
 
-button:not([data-noeud-id]).lien {
+button:not([data-noeud-id]):not(:where(.canevas button)).lien {
   border: none;
   background: none;
   color: var(--accent);
@@ -431,7 +434,7 @@ code {
 }
 
 /* Quatre commandes et un compteur sur une seule ligne, même dans un panneau étroit */
-.modele-pivot-actions button:not([data-noeud-id]) {
+.modele-pivot-actions button:not([data-noeud-id]):not(:where(.canevas button)) {
   padding: 3px 8px;
   font-size: 0.85rem;
 }
@@ -441,20 +444,20 @@ code {
   display: inline-flex;
 }
 
-.choix-format button:not([data-noeud-id]) {
+.choix-format button:not([data-noeud-id]):not(:where(.canevas button)) {
   border-radius: 0;
 }
 
-.choix-format button:not([data-noeud-id]):first-child {
+.choix-format button:not([data-noeud-id]):not(:where(.canevas button)):first-child {
   border-radius: 6px 0 0 6px;
 }
 
-.choix-format button:not([data-noeud-id]):last-child {
+.choix-format button:not([data-noeud-id]):not(:where(.canevas button)):last-child {
   border-radius: 0 6px 6px 0;
   margin-left: -1px;
 }
 
-.choix-format button:not([data-noeud-id])[aria-pressed='true'] {
+.choix-format button:not([data-noeud-id]):not(:where(.canevas button))[aria-pressed='true'] {
   background: var(--accent-doux);
   border-color: var(--accent);
   color: var(--accent);
@@ -1077,4 +1080,10 @@ code {
 
 .ajout-variable {
   font-size: 0.85rem;
+}
+
+/* Phase 19 : un élément caché par sa condition reste visible en édition, estompé. */
+.canevas .masque-condition {
+  opacity: 0.35;
+  outline: 1px dashed var(--accent);
 }

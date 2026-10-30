@@ -69,6 +69,26 @@ function signature(racine, proprietes) {
   return lire(racine);
 }
 
+/**
+ * Phases 18-19 : joue un scénario (clics, saisies, cases) dans `zone` (le canevas, ou la page
+ * de l'application) ; appelle `comparer(nom)` à chaque point de comparaison. Renvoie les échecs.
+ */
+async function jouer(zone, notifications, etapes, comparer) {
+  const echecs = [];
+  for (const e of etapes) {
+    if (e.clic !== undefined) await zone.getByRole(e.role ?? 'button', { name: e.clic, exact: typeof e.clic === 'string' }).first().click();
+    if (e.saisir !== undefined) await zone.getByLabel(e.saisir, { exact: true }).fill(e.valeur);
+    if (e.cocher !== undefined) await zone.getByLabel(e.cocher, { exact: true }).check();
+    if (e.attendre !== undefined) await zone.getByText(e.attendre, { exact: false }).first().waitFor({ timeout: 5000 }).catch(() => echecs.push(`« ${e.attendre} » n'apparaît pas`));
+    if (e.notification !== undefined && (await notifications.filter({ hasText: e.notification }).count()) === 0) echecs.push(`notification « ${e.notification} » absente`);
+    if (e.comparer !== undefined) {
+      await zone.page().evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
+      await comparer(e.comparer);
+    }
+  }
+  return echecs;
+}
+
 /** Phase 13 : attendre que toutes les images de la page soient chargées (ou en échec). */
 const imagesChargees = (p) => p.waitForFunction(() => [...document.images].every((i) => i.complete));
 
@@ -158,9 +178,25 @@ try {
       racine: 'p-accueil',
       captures: ['30-p8-site-canevas', null, '31-p8-site-react', '32-p8-site-vue'],
       ports: [4179, 4180],
-      // Phase 18 : la LOGIQUE : deux clics sur « Compter » ; la page doit être identique
-      // ensuite (liaisons à jour) et la notification doit s'afficher.
-      clics: { nom: /^Compter/, fois: 2, apres: 'Compter (2)', notification: 'Merci Awa !' },
+      // Phases 18 et 19 : la LOGIQUE. Le même scénario est joué dans le canevas (aperçu) et
+      // dans chaque application générée ; aux points « comparer », les pages doivent être
+      // identiques, et les notifications attendues doivent s'afficher.
+      scenario: [
+        { clic: /^Compter/ },
+        { clic: /^Compter/ },
+        { attendre: 'Compter (2)', notification: 'Merci Awa !' },
+        { comparer: 'après deux clics' },
+        { clic: 'Prendre rendez-vous' },
+        { saisir: 'Votre prénom', valeur: 'Fatou' },
+        { cocher: 'Me rappeler la veille' },
+        { attendre: 'Rappel : oui' },
+        { comparer: 'modale ouverte, formulaire relié' },
+        { clic: 'Valider', notification: 'Rendez-vous noté pour Fatou' },
+        { clic: 'Retouches', role: 'tab' },
+        { clic: /^Compter/ },
+        { attendre: 'Cliente fidèle' },
+        { comparer: 'modale fermée, onglet Retouches, badge à 3 visites' },
+      ],
       parcours: [
         { role: 'button', nom: 'Découvrir nos services', racine: 'p-services', chemin: '/services' },
         { role: 'link', nom: 'Contact', racine: 'p-contact', chemin: '/contact' },
@@ -204,15 +240,14 @@ try {
   await racineCanevas.screenshot({ path: `${CAPTURES}/${doc.captures[0]}.png` });
   if (doc.captures[1] !== null) await page.screenshot({ path: `${CAPTURES}/${doc.captures[1]}.png` });
   ok(`[${doc.nom}] Canevas en aperçu : ${compter(reference)} éléments relevés`);
-  // Phase 18 : des clics qui CHANGENT L'ÉTAT, dans le canevas (aperçu) : la référence après les clics.
-  let referenceApresClics = null;
-  if (doc.clics !== undefined) {
-    for (let i = 0; i < doc.clics.fois; i++) await page.locator('.canevas').getByRole('button', { name: doc.clics.nom }).click();
-    await page.locator('.canevas').getByRole('button', { name: doc.clics.apres }).waitFor();
-    referenceApresClics = await racineCanevas.evaluate(signature, PROPRIETES);
-    const vue = await page.locator('.canevas .notification').filter({ hasText: doc.clics.notification }).count();
-    if (vue > 0) ok(`[${doc.nom}] Canevas : ${doc.clics.fois} clics → « ${doc.clics.apres} », notification « ${doc.clics.notification} »`);
-    else ko(`[${doc.nom}] Canevas : notification`, 'absente');
+  // Phases 18-19 : le scénario qui CHANGE L'ÉTAT, dans le canevas : les références à chaque point « comparer ».
+  const referencesScenario = new Map();
+  if (doc.scenario !== undefined) {
+    const echecs = await jouer(page.locator('.canevas'), page.locator('.canevas .notification'), doc.scenario, async (nom) =>
+      referencesScenario.set(nom, await racineCanevas.evaluate(signature, PROPRIETES)),
+    );
+    if (echecs.length === 0) ok(`[${doc.nom}] Canevas : scénario joué (${doc.scenario.length} étapes, notifications vues)`);
+    else ko(`[${doc.nom}] Canevas : scénario`, echecs.join(' ; '));
   }
   // Phase 8 : les pages atteintes en cliquant dans le CANEVAS (aperçu), puis retour à l'accueil.
   const parcours = doc.parcours ?? [];
@@ -273,7 +308,8 @@ try {
     await attendre(url);
 
     // 4. Comparer avec le canevas
-    const pageProjet = await navigateur.newPage({ viewport: { width: 1000, height: 600 } });
+    // Phase 19 : la même fenêtre que l'éditeur : une modale FIXE se place par rapport à la fenêtre.
+    const pageProjet = await navigateur.newPage({ viewport: { width: 1440, height: 900 } });
     const erreursProjet = [];
     pageProjet.on('pageerror', (e) => erreursProjet.push(e.message));
     pageProjet.on('console', (m) => m.type() === 'error' && erreursProjet.push(m.text()));
@@ -285,15 +321,17 @@ try {
     const ecarts = comparer(reference, obtenu);
     if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 5} critères`);
     else ko(`[${doc.nom}] ${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
-    // Phase 18 : les mêmes clics dans l'application GÉNÉRÉE, puis la même page et la même notification.
-    if (doc.clics !== undefined) {
-      for (let i = 0; i < doc.clics.fois; i++) await pageProjet.getByRole('button', { name: doc.clics.nom }).click();
-      await pageProjet.getByRole('button', { name: doc.clics.apres }).waitFor();
-      const apres = await pageProjet.locator(cible.racine).first().evaluate(signature, PROPRIETES);
-      const ecartsClics = comparer(referenceApresClics, apres);
-      const notification = await pageProjet.locator('.notification').filter({ hasText: doc.clics.notification }).count();
-      if (ecartsClics.length === 0 && notification > 0) ok(`[${doc.nom}] ${cible.nom} : ${doc.clics.fois} clics → PARITÉ après les clics, notification « ${doc.clics.notification} »`);
-      else ko(`[${doc.nom}] ${cible.nom} : logique`, `${ecartsClics.length} écart(s), notification : ${notification}\n   ${ecartsClics.slice(0, 10).join('\n   ')}`);
+    // Phases 18-19 : le MÊME scénario dans l'application générée ; à chaque point, la même page.
+    if (doc.scenario !== undefined) {
+      const ecartsScenario = [];
+      const echecs = await jouer(pageProjet.locator('body'), pageProjet.locator('.notification'), doc.scenario, async (nom) => {
+        const obtenuIci = await pageProjet.locator(cible.racine).first().evaluate(signature, PROPRIETES);
+        const e = comparer(referencesScenario.get(nom), obtenuIci);
+        if (e.length > 0) ecartsScenario.push(`« ${nom} » : ${e.length} écart(s) : ${e.slice(0, 6).join(' | ')}`);
+      });
+      const points = doc.scenario.filter((e) => e.comparer !== undefined).length;
+      if (echecs.length === 0 && ecartsScenario.length === 0) ok(`[${doc.nom}] ${cible.nom} : scénario joué ; PARITÉ aux ${points} points de comparaison, notifications vues`);
+      else ko(`[${doc.nom}] ${cible.nom} : scénario`, [...echecs, ...ecartsScenario].join('\n   '));
     }
     // Phase 8 : la même navigation dans l'application GÉNÉRÉE, page par page.
     for (const [i, etape] of parcours.entries()) {

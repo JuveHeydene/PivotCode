@@ -7,6 +7,13 @@ import type { ContexteRendu } from './regles';
 
 export class ErreurRendu extends Error {}
 
+/** Phase 19 : deux conditions réunies (« et ») ; une seule si l'autre est absente. */
+export function etConditions(a: string | undefined, b: string | undefined): string | undefined {
+  if (a === undefined || a === '') return b;
+  if (b === undefined || b === '') return a;
+  return `(${a}) && (${b})`;
+}
+
 export type OptionsArbre = {
   /**
    * Que faire d'un composant sans règle ?
@@ -76,7 +83,12 @@ function traduire(
     .map((enfantId) => traduire(document, enfantId, catalogue, options, noeud.composant, contexte));
   // Le parent est transmis : c'est lui qui place l'enfant (Zone libre, phase 5).
   const element = decrireNoeud(noeud, catalogue, composantParent, contexte);
-  if (element !== null) return { ...element, id, composant: noeud.composant, enfants };
+  if (element !== null) {
+    // Phase 19 : un parent peut imposer une condition à chaque enfant (les onglets).
+    const conditions = element.visibiliteEnfants;
+    const visibles = conditions === undefined ? enfants : enfants.map((e, i) => (conditions[i] === undefined ? e : { ...e, visibleSi: etConditions(e.visibleSi, conditions[i]) }));
+    return { ...element, id, composant: noeud.composant, enfants: visibles };
+  }
   if (options.inconnu === 'erreur') {
     throw new ErreurRendu(`Aucune règle de rendu web pour le composant « ${noeud.composant} ».`);
   }

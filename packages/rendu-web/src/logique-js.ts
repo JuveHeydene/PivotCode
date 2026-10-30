@@ -111,10 +111,10 @@ export const partieJs = (p: PartieTexte & { expression: string }, etat: string, 
 
 /** Phase 18 : cet arbre (une page) utilise-t-il la logique (liaisons ou actions) ? */
 export function utiliseLogique(arbre: NoeudWeb): boolean {
-  const pile: { texteLie?: unknown; actions?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
+  const pile: { texteLie?: unknown; actions?: unknown; visibleSi?: unknown; styleSi?: unknown; champLie?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
   while (pile.length > 0) {
     const n = pile.pop()!;
-    if (n.texteLie !== undefined || n.actions !== undefined) return true;
+    if (n.texteLie !== undefined || n.actions !== undefined || n.visibleSi !== undefined || n.styleSi !== undefined || n.champLie !== undefined) return true;
     pile.push(...((n.interne ?? []) as typeof pile), ...((n.enfants ?? []) as typeof pile));
   }
   return false;

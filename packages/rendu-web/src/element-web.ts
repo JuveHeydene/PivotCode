@@ -95,6 +95,24 @@ export type ElementWeb = {
   readonly texteLie?: readonly PartieTexte[];
   /** Phase 18 : les ACTIONS à exécuter au clic (avant la navigation éventuelle). */
   readonly actions?: readonly Action[];
+  /**
+   * Phase 19 : l'élément n'est affiché que si cette expression est vraie. React écrit
+   * `{cond ? (…) : null}`, Vue `v-if="cond"` ; le canevas l'estompe en édition et le
+   * retire en aperçu.
+   */
+  readonly visibleSi?: string;
+  /**
+   * Phase 19 : un champ RELIÉ à une variable (input, textarea, select). `sorte` dit comment
+   * lire la saisie : texte, nombre, case (cochée), radio (`valeur` de ce bouton), liste.
+   */
+  readonly champLie?: { readonly variable: string; readonly sorte: 'texte' | 'nombre' | 'case' | 'radio' | 'liste'; readonly valeur?: string };
+  /** Phase 19 : des styles appliqués seulement quand leur condition est vraie (l'onglet actif). */
+  readonly styleSi?: readonly { readonly condition: string; readonly style: StyleWeb }[];
+  /**
+   * Phase 19 : la condition de visibilité que ce parent IMPOSE à chacun de ses enfants du
+   * modèle, dans l'ordre (les Onglets : l'enfant n° i n'est visible que sur l'onglet n° i).
+   */
+  readonly visibiliteEnfants?: readonly string[];
 };
 
 export type NoeudWeb = ElementWeb & {

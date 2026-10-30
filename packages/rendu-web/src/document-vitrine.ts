@@ -99,6 +99,8 @@ export const documentVitrine: DocumentPivot = construire([
       ],
     ],
     ['v-tableau', 'Tableau', { entetes: 'Nom;Rôle;Ville', lignes: 'Awa;Développeuse;Dakar\nKoffi;Designer;Abidjan\nNadia;Cheffe de projet;Douala' }],
+    // Phase 19 : des onglets SANS variable (le premier est actif, les contenus restent affichés).
+    ['v-onglets', 'Onglets', { onglets: 'Profil\nRéglages' }, [['v-o1', 'Texte', { contenu: 'Contenu du profil' }], ['v-o2', 'Texte', { contenu: 'Contenu des réglages' }]]],
     // Phase 16 : des formes, avec les quatre remplissages, un contour, une ombre, une rotation.
     [
       'v-formes',

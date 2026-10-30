@@ -38,9 +38,11 @@ export type DefinitionPropriete =
        * « option » (une des lignes de la propriété `source`), « tableau » (une grille ;
        * `source` = la propriété des en-têtes). Phase 13 : « image » (une adresse, ou une
        * image téléversée, rangée DANS la valeur en adresse `data:`). Phase 15 : « texte-riche »
-       * (des passages en **gras**, *italique*, __souligné__, ~~barré~~). La VALEUR reste un texte.
+       * (des passages en **gras**, *italique*, __souligné__, ~~barré~~). Phase 19 : « variable »
+       * (le NOM d'une variable de l'application, ou '') et « expression » (une expression
+       * entière, ou '' : « visible si »). Les deux sont vérifiées par R11. La VALEUR reste un texte.
        */
-      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image' | 'texte-riche' | 'actions';
+      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image' | 'texte-riche' | 'actions' | 'variable' | 'expression';
       /** Phase 12 : la propriété liée (les options d'un choix, les en-têtes d'un tableau). */
       readonly source?: string;
       /**

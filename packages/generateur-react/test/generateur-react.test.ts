@@ -280,7 +280,7 @@ describe('phase 18 : la logique en React', () => {
   const contenu = (c: string) => String(fichiers.find((f) => f.chemin === c)?.contenu ?? '');
 
   it('un module logique.js (magasin sans bibliothèque, useSyncExternalStore) et Notifications.jsx', () => {
-    expect(contenu('src/logique.js')).toContain('let etat = {\n  prenom: "Awa",\n  visites: 0,\n};');
+    expect(contenu('src/logique.js')).toContain('let etat = {\n  prenom: "Awa",\n  visites: 0,\n  rdv: false,');
     expect(contenu('src/logique.js')).toContain('return useSyncExternalStore(abonner, etatActuel);');
     expect(contenu('src/Notifications.jsx')).toContain('const notifications = useNotifications();');
     expect(contenu('src/App.jsx')).toContain('<Notifications />');
@@ -300,3 +300,19 @@ describe('phase 18 : la logique en React', () => {
   });
 });
 
+
+describe('phase 19 : conditions, champs reliés, onglets en React', () => {
+  const accueil = String(genererProjetReact(documentSite, catalogue).find((f) => f.chemin === 'src/pages/Accueil.jsx')?.contenu);
+  it('« visible si » : cond ? (…) : null', () => {
+    expect(accueil).toContain('{(etat.visites >= 3) ? (');
+    expect(accueil).toContain(') : null}');
+  });
+  it('un champ relié est contrôlé par l’état', () => {
+    expect(accueil).toContain('value={L.afficher(etat.prenom)}');
+    expect(accueil).toContain('onChange={(ev) => L.definir("prenom", ev.target.value)}');
+    expect(accueil).toContain('checked={Boolean(etat.rappel)}');
+  });
+  it('l’onglet actif : un style conditionnel étalé dans l’objet style', () => {
+    expect(accueil).toMatch(/\.\.\.\(\(etat\.onglet === "Retouches"\) \? \{ color: '#9d174d'/);
+  });
+});

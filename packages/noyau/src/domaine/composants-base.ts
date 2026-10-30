@@ -94,6 +94,12 @@ const bordure: DefinitionPropriete = { nom: 'bordure', libelle: 'Bordure', type:
 const arrondi: DefinitionPropriete = { nom: 'arrondi', libelle: 'Arrondi (px)', type: 'nombre', defaut: 0, min: 0, obligatoire: false };
 const desactive: DefinitionPropriete = { nom: 'desactive', libelle: 'Désactivé', type: 'booleen', defaut: false, obligatoire: false };
 
+/**
+ * Phase 19 : un champ RELIÉ à une variable : il montre sa valeur, et la saisie la change.
+ * Vide : le champ n'est relié à rien (sa « valeur de départ » s'applique).
+ */
+const lieA: DefinitionPropriete = { nom: 'lieA', libelle: 'Relié à la variable', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false };
+
 const espacement = (defaut: number): DefinitionPropriete => ({
   nom: 'espacement',
   libelle: 'Espacement (px)',
@@ -404,6 +410,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       },
       { nom: 'valeur', libelle: 'Valeur de départ', type: 'texte', defaut: '', obligatoire: false },
       { nom: 'requis', libelle: 'Saisie obligatoire', type: 'booleen', defaut: false, obligatoire: false },
+      lieA,
       desactive,
       pleineLargeur(true),
       marge,
@@ -419,6 +426,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       { nom: 'indication', libelle: 'Texte indicatif', type: 'texte', defaut: '', obligatoire: false },
       { nom: 'valeur', libelle: 'Valeur de départ', type: 'texte', multiligne: true, defaut: '', obligatoire: false },
       { nom: 'lignes', libelle: 'Nombre de lignes', type: 'nombre', defaut: 4, min: 1, max: 30, obligatoire: false },
+      lieA,
       desactive,
       pleineLargeur(true),
       marge,
@@ -432,6 +440,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     proprietes: [
       libelleChamp('J’accepte les conditions'),
       { nom: 'coche', libelle: 'Cochée au départ', type: 'booleen', defaut: false, obligatoire: false },
+      lieA,
       desactive,
       marge,
     ],
@@ -453,6 +462,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
         defaut: 'colonne',
         obligatoire: false,
       },
+      lieA,
       desactive,
       marge,
     ],
@@ -462,7 +472,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     libelle: 'Liste déroulante',
     categorie: 'formulaires',
     accepteEnfants: false,
-    proprietes: [libelleChamp('Votre choix'), options, selection, desactive, pleineLargeur(true), marge],
+    proprietes: [libelleChamp('Votre choix'), options, selection, lieA, desactive, pleineLargeur(true), marge],
   },
 
   // ======================= Actions =======================
@@ -613,6 +623,34 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     ],
   },
 
+  // ======================= Fenêtres et onglets (phase 19) =======================
+  {
+    // Une MODALE : une fenêtre par-dessus la page, ouverte quand sa variable (booléen) est vraie.
+    nom: 'Modale',
+    libelle: 'Modale',
+    categorie: 'conteneurs',
+    accepteEnfants: true,
+    proprietes: [
+      { nom: 'titre', libelle: 'Titre', type: 'texte', defaut: 'Fenêtre', obligatoire: true, liaison: true },
+      { nom: 'ouverture', libelle: 'Ouverte quand la variable est vraie', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false },
+      espacement(12),
+      margeInterne(20),
+    ],
+  },
+  {
+    // Des ONGLETS : une barre d'onglets reliée à une variable ; l'enfant n° i est le contenu de l'onglet n° i.
+    nom: 'Onglets',
+    libelle: 'Onglets',
+    categorie: 'conteneurs',
+    accepteEnfants: true,
+    proprietes: [
+      { nom: 'onglets', libelle: 'Onglets', type: 'texte', multiligne: true, presentation: 'liste', defaut: 'Profil\nRéglages', obligatoire: true },
+      { nom: 'variable', libelle: 'Onglet choisi (variable)', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false },
+      couleur('primaire'),
+      marge,
+    ],
+  },
+
   // ======================= Formes (phase 16) =======================
   {
     nom: 'Forme',
@@ -736,7 +774,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
  * Pour un composant qui contient d'autres éléments, la hauteur est une hauteur
  * MINIMALE (le contenu peut l'agrandir) ; pour les autres, une hauteur fixe.
  */
-function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true } = {}): DefinitionPropriete[] {
+function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true; sansCondition?: true } = {}): DefinitionPropriete[] {
   const groupe = 'Taille et fond';
   return [
     { nom: 'largeur', libelle: 'Largeur (px)', type: 'nombre', defaut: defauts.largeur ?? 0, min: 0, obligatoire: false, groupe },
@@ -749,6 +787,10 @@ function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; 
     ...(defauts.sansRotation === true
       ? []
       : [{ nom: 'rotation', libelle: 'Rotation (°)', type: 'nombre', defaut: 0, min: -180, max: 180, obligatoire: false, groupe } as const]),
+    // Phase 19 : l'AFFICHAGE CONDITIONNEL de tout élément : une expression ; vide = toujours visible.
+    ...(defauts.sansCondition === true
+      ? []
+      : [{ nom: 'visibleSi', libelle: 'Visible si (vide = toujours)', type: 'texte', presentation: 'expression', defaut: '', obligatoire: false, groupe: 'Logique' } as const]),
   ];
 }
 
@@ -793,11 +835,12 @@ function typographieDe(composant: string): DefinitionPropriete[] {
 }
 
 /** Valeurs par défaut des propriétés communes qui diffèrent selon le composant. */
-const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true }>> = {
+const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string; sansFond?: true; sansRotation?: true; sansCondition?: true }>> = {
+  Modale: { largeur: 420, fond: 'blanc', sansRotation: true }, // centrée par translate : pas de rotation
   // Phase 16 : une forme a son propre remplissage ; un « fond » rectangulaire derrière elle n'aurait pas de sens.
   Forme: { largeur: 120, hauteur: 120, sansFond: true },
   ZoneLibre: { hauteur: 480 },
-  Page: { hauteur: 480, sansRotation: true }, // phase 17 : on ne penche pas une page entière
+  Page: { hauteur: 480, sansRotation: true, sansCondition: true }, // phase 17 : on ne penche pas une page entière ; phase 19 : une page est toujours visible
   Image: { largeur: 240, hauteur: 160 }, // Image : largeur 0 = toute la place (règle de rendu)
   Carte: { fond: 'blanc' },
   BarreProgression: { hauteur: 8 }, // l'épaisseur de la barre

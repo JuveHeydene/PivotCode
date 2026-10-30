@@ -57,7 +57,7 @@ describe('conteneurs', () => {
     expect(decrire('Image').style['transform']).toBeUndefined();
     expect(decrire('Forme', { rotation: 30 }).style['transform']).toBe('rotate(30deg)'); // la rotation des formes (phase 16), devenue commune
     const sans = composantsDeBase.filter((d) => !d.proprietes.some((p) => p.nom === 'rotation')).map((d) => d.nom);
-    expect(sans.sort()).toEqual(['Application', 'Page', 'Variable']);
+    expect(sans.sort()).toEqual(['Application', 'Modale', 'Page', 'Variable']); // phase 19 : la modale est centrée par translate
   });
 
   it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {
@@ -188,12 +188,13 @@ describe('actions et données', () => {
 });
 
 describe('le document vitrine', () => {
-  it('est valide pour le noyau et utilise les 24 composants de la palette (phase 16 : la Forme)', () => {
+  it('est valide pour le noyau et utilise les composants de la palette (sauf la Modale, qui a besoin d’une variable : voir le site)', () => {
     expect(validerDocument(documentVitrine, catalogue)).toEqual([]);
     const utilises = new Set(Object.values(documentVitrine.noeuds).map((n) => n.composant));
     // Application et Page (phase 8) ne sont pas dans la palette : parents imposés.
     const palette = catalogue.lister().filter((d) => d.parentsPermis === undefined).map((d) => d.nom);
-    expect(palette).toHaveLength(24);
+    expect(palette).toHaveLength(26);
+    palette.splice(palette.indexOf('Modale'), 1);
     expect([...utilises].sort()).toEqual(palette.sort());
   });
 

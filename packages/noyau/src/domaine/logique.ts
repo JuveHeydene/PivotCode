@@ -102,6 +102,12 @@ export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): 
       try {
         if (def.liaison === true) {
           for (const p of decouperLiaisons(valeur)) if ('expression' in p) citer(noeud, nom, variablesCitees(analyserExpression(p.expression)));
+        } else if (def.presentation === 'expression' && valeur.trim() !== '') {
+          // Phase 19 : une expression ENTIÈRE (« visible si »).
+          citer(noeud, nom, variablesCitees(analyserExpression(valeur)));
+        } else if (def.presentation === 'variable' && valeur !== '') {
+          // Phase 19 : le NOM d'une variable (champ relié, modale, onglets).
+          citer(noeud, nom, [valeur]);
         } else if (def.presentation === 'actions') {
           for (const a of analyserActions(valeur)) {
             citer(noeud, nom, variablesCitees(analyserExpression(a.expression)));

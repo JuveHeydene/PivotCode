@@ -13,6 +13,7 @@ import { PALETTE } from './palette';
 import { analyserActions } from '@plateforme/noyau';
 import { analyserTexteRiche, elementDePassage, estTexteRiche, texteOuLiaisons } from './texte-riche';
 import { dessinDeForme } from './formes';
+import { etConditions } from './arbre-web';
 
 /**
  * Lecture typée d'une propriété : valeur du nœud, sinon valeur par défaut du
@@ -86,6 +87,12 @@ export type ContexteRendu = {
 };
 
 const px = (n: number): string => `${n}px`;
+
+/** Phase 19 : la liaison d'un champ à une variable (propriété `lieA`), ou rien. */
+function lie(l: Lecteur, sorte: NonNullable<ElementWeb['champLie']>['sorte'], valeur?: string): { champLie?: ElementWeb['champLie'] } {
+  const variable = l.texte('lieA');
+  return variable === '' ? {} : { champLie: { variable, sorte, ...(valeur === undefined ? {} : { valeur }) } };
+}
 
 /**
  * Phase 18 : les actions « au clic » d'un nœud (propriété `actions`). Un texte incorrect
@@ -316,11 +323,12 @@ const regles: Readonly<Record<string, Regle>> = {
   ChampTexte: (l) => {
     const attributs: Record<string, string | true> = { type: GENRES_SAISIE[l.texte('genre')] ?? 'text' };
     if (l.texte('indication') !== '') attributs['placeholder'] = l.texte('indication');
-    if (l.texte('valeur') !== '') attributs['value'] = l.texte('valeur');
+    // Phase 19 : relié à une variable, le champ montre SA valeur (pas de valeur de départ).
+    if (l.texte('valeur') !== '' && l.texte('lieA') === '') attributs['value'] = l.texte('valeur');
     if (l.booleen('requis')) attributs['required'] = true;
     return champ(
       l,
-      { balise: 'input', style: STYLE_SAISIE, attributs, ...(l.booleen('desactive') ? { desactive: true } : {}) },
+      { balise: 'input', style: STYLE_SAISIE, attributs, ...(l.booleen('desactive') ? { desactive: true } : {}), ...lie(l, l.texte('genre') === 'nombre' ? 'nombre' : 'texte') },
       l.booleen('requis') ? ' *' : '',
     );
   },
@@ -331,16 +339,18 @@ const regles: Readonly<Record<string, Regle>> = {
       style: { ...STYLE_SAISIE, resize: 'vertical' },
       attributs: { rows: Math.trunc(l.nombre('lignes')), ...(l.texte('indication') === '' ? {} : { placeholder: l.texte('indication') }) },
       // Le contenu de départ est le TEXTE du textarea (React l'écrira defaultValue, D87).
-      ...(l.texte('valeur') === '' ? {} : { texte: l.texte('valeur') }),
+      ...(l.texte('valeur') === '' || l.texte('lieA') !== '' ? {} : { texte: l.texte('valeur') }),
       ...(l.booleen('desactive') ? { desactive: true } : {}),
+      ...lie(l, 'texte'),
     }),
 
   CaseACocher: (l) => {
     const caseACocher: ElementWeb = {
       balise: 'input',
       style: { margin: '0px', width: '16px', height: '16px' },
-      attributs: { type: 'checkbox', ...(l.booleen('coche') ? { checked: true as const } : {}) },
+      attributs: { type: 'checkbox', ...(l.booleen('coche') && l.texte('lieA') === '' ? { checked: true as const } : {}) },
       ...(l.booleen('desactive') ? { desactive: true } : {}),
+      ...lie(l, 'case'),
     };
     const texte: ElementWeb = { balise: 'span', style: {}, texte: l.texte('libelle') };
     return {
@@ -372,8 +382,9 @@ const regles: Readonly<Record<string, Regle>> = {
               balise: 'input',
               style: { margin: '0px' },
               // Le nom regroupe les boutons : un seul choisi à la fois. L'identifiant du nœud le rend unique.
-              attributs: { type: 'radio', name: `groupe-${l.id}`, value: option, ...(cochee(option, l) ? { checked: true as const } : {}) },
+              attributs: { type: 'radio', name: `groupe-${l.id}`, value: option, ...(cochee(option, l) && l.texte('lieA') === '' ? { checked: true as const } : {}) },
               ...(l.booleen('desactive') ? { desactive: true } : {}),
+              ...lie(l, 'radio', option),
             },
             { balise: 'span', style: {}, texte: option },
           ],
@@ -387,12 +398,13 @@ const regles: Readonly<Record<string, Regle>> = {
       balise: 'select',
       style: STYLE_SAISIE,
       ...(l.booleen('desactive') ? { desactive: true } : {}),
+      ...lie(l, 'liste'),
       interne: l.lignes('options').map(
         (option): ElementWeb => ({
           balise: 'option',
           style: {},
           texte: option,
-          attributs: { value: option, ...(cochee(option, l) ? { selected: true as const } : {}) },
+          attributs: { value: option, ...(cochee(option, l) && l.texte('lieA') === '' ? { selected: true as const } : {}) },
         }),
       ),
     }),
@@ -621,6 +633,95 @@ const regles: Readonly<Record<string, Regle>> = {
     };
   },
 
+  // ======================= Fenêtres et onglets (phase 19) =======================
+  Modale: (l): ElementWeb => {
+    // Une fenêtre FIXE au centre de l'écran ; l'ombre immense fait le voile sur la page.
+    // Visible quand sa variable d'ouverture est vraie ; « ✕ » la remet à faux.
+    const ouverture = l.texte('ouverture');
+    return {
+      balise: 'div',
+      ...(ouverture === '' ? {} : { visibleSi: ouverture }),
+      attributs: { role: 'dialog', 'aria-modal': 'true' },
+      style: {
+        position: 'fixed',
+        top: '50%',
+        left: '50%',
+        transform: 'translate(-50%, -50%)',
+        zIndex: '900',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: px(l.nombre('espacement')),
+        padding: px(l.nombre('margeInterne')),
+        borderRadius: '12px',
+        maxWidth: 'calc(100vw - 32px)',
+        boxShadow: '0 0 0 100vmax rgba(0, 0, 0, 0.45), 0 12px 32px rgba(0, 0, 0, 0.3)',
+      },
+      interne: [
+        {
+          balise: 'div',
+          style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' },
+          interne: [
+            { balise: 'h2', style: { margin: '0px', fontSize: '1.25rem', fontWeight: '700' }, ...texteOuLiaisons(l.texte('titre')) },
+            ...(ouverture === ''
+              ? []
+              : [
+                  {
+                    balise: 'button' as const,
+                    attributs: { 'aria-label': 'Fermer' },
+                    texte: '✕',
+                    actions: [{ type: 'definir' as const, variable: ouverture, expression: 'faux' }],
+                    style: { border: 'none', background: 'none', fontSize: '1.1rem', cursor: 'pointer', padding: '4px 8px', fontFamily: 'inherit' },
+                  },
+                ]),
+          ],
+        },
+      ],
+    };
+  },
+
+  Onglets: (l): ElementWeb => {
+    // La barre d'onglets ; l'enfant n° i est le contenu de l'onglet n° i. Reliés à une
+    // variable : un clic la change, l'onglet actif est souligné, et seul son contenu s'affiche.
+    const onglets = l.lignes('onglets');
+    const variable = l.texte('variable');
+    const c = l.couleur(l.texte('couleur'));
+    const actif: StyleWeb = { color: c, borderBottomColor: c, fontWeight: '600' };
+    const estActif = (o: string) => `${variable} == ${JSON.stringify(o)}`;
+    return {
+      balise: 'div',
+      style: { display: 'flex', flexDirection: 'column', gap: '12px', margin: px(l.nombre('marge')) },
+      interne: [
+        {
+          balise: 'div',
+          attributs: { role: 'tablist' },
+          style: { display: 'flex', gap: '4px', borderBottom: '2px solid #e5e7eb' },
+          interne: onglets.map(
+            (o, i): ElementWeb => ({
+              balise: 'button',
+              attributs: { role: 'tab' },
+              texte: o,
+              style: {
+                padding: '8px 14px',
+                border: 'none',
+                borderBottom: '2px solid transparent',
+                marginBottom: '-2px',
+                background: 'none',
+                fontFamily: 'inherit',
+                fontSize: '1rem',
+                color: '#6b7280',
+                cursor: 'pointer',
+                // Sans variable, le premier onglet est actif (et le reste affiché : rien ne change).
+                ...(variable === '' && i === 0 ? actif : {}),
+              },
+              ...(variable === '' ? {} : { actions: [{ type: 'definir', variable, expression: JSON.stringify(o) }], styleSi: [{ condition: estActif(o), style: actif }] }),
+            }),
+          ),
+        },
+      ],
+      ...(variable === '' ? {} : { visibiliteEnfants: onglets.map(estActif) }),
+    };
+  },
+
   // ======================= Formes (phase 16) =======================
   Forme: (l) => {
     // Deux éléments : le CADRE (taille, contour, ombre, rotation, opacité) et, dedans,
@@ -812,5 +913,10 @@ export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent
   const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
   const typographie = catalogue.trouverPropriete(noeud.composant, 'police') === undefined ? {} : styleTypographie(lecteur, element);
   const style = { ...element.style, ...typographie, ...styleCommun(lecteur, conteneur) };
-  return { ...element, style: { ...style, ...(placer === undefined ? {} : placer(lecteur, style)) } };
+  // Phase 19 : la condition COMMUNE « visible si », réunie à celle de la règle (une modale).
+  const visibleSi = etConditions(element.visibleSi, lecteur.texte('visibleSi').trim() || undefined);
+  const avecCondition = visibleSi === undefined ? element : { ...element, visibleSi };
+  // Un élément FIXE (une modale) n'est pas placé par son parent : il est au-dessus de tout.
+  const place = placer === undefined || style['position'] === 'fixed' ? {} : placer(lecteur, style);
+  return { ...avecCondition, style: { ...style, ...place } };
 }

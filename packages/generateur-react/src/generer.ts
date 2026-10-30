@@ -18,7 +18,7 @@ import {
   utiliseLogique,
   utiliseNavigation,
 } from '@plateforme/rendu-web';
-import type { ImageExtraite, NoeudWeb, RegistreImages } from '@plateforme/rendu-web';
+import type { ElementWeb, ImageExtraite, NoeudWeb, RegistreImages } from '@plateforme/rendu-web';
 import { chaineJs, lignesJsx } from './jsx';
 
 /** Un fichier du projet : du texte, ou des octets (une image, phase 13). */
@@ -132,9 +132,13 @@ export function useChemin() {
 }
 `;
 
-/** Phase 18 : un élément de cet arbre affiche-t-il une liaison {{ … }} ? */
-function aDesLiaisons(e: { texteLie?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }): boolean {
-  return e.texteLie !== undefined || [...(e.interne ?? []), ...(e.enfants ?? [])].some((x) => aDesLiaisons(x as NoeudWeb));
+/**
+ * Phase 18 : un élément de cet arbre LIT-il l'état en s'affichant (liaison {{ … }} ; phase 19 :
+ * condition, style conditionnel, champ relié) ? La page déclare alors `const etat = L.useEtat()`.
+ */
+function aDesLiaisons(e: NoeudWeb | ElementWeb): boolean {
+  if (e.texteLie !== undefined || e.visibleSi !== undefined || e.styleSi !== undefined || e.champLie !== undefined) return true;
+  return [...(e.interne ?? []), ...('enfants' in e ? e.enfants : [])].some(aDesLiaisons);
 }
 
 /** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */

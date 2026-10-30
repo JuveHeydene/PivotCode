@@ -9,7 +9,8 @@
 //   les champs, cases et liens sont INERTES (on les sélectionne, on ne les utilise pas) ;
 // - aperçu  : le rendu exact, sans aucune décoration, comme dans l'application exportée.
 import { createElement, useContext, useRef } from 'react';
-import type { CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
+import type { ChangeEvent, CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
+import { afficher } from '@plateforme/noyau';
 import { trouverNoeud } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
 import { attributsReact, texteReact } from '@plateforme/generateur-react';
@@ -18,7 +19,7 @@ import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
 import { CadreRedimensionnement } from './CadreRedimensionnement';
 import { STYLE_NOTIFICATION, STYLE_ZONE_NOTIFICATIONS } from '@plateforme/rendu-web';
-import { ContexteLogique, texteLieAffiche } from '../logique-canevas';
+import { ContexteLogique, estVrai, texteLieAffiche } from '../logique-canevas';
 import type { LogiqueCanevas, Notification } from '../logique-canevas';
 
 type Props = {
@@ -137,6 +138,11 @@ type PropsRendu = {
   estRacine?: boolean;
 };
 
+/** Phase 19 : ce nœud est-il, ou contient-il, le nœud `id` ? */
+function contient(noeud: NoeudWeb, id: NoeudId): boolean {
+  return noeud.id === id || noeud.enfants.some((e) => contient(e, id));
+}
+
 /** Phase 13 : on glisse un FICHIER (depuis le bureau), et non un élément de l'éditeur. */
 const glisseUnFichier = (e: DragEvent) => e.dataTransfer?.types.includes('Files') === true;
 
@@ -145,13 +151,35 @@ const glisseUnFichier = (e: DragEvent) => e.dataTransfer?.types.includes('Files'
  * En édition, un élément du MODÈLE désactivé n'a pas `disabled`, sinon il ne
  * recevrait plus le clic et ne pourrait plus être sélectionné (décision D29).
  */
-function propsReact(e: ElementWeb, apercu: boolean, estNoeud: boolean): Record<string, unknown> {
+function propsReact(e: ElementWeb, apercu: boolean, estNoeud: boolean, logique: LogiqueCanevas = { valeurs: {} }): Record<string, unknown> {
   const props: Record<string, unknown> = {};
   for (const [nom, valeur] of attributsReact(e)) {
     if (nom === 'disabled' && !apercu && estNoeud) props['aria-disabled'] = true;
     else props[nom] = valeur;
   }
-  if (Object.keys(e.style).length > 0) props['style'] = e.style as CSSProperties;
+  // Phase 19 : les styles conditionnels (l'onglet actif) ; un élément FIXE (une modale) reste
+  // dans le canevas en édition (en aperçu, il est fixe, comme dans l'application).
+  let style: Record<string, string> = { ...e.style };
+  for (const s of e.styleSi ?? []) if (estVrai(s.condition, logique.valeurs)) style = { ...style, ...s.style };
+  if (!apercu && style['position'] === 'fixed') style['position'] = 'absolute';
+  if (Object.keys(style).length > 0) props['style'] = style as CSSProperties;
+  // Phase 19 : un champ RELIÉ est contrôlé par l'état ; en aperçu, la saisie change la variable.
+  const c = e.champLie;
+  if (c !== undefined) {
+    const v = logique.valeurs[c.variable];
+    const definir = (valeur: unknown) => logique.definir?.(c.variable, valeur);
+    if (c.sorte === 'case') {
+      props['checked'] = Boolean(v);
+      props['onChange'] = (ev: ChangeEvent<HTMLInputElement>) => definir(ev.target.checked);
+    } else if (c.sorte === 'radio') {
+      props['checked'] = v === c.valeur;
+      props['onChange'] = () => definir(c.valeur ?? '');
+    } else {
+      props['value'] = afficher(v);
+      props['onChange'] = (ev: ChangeEvent<HTMLInputElement>) => definir(c.sorte === 'nombre' ? Number(ev.target.value.replace(',', '.')) || 0 : ev.target.value);
+    }
+    if (logique.definir === undefined) props['readOnly'] = true; // en édition : on montre, on ne saisit pas
+  }
   return props;
 }
 
@@ -166,17 +194,33 @@ function creer(e: ElementWeb, props: Record<string, unknown>, contenu: ReactNode
 
 /** Un sous-élément produit par une règle (étiquette, cellule, dessin d'icône) : aucun nœud du modèle. */
 function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolean }) {
-  const { valeurs } = useContext(ContexteLogique);
-  const props = propsReact(element, apercu, false);
+  const logique = useContext(ContexteLogique);
+  const { valeurs } = logique;
+  const props = propsReact(element, apercu, false, logique);
   // En édition, les sous-éléments ne réagissent pas à la souris : le clic atteint le nœud (CSS .interne).
   if (!apercu) props['className'] = 'interne';
+  // Phase 19 : en aperçu, un sous-élément peut avoir des actions (« ✕ » d'une modale, un onglet).
+  else if (element.actions !== undefined) {
+    const actions = element.actions;
+    props['onClick'] = (e: MouseEvent) => {
+      e.stopPropagation();
+      logique.executer?.(actions);
+    };
+  }
   const contenu = (element.interne ?? []).map((i, rang) => <RenduInterne key={rang} element={i} apercu={apercu} />);
   return creer(element, props, contenu, valeurs);
 }
 
 function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, onNaviguer, onDeposerImage, estRacine = false }: PropsRendu) {
   const logique = useContext(ContexteLogique);
-  const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true) };
+  // Phase 19 : affichage CONDITIONNEL. En aperçu, un élément caché n'est pas rendu ; en
+  // édition, il reste là, estompé, pour qu'on puisse le modifier. Un élément FIXE caché
+  // (une modale fermée) n'apparaît en édition que si on le sélectionne (lui ou un descendant) :
+  // sinon il recouvrirait la page.
+  const visible = estVrai(noeud.visibleSi, logique.valeurs);
+  if (!visible && apercu) return null;
+  if (!visible && noeud.style['position'] === 'fixed' && (selectionId === null || !contient(noeud, selectionId))) return null;
+  const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true, logique) };
   // Un lien ne fait jamais quitter l'éditeur, même en aperçu. Phase 8 : un bouton ou
   // un lien vers une PAGE de l'application affiche cette page (aperçu seulement).
   const sansNavigation = (e: MouseEvent) => {
@@ -201,6 +245,7 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
       conteneur ? 'apercu-conteneur' : '',
       libre ? 'apercu-libre' : '',
       noeud.id === selectionId ? 'selectionne' : '',
+      visible ? '' : 'masque-condition',
       indication ?? '',
     ]
       .filter((c) => c !== '')

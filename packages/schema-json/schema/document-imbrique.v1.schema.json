@@ -51,6 +51,8 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Modale",
+            "Onglets",
             "Forme",
             "Separateur",
             "BarreProgression",
@@ -315,6 +317,30 @@
           "if": {
             "properties": {
               "composant": {
+                "const": "Modale"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Modale"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Onglets"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Onglets"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
                 "const": "Forme"
               }
             }
@@ -390,6 +416,8 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Modale",
+            "Onglets",
             "Forme",
             "Separateur",
             "BarreProgression"
@@ -653,6 +681,30 @@
           "if": {
             "properties": {
               "composant": {
+                "const": "Modale"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Modale"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Onglets"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Onglets"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
                 "const": "Forme"
               }
             }
@@ -809,6 +861,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -900,6 +957,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -999,6 +1061,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -1107,6 +1174,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -1187,6 +1259,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -1403,6 +1480,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -1621,6 +1703,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -1832,6 +1919,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -1894,6 +1986,11 @@
               "title": "Saisie obligatoire",
               "default": false
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -1951,6 +2048,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2002,6 +2104,11 @@
               "title": "Nombre de lignes",
               "default": 4
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -2059,6 +2166,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2097,6 +2209,11 @@
               "type": "boolean",
               "title": "Cochée au départ",
               "default": false
+            },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
             },
             "desactive": {
               "type": "boolean",
@@ -2150,6 +2267,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2206,6 +2328,11 @@
               "title": "Direction",
               "default": "colonne"
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -2258,6 +2385,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2304,6 +2436,11 @@
               "description": "L’une des lignes de la propriété « options », ou \"\".",
               "title": "Option choisie au départ",
               "default": "Option 1"
+            },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
             },
             "desactive": {
               "type": "boolean",
@@ -2362,6 +2499,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2586,6 +2728,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2717,6 +2864,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2841,6 +2993,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -2925,6 +3082,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -3030,6 +3192,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -3131,6 +3298,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         },
@@ -3341,6 +3513,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -3457,8 +3634,231 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
+        }
+      }
+    },
+    "Modale": {
+      "type": "object",
+      "title": "Modale",
+      "description": "Un nœud de type Modale.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Modale"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titre"
+          ],
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre",
+              "default": "Fenêtre"
+            },
+            "ouverture": {
+              "type": "string",
+              "title": "Ouverte quand la variable est vraie",
+              "default": ""
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 12
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 20
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 420
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
+        }
+      }
+    },
+    "Onglets": {
+      "type": "object",
+      "title": "Onglets",
+      "description": "Un nœud de type Onglets.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Onglets"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "onglets"
+          ],
+          "properties": {
+            "onglets": {
+              "type": "string",
+              "description": "Une valeur par ligne (séparées par \\n).",
+              "title": "Onglets",
+              "default": "Profil\nRéglages"
+            },
+            "variable": {
+              "type": "string",
+              "title": "Onglet choisi (variable)",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
         }
       }
     },
@@ -3739,6 +4139,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -3841,6 +4246,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -3951,6 +4361,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             }
           }
         }
@@ -4205,6 +4620,8 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Modale",
+            "Onglets",
             "Forme",
             "Separateur",
             "BarreProgression"
@@ -4468,6 +4885,30 @@
           "if": {
             "properties": {
               "composant": {
+                "const": "Modale"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Modale_dans_ZoneLibre"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Onglets"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Onglets_dans_ZoneLibre"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
                 "const": "Forme"
               }
             }
@@ -4625,6 +5066,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -4729,6 +5175,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -4842,6 +5293,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -4965,6 +5421,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5058,6 +5519,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -5288,6 +5754,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -5521,6 +5992,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5746,6 +6222,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -5821,6 +6302,11 @@
               "title": "Saisie obligatoire",
               "default": false
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -5878,6 +6364,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -5943,6 +6434,11 @@
               "title": "Nombre de lignes",
               "default": 4
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -6001,6 +6497,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6052,6 +6553,11 @@
               "type": "boolean",
               "title": "Cochée au départ",
               "default": false
+            },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
             },
             "desactive": {
               "type": "boolean",
@@ -6105,6 +6611,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -6175,6 +6686,11 @@
               "title": "Direction",
               "default": "colonne"
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -6227,6 +6743,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -6288,6 +6809,11 @@
               "title": "Option choisie au départ",
               "default": "Option 1"
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -6345,6 +6871,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -6584,6 +7115,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6729,6 +7265,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6867,6 +7408,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -6964,6 +7510,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -7084,6 +7635,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7198,6 +7754,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -7423,6 +7984,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7553,6 +8119,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7568,6 +8139,252 @@
               "description": "Propriété attachée : fournie par le parent."
             }
           }
+        }
+      }
+    },
+    "Modale_dans_ZoneLibre": {
+      "type": "object",
+      "title": "Modale",
+      "description": "Un nœud de type Modale.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Modale"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titre"
+          ],
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre",
+              "default": "Fenêtre"
+            },
+            "ouverture": {
+              "type": "string",
+              "title": "Ouverte quand la variable est vraie",
+              "default": ""
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 12
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 20
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 420
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
+        }
+      }
+    },
+    "Onglets_dans_ZoneLibre": {
+      "type": "object",
+      "title": "Onglets",
+      "description": "Un nœud de type Onglets.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Onglets"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "onglets"
+          ],
+          "properties": {
+            "onglets": {
+              "type": "string",
+              "description": "Une valeur par ligne (séparées par \\n).",
+              "title": "Onglets",
+              "default": "Profil\nRéglages"
+            },
+            "variable": {
+              "type": "string",
+              "title": "Onglet choisi (variable)",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
         }
       }
     },
@@ -7849,6 +8666,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -7964,6 +8786,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -8089,6 +8916,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -8176,6 +9008,8 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Modale",
+            "Onglets",
             "Forme",
             "Separateur",
             "BarreProgression"
@@ -8439,6 +9273,30 @@
           "if": {
             "properties": {
               "composant": {
+                "const": "Modale"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Modale_dans_Page"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Onglets"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Onglets_dans_Page"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
                 "const": "Forme"
               }
             }
@@ -8596,6 +9454,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -8700,6 +9563,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -8813,6 +9681,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -8936,6 +9809,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9029,6 +9907,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -9259,6 +10142,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -9492,6 +10380,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9717,6 +10610,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -9792,6 +10690,11 @@
               "title": "Saisie obligatoire",
               "default": false
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -9849,6 +10752,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -9914,6 +10822,11 @@
               "title": "Nombre de lignes",
               "default": 4
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -9972,6 +10885,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10023,6 +10941,11 @@
               "type": "boolean",
               "title": "Cochée au départ",
               "default": false
+            },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
             },
             "desactive": {
               "type": "boolean",
@@ -10076,6 +10999,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -10146,6 +11074,11 @@
               "title": "Direction",
               "default": "colonne"
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -10198,6 +11131,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -10259,6 +11197,11 @@
               "title": "Option choisie au départ",
               "default": "Option 1"
             },
+            "lieA": {
+              "type": "string",
+              "title": "Relié à la variable",
+              "default": ""
+            },
             "desactive": {
               "type": "boolean",
               "title": "Désactivé",
@@ -10316,6 +11259,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -10555,6 +11503,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10700,6 +11653,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10838,6 +11796,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -10935,6 +11898,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -11055,6 +12023,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -11169,6 +12142,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -11394,6 +12372,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -11524,6 +12507,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -11539,6 +12527,252 @@
               "description": "Propriété attachée : fournie par le parent."
             }
           }
+        }
+      }
+    },
+    "Modale_dans_Page": {
+      "type": "object",
+      "title": "Modale",
+      "description": "Un nœud de type Modale.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Modale"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "titre"
+          ],
+          "properties": {
+            "titre": {
+              "type": "string",
+              "title": "Titre",
+              "default": "Fenêtre"
+            },
+            "ouverture": {
+              "type": "string",
+              "title": "Ouverte quand la variable est vraie",
+              "default": ""
+            },
+            "espacement": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Espacement (px)",
+              "default": 12
+            },
+            "margeInterne": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge interne (px)",
+              "default": 20
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 420
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "blanc"
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
+        }
+      }
+    },
+    "Onglets_dans_Page": {
+      "type": "object",
+      "title": "Onglets",
+      "description": "Un nœud de type Onglets.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Onglets"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "onglets"
+          ],
+          "properties": {
+            "onglets": {
+              "type": "string",
+              "description": "Une valeur par ligne (séparées par \\n).",
+              "title": "Onglets",
+              "default": "Profil\nRéglages"
+            },
+            "variable": {
+              "type": "string",
+              "title": "Onglet choisi (variable)",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur",
+              "default": "primaire"
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 0
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 0
+            },
+            "fond": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de fond",
+              "default": "aucun"
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        },
+        "enfants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Noeud"
+          },
+          "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
         }
       }
     },
@@ -11820,6 +13054,11 @@
               "title": "Rotation (°)",
               "default": 0
             },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
+            },
             "x": {
               "type": "number",
               "minimum": 0,
@@ -11935,6 +13174,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",
@@ -12059,6 +13303,11 @@
               "maximum": 180,
               "title": "Rotation (°)",
               "default": 0
+            },
+            "visibleSi": {
+              "type": "string",
+              "title": "Visible si (vide = toujours)",
+              "default": ""
             },
             "x": {
               "type": "number",

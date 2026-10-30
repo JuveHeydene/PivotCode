@@ -116,7 +116,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **16** | **Formes** : 26 formes, dégradés (dont conique), contour, ombre, rotation | OG1 | P2 | [16-phase-16-formes/](../16-phase-16-formes/) ✅ |
 | **17** | **Rotation** de tout élément (poignée, Maj par 15°, redimensionner tourné) | OG1 | P2 | [17-phase-17-rotation/](../17-phase-17-rotation/) ✅ |
 | **18** | **Logique (1)** : variables, expressions, liaisons, actions au clic, notifications ; métamodèle v3 | OG1, OG2 | P3, P4 | [18-phase-18-logique-variables-actions/](../18-phase-18-logique-variables-actions/) ✅ |
-| 19 | Logique (2) : formulaires reliés aux variables, affichage conditionnel, Modale, Onglets | OG1, OG2 | P3 | à venir |
+| **19** | **Logique (2)** : formulaires reliés aux variables, affichage conditionnel, Modale, Onglets | OG1, OG2 | P3 | [19-phase-19-logique-formulaires-modale-onglets/](../19-phase-19-logique-formulaires-modale-onglets/) ✅ |
 | 20 | Logique (3) : listes répétées à partir de données | OG1, OG2 | P3 | à venir |
 | 21 | Connexion aux API : requêtes, au chargement ou au clic, résultat dans une variable | OG1, OG2 ; prépare **OG4** | P6 | à venir |
 | 22 | **Agent IA** (OG4) : modèles à choisir avec l'auteur | **OG4** | P7 | à venir |

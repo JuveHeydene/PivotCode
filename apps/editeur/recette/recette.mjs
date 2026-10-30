@@ -259,10 +259,10 @@ try {
   });
 
   // --- Phase 5 : 23 composants et zone libre (glisser-déposer RÉEL à la souris) ---
-  await scenario('P5-1 « Charger la vitrine » : les 24 composants (23 de la phase 5 + la Forme), en édition puis en aperçu', async () => {
+  await scenario('P5-1 « Charger la vitrine » : les 25 composants (23 de la phase 5, la Forme, les Onglets), en édition puis en aperçu', async () => {
     await page.getByRole('button', { name: 'Charger la vitrine' }).click();
     const doc = await json();
-    verifier(new Set(Object.values(doc.noeuds).map((n) => n.composant)).size === 24, '24 composants');
+    verifier(new Set(Object.values(doc.noeuds).map((n) => n.composant)).size === 25, '25 composants');
     verifier((await dansCanevas('v-tableau').locator('tbody tr').count()) === 3, 'tableau de 3 lignes');
     verifier((await dansCanevas('v-l-badge').evaluate((e) => getComputedStyle(e).position)) === 'absolute', 'badge posé en absolu');
     await capture('19-p5-vitrine-edition');
@@ -479,11 +479,13 @@ try {
   });
 
   // --- Phase 8 : plusieurs pages et navigation ---
-  const onglet = (nom) => page.getByRole('tab', { name: nom });
+  // Les onglets des PAGES (le composant Onglets, phase 19, a aussi des role="tab").
+  const barrePages = () => page.getByRole('tablist', { name: 'Pages de l’application' });
+  const onglet = (nom) => barrePages().getByRole('tab', { name: nom });
 
   await scenario('P8-1 « Charger le site » : un onglet par page ; le canevas n’affiche que la page courante', async () => {
     await page.getByRole('button', { name: 'Charger le site' }).click();
-    verifier((await page.getByRole('tab').count()) === 3, '3 onglets');
+    verifier((await barrePages().getByRole('tab').count()) === 3, '3 onglets');
     verifier((await onglet(/Accueil/).getAttribute('aria-selected')) === 'true', 'accueil affiché');
     verifier((await dansCanevas('c-champ').count()) === 0, 'la page Contact n’est pas affichée');
     await capture('28-p8-site-edition');
@@ -770,6 +772,28 @@ try {
     verifier((await dansCanevas(texte.id).textContent()) === 'Clics : 3', 'le texte suit la variable');
     await page.locator('.canevas .notification').filter({ hasText: 'Clic n° 3' }).waitFor();
     await capture('46-p18-apercu');
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
+  // --- Phase 19 : formulaire relié, modale, onglets, affichage conditionnel ---
+  await scenario('P19-1 Le site en aperçu : la modale, un champ relié qui change le prénom partout, les onglets, un badge conditionnel', async () => {
+    await page.getByRole('button', { name: 'Charger le site' }).click();
+    verifier((await dansCanevas('a-modale').count()) === 0, 'modale fermée : absente en édition');
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    await page.locator('.canevas').getByRole('button', { name: 'Prendre rendez-vous' }).click();
+    const modale = dansCanevas('a-modale');
+    verifier((await modale.evaluate((m) => getComputedStyle(m).position)) === 'fixed', 'modale fixe en aperçu');
+    await page.getByLabel('Votre prénom', { exact: true }).fill('Fatou');
+    verifier((await page.getByRole('heading', { name: 'Rendez-vous de Fatou' }).count()) === 1, 'le titre suit le champ');
+    await capture('47-p19-modale');
+    await page.locator('.canevas').getByRole('button', { name: 'Valider' }).click();
+    verifier((await dansCanevas('a-modale').count()) === 0, 'Valider ferme la modale');
+    verifier((await dansCanevas('a-compteur').textContent()).includes('Bonjour Fatou'), 'le prénom a changé partout');
+    await page.locator('.canevas').getByRole('tab', { name: 'Retouches' }).click();
+    verifier((await dansCanevas('a-o2').count()) === 1 && (await dansCanevas('a-o1').count()) === 0, 'onglet Retouches');
+    for (let i = 0; i < 3; i++) await page.locator('.canevas').getByRole('button', { name: /^Compter/ }).click();
+    verifier((await dansCanevas('a-fidele').count()) === 1, 'badge à 3 visites');
+    await capture('48-p19-onglets-badge');
     await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
   });
 

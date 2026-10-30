@@ -13,6 +13,8 @@ export type LogiqueCanevas = {
   readonly valeurs: Readonly<Record<string, unknown>>;
   /** En aperçu : exécuter les actions d'un clic. */
   readonly executer?: (actions: readonly Action[]) => void;
+  /** Phase 19 : en aperçu, un champ relié change sa variable. */
+  readonly definir?: (variable: string, valeur: unknown) => void;
 };
 
 export const ContexteLogique = createContext<LogiqueCanevas>({ valeurs: {} });
@@ -44,3 +46,9 @@ export function executerActions(actions: readonly Action[], valeurs: Readonly<Re
   }
   return { valeurs: v, messages };
 }
+
+/** Phase 19 : une condition est-elle vraie (même sens que le code généré : la « vérité » de JavaScript) ? */
+export function estVrai(source: string | undefined, valeurs: Readonly<Record<string, unknown>>): boolean {
+  return source === undefined || Boolean(valeurDe(source, valeurs));
+}
+

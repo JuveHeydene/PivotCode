@@ -153,4 +153,4 @@ Captures :
 
 | Élément de la phase 18 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| Actions seulement sur un Bouton ; textes seulement | Phase 19 (**D171 à D175**) : champs reliés, « visible si » commun, actions sur des sous-éléments (« ✕ », onglets), styles conditionnels | [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md) |

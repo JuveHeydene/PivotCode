@@ -15,13 +15,14 @@ describe('Catalogue', () => {
     expect(catalogue.trouver('toString')).toBeUndefined();
   });
 
-  it('liste les 27 composants dans l’ordre de déclaration, rangés par rubrique', () => {
+  it('liste les 29 composants dans l’ordre de déclaration, rangés par rubrique', () => {
     expect(catalogue.lister().map((d) => d.nom)).toEqual([
       'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Espace',
       'Texte', 'Titre', 'Lien',
       'ChampTexte', 'ZoneTexte', 'CaseACocher', 'GroupeRadio', 'ListeDeroulante',
       'Bouton', 'Icone',
       'Image', 'Liste', 'Tableau', 'Carte', 'Badge', 'Avatar',
+      'Modale', 'Onglets',
       'Forme',
       'Separateur', 'BarreProgression',
       'Application', 'Variable', 'Page',
@@ -32,7 +33,7 @@ describe('Catalogue', () => {
 
   it('les composants qui acceptent des enfants', () => {
     expect(catalogue.lister().filter((d) => d.accepteEnfants).map((d) => d.nom)).toEqual([
-      'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Liste', 'Carte', 'Application', 'Page',
+      'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Liste', 'Carte', 'Modale', 'Onglets', 'Application', 'Page',
     ]);
   });
 

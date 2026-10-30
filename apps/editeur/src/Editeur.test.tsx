@@ -483,13 +483,13 @@ function glisserA(element: Element, type: 'dragOver' | 'drop', x: number, y: num
 }
 
 describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
-  it('la palette est rangée en 7 rubriques et propose 37 entrées (24 composants + Ligne + Colonne + 11 formes, phase 16)', () => {
+  it('la palette est rangée en 7 rubriques et propose 39 entrées (26 composants + Ligne + Colonne + 11 formes ; phase 19 : Modale, Onglets)', () => {
     monter();
     const rubriques = screen.getAllByRole('group').filter((g) => g.closest('.palette'));
     expect(rubriques.map((g) => g.getAttribute('aria-label'))).toEqual([
       'Conteneurs', 'Typographie', 'Formulaires', 'Actions', 'Affichage de données', 'Formes', 'Structure',
     ]);
-    expect(rubriques.flatMap((g) => within(g).getAllByRole('button'))).toHaveLength(37);
+    expect(rubriques.flatMap((g) => within(g).getAllByRole('button'))).toHaveLength(39);
   });
 
   it('« + Ligne » ajoute un Conteneur DÉJÀ en ligne, en une seule étape (un seul Ctrl+Z)', async () => {
@@ -505,7 +505,7 @@ describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
     const boutons = within(document.querySelector('.palette') as HTMLElement).getAllByRole('button');
     for (const bouton of boutons) await utilisateur.click(bouton);
     // Les conteneurs reçoivent les ajouts suivants : on compte simplement les nœuds créés.
-    expect(Object.keys(jsonAffiche().noeuds)).toHaveLength(5 + 37);
+    expect(Object.keys(jsonAffiche().noeuds)).toHaveLength(5 + 39);
     expect(screen.queryByText(/Composant inconnu/)).toBeNull();
   });
 
@@ -527,11 +527,11 @@ describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
     expect(fireEvent.click(lien)).toBe(false); // false = navigation empêchée (preventDefault)
   });
 
-  it('« Charger la vitrine » : les 24 composants, sans erreur, et l’export React fonctionne', async () => {
+  it('« Charger la vitrine » : les 25 composants, sans erreur, et l’export React fonctionne', async () => {
     const { utilisateur, telecharger } = monter();
     await utilisateur.click(screen.getByRole('button', { name: 'Charger la vitrine' }));
     const composants = new Set(Object.values(jsonAffiche().noeuds).map((n) => n.composant));
-    expect(composants.size).toBe(24);
+    expect(composants.size).toBe(25);
     expect(elementCanevas('v-tableau').querySelectorAll('tbody tr')).toHaveLength(3);
     expect(elementCanevas('v-liste').querySelectorAll(':scope > li')).toHaveLength(2);
     await utilisateur.click(screen.getByRole('button', { name: '⤓ Exporter React' }));
@@ -783,7 +783,7 @@ describe('Phase 7 — redimensionner en tirant', () => {
 
 describe('Phase 8 — plusieurs pages et navigation', () => {
   const site = () => JSON.parse(JSON.stringify(documentSite)) as DocumentPivot;
-  const onglet = (nom: RegExp) => screen.getByRole('tab', { name: nom });
+  const onglet = (nom: RegExp) => within(screen.getByRole('tablist', { name: 'Pages de l’application' })).getByRole('tab', { name: nom });
 
   it('un document sans pages n’a pas de barre de pages', () => {
     monter();
@@ -792,7 +792,7 @@ describe('Phase 8 — plusieurs pages et navigation', () => {
 
   it('le site : un onglet par page ; le canevas n’affiche QUE la page courante', () => {
     monter(site());
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Accueil/', 'Services/services', 'Contact/contact']);
+    expect(within(screen.getByRole('tablist', { name: 'Pages de l’application' })).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Accueil/', 'Services/services', 'Contact/contact']);
     expect(onglet(/Accueil/).getAttribute('aria-selected')).toBe('true');
     expect(elementCanevas('a-bouton')).not.toBeNull();
     expect(elementCanevas('c-champ')).toBeNull(); // sur la page Contact
@@ -821,7 +821,7 @@ describe('Phase 8 — plusieurs pages et navigation', () => {
     await utilisateur.click(onglet(/Services/));
     await utilisateur.click(canevas()); // désélectionner
     await utilisateur.click(screen.getByRole('button', { name: '+ Badge' }));
-    const badge = Object.values(jsonAffiche().noeuds).find((n) => n.composant === 'Badge');
+    const badge = Object.values(jsonAffiche().noeuds).find((n) => n.composant === 'Badge' && n.id !== 'a-fidele'); // le site a déjà un badge (phase 19)
     expect(badge?.parentId).toBe('p-services');
   });
 
@@ -880,7 +880,7 @@ describe('Phase 8 — plusieurs pages et navigation', () => {
 describe('Phase 8 — saisie d’un chemin (brouillon)', () => {
   it('on peut TAPER un nouveau chemin en passant par des valeurs intermédiaires invalides', async () => {
     const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
-    await utilisateur.click(screen.getByRole('tab', { name: /Contact/ }));
+    await utilisateur.click(within(screen.getByRole('tablist', { name: 'Pages de l’application' })).getByRole('tab', { name: /Contact/ }));
     const chemin = screen.getByLabelText(/^Chemin \(adresse\)/) as HTMLInputElement;
     await utilisateur.clear(chemin); // « » : forme invalide, refusée… mais le champ reste vide
     expect(chemin.value).toBe('');
@@ -891,7 +891,7 @@ describe('Phase 8 — saisie d’un chemin (brouillon)', () => {
 
   it('en quittant le champ sur une valeur refusée, il reprend la valeur du modèle', async () => {
     const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
-    await utilisateur.click(screen.getByRole('tab', { name: /Contact/ }));
+    await utilisateur.click(within(screen.getByRole('tablist', { name: 'Pages de l’application' })).getByRole('tab', { name: /Contact/ }));
     const chemin = screen.getByLabelText(/^Chemin \(adresse\)/) as HTMLInputElement;
     await utilisateur.clear(chemin);
     await utilisateur.type(chemin, '/');
@@ -907,7 +907,7 @@ describe('Phase 9 — le thème de l’application', () => {
     await utilisateur.click(screen.getByRole('button', { name: '🎨 Thème' }));
     expect(screen.getByText('Application', { selector: '.proprietes-entete strong' })).toBeTruthy();
     expect(document.querySelectorAll('.proprietes input[type="color"]')).toHaveLength(8);
-    expect(screen.getByRole('tab', { name: /Accueil/ }).getAttribute('aria-selected')).toBe('true'); // la page reste affichée
+    expect(within(screen.getByRole('tablist', { name: 'Pages de l’application' })).getByRole('tab', { name: /Accueil/ }).getAttribute('aria-selected')).toBe('true'); // la page reste affichée
   });
 
   it('changer la couleur primaire change TOUS les boutons primaires du canevas', async () => {
@@ -1170,6 +1170,50 @@ describe('Phase 18 — la logique : variables, liaisons, actions', () => {
     expect(service.lireDocument().noeuds['a-texte']?.proprietes['contenu']).toBe('{{ age }');
     // La variable « visites » est utilisée par le compteur : la supprimer est refusé, avec la raison.
     const r = service.executer({ type: 'supprimer-noeud', id: 'v-visites' as never });
-    expect(r.succes ? '' : r.erreurs[0]?.message).toMatch(/« visites » est encore utilisée \(par a-compter, a-compteur\)/);
+    expect(r.succes ? '' : r.erreurs[0]?.message).toMatch(/« visites » est encore utilisée \(par a-compter, a-compteur, a-fidele\)/);
+  });
+});
+
+describe('Phase 19 — formulaire relié, affichage conditionnel, modale, onglets', () => {
+  it('en aperçu : la modale s’ouvre, le champ relié change le prénom PARTOUT, « Valider » la ferme ; les onglets ; le badge à 3 visites', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    // En édition : la modale fermée n'est pas affichée ; le badge (0 visite) est estompé.
+    expect(elementCanevas('a-modale')).toBeNull();
+    expect(elementCanevas('a-fidele').classList.contains('masque-condition')).toBe(true);
+    expect(elementCanevas('a-o2').classList.contains('masque-condition')).toBe(true); // onglet « Retouches » non choisi
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    expect(elementCanevas('a-fidele')).toBeNull(); // en aperçu : retiré
+    expect(elementCanevas('a-o2')).toBeNull();
+    // La modale.
+    await utilisateur.click(elementCanevas('a-rdv'));
+    const prenom = screen.getByLabelText('Votre prénom') as HTMLInputElement;
+    expect(prenom.value).toBe('Awa');
+    await utilisateur.clear(prenom);
+    await utilisateur.type(prenom, 'Fatou');
+    expect(screen.getByRole('heading', { name: 'Rendez-vous de Fatou' })).toBeTruthy();
+    expect(elementCanevas('a-compteur').textContent).toContain('Bonjour Fatou');
+    await utilisateur.click(screen.getByLabelText('Me rappeler la veille'));
+    expect(elementCanevas('a-m-resume').textContent).toBe('Rappel : oui');
+    await utilisateur.click(elementCanevas('a-m-valider'));
+    expect(elementCanevas('a-modale')).toBeNull();
+    expect(screen.getByText('Rendez-vous noté pour Fatou')).toBeTruthy();
+    // Les onglets.
+    await utilisateur.click(screen.getByRole('tab', { name: 'Retouches' }));
+    expect(elementCanevas('a-o1')).toBeNull();
+    expect(elementCanevas('a-o2').textContent).toContain('Ourlets');
+    // Le badge apparaît à la 3e visite.
+    for (let i = 0; i < 3; i++) await utilisateur.click(elementCanevas('a-compter'));
+    expect(elementCanevas('a-fidele').textContent).toBe('Cliente fidèle');
+  });
+
+  it('en édition : sélectionner la modale dans l’arbre l’affiche (pour la modifier) ; « Relié à la variable » propose les variables', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(document.querySelector('[data-arbre-id="a-m-prenom"]') as HTMLElement);
+    expect(elementCanevas('a-modale')).not.toBeNull();
+    expect(elementCanevas('a-modale').style.position).toBe('absolute'); // dans le canevas, en édition
+    const lie = screen.getByLabelText('Relié à la variable') as HTMLSelectElement;
+    expect([...lie.options].map((o) => o.value)).toEqual(['', 'prenom', 'visites', 'rdv', 'rappel', 'onglet']);
+    await utilisateur.selectOptions(lie, '');
+    expect(service.lireDocument().noeuds['a-m-prenom']?.proprietes['lieA']).toBe('');
   });
 });

@@ -151,3 +151,33 @@ describe('variables et R11', () => {
     expect(catalogue.trouver('Variable')?.nonVisuel).toBe(true);
   });
 });
+
+describe('phase 19 : champs reliés, « visible si », modale, onglets (R11)', () => {
+  const avec = (id: string, composant: string, proprietes: Record<string, string>) => {
+    const d = site();
+    const p = d.noeuds['p' as NoeudId]!;
+    return {
+      ...d,
+      noeuds: {
+        ...d.noeuds,
+        p: { ...p, enfants: [...p.enfants, id as NoeudId] },
+        [id]: { id: id as NoeudId, composant, proprietes, parentId: 'p' as NoeudId, enfants: [] },
+      },
+    } as DocumentPivot;
+  };
+  it('un champ relié à une variable existante, une condition correcte : valides', () => {
+    expect(validerDocument(avec('c', 'ChampTexte', { libelle: 'Nom', lieA: 'nom' }), catalogue)).toEqual([]);
+    expect(validerDocument(avec('c', 'Texte', { contenu: 'x', visibleSi: 'compteur > 2 && nom != ""' }), catalogue)).toEqual([]);
+    expect(validerDocument(avec('m', 'Modale', { titre: 'Fenêtre', ouverture: 'nom' }), catalogue)).toEqual([]);
+  });
+  it('variable inconnue, condition fausse : refusées', () => {
+    expect(validerDocument(avec('c', 'ChampTexte', { libelle: 'Nom', lieA: 'age' }), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+    expect(validerDocument(avec('c', 'Texte', { contenu: 'x', visibleSi: 'compteur >' }), catalogue).map((e) => e.code)).toEqual(['EXPRESSION_INVALIDE']);
+    expect(validerDocument(avec('o', 'Onglets', { onglets: 'A', variable: 'onglet' }), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+  });
+  it('une page n’a pas de « visible si » (toujours affichée)', () => {
+    expect(catalogue.trouverPropriete('Page', 'visibleSi')).toBeUndefined();
+    expect(catalogue.trouverPropriete('Bouton', 'visibleSi')?.groupe).toBe('Logique');
+  });
+});
+

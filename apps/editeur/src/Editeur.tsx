@@ -425,7 +425,11 @@ export function Editeur({
           onRedimensionner={(id, valeurs) => executer({ type: 'modifier-proprietes', id, valeurs })}
           pageId={pageCourante}
           onNaviguer={naviguer}
-          logique={apercu ? { valeurs: valeursAffichees, executer: executerApercu } : { valeurs: valeursAffichees }}
+          logique={
+            apercu
+              ? { valeurs: valeursAffichees, executer: executerApercu, definir: (nom, valeur) => setEtatApercu({ ...valeursAffichees, [nom]: valeur }) }
+              : { valeurs: valeursAffichees }
+          }
           notifications={notifications}
           onDeposerImage={(id, fichier) => void deposerImage(id, fichier)}
         />

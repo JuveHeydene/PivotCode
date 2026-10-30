@@ -3,7 +3,7 @@
 //
 // Phase 5 : attributs HTML (traduits pour React par `attributsReact`), sous-éléments
 // internes (étiquette + champ, cellules d'un tableau…) et enveloppe des enfants (<li>).
-import { actionsJs, BALISES_VIDES, partieJs } from '@plateforme/rendu-web';
+import { actionsJs, BALISES_VIDES, expressionJs, partieJs } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb, StyleWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
@@ -74,9 +74,38 @@ function attributJsx([nom, valeur]: AttributReact): string {
   return /["&\n\r]/.test(valeur) ? `${nom}={${chaineJs(valeur)}}` : `${nom}="${valeur}"`;
 }
 
-function styleSurUneLigne(style: StyleWeb): string {
+function styleSurUneLigne(style: StyleWeb, conditionnels: readonly string[] = []): string {
   const paires = Object.entries(style).map(([cle, valeur]) => `${cle}: ${chaineJs(valeur)}`);
-  return `style={{ ${paires.join(', ')} }}`;
+  return `style={{ ${[...paires, ...conditionnels].join(', ')} }}`;
+}
+
+/** Phase 19 : un style CONDITIONNEL, étalé dans l'objet style : `...(cond ? { color: '…' } : {})`. */
+function stylesSi(e: ElementWeb): string[] {
+  return (e.styleSi ?? []).map((s) => {
+    const paires = Object.entries(s.style).map(([cle, valeur]) => `${cle}: ${chaineJs(valeur)}`);
+    return `...(${expressionJs(s.condition, 'etat')} ? { ${paires.join(', ')} } : {})`;
+  });
+}
+
+/**
+ * Phase 19 : un champ RELIÉ à une variable est CONTRÔLÉ par l'état : il montre la valeur de
+ * la variable, et chaque saisie la change (`L.definir`).
+ */
+function attributsLies(e: ElementWeb): string[] {
+  const c = e.champLie;
+  if (c === undefined) return [];
+  const v = expressionJs(c.variable, 'etat');
+  const nom = JSON.stringify(c.variable);
+  switch (c.sorte) {
+    case 'case':
+      return [`checked={Boolean(${v})}`, `onChange={(ev) => L.definir(${nom}, ev.target.checked)}`];
+    case 'radio':
+      return [`checked={${v} === ${JSON.stringify(c.valeur ?? '')}}`, `onChange={() => L.definir(${nom}, ${JSON.stringify(c.valeur ?? '')})}`];
+    case 'nombre':
+      return [`value={L.afficher(${v})}`, `onChange={(ev) => L.definir(${nom}, L.nb(ev.target.value))}`];
+    default:
+      return [`value={L.afficher(${v})}`, `onChange={(ev) => L.definir(${nom}, ev.target.value)}`];
+  }
 }
 
 /** Les lignes JSX d'un nœud et de ses descendants, indentées au niveau donné. */
@@ -99,6 +128,11 @@ function contenus(e: ElementWeb, enfants: readonly NoeudWeb[]): Contenu[] {
 
 function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau: number): string[] {
   const ind = INDENTATION.repeat(niveau);
+  // Phase 19 : affichage CONDITIONNEL. `cond ? (…) : null` plutôt que `cond && …`, qui
+  // afficherait « 0 » quand la condition vaut 0.
+  if (e.visibleSi !== undefined) {
+    return [`${ind}{${expressionJs(e.visibleSi, 'etat')} ? (`, ...lignesElement({ ...e, visibleSi: undefined }, enfantsModele, niveau + 1), `${ind}) : null}`];
+  }
   const fermeture = `</${e.balise}>`;
   const texte = texteReact(e);
   // Phase 18 : un texte LIÉ s'écrit en parties : le texte fixe, puis {L.afficher(etat.nom)}.
@@ -112,7 +146,7 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
   const sansEnfant = sousElements.length === 0;
   const vide = sansEnfant && contenu === null;
   // Phase 13 : une image du projet (importée sous ce nom), puis les attributs ordinaires.
-  const attributs = [...Object.entries(e.ressources ?? {}).map(([nom, variable]) => `${nom}={${variable}}`), ...attributsReact(e).map(attributJsx)];
+  const attributs = [...Object.entries(e.ressources ?? {}).map(([nom, variable]) => `${nom}={${variable}}`), ...attributsReact(e).map(attributJsx), ...attributsLies(e)];
   // Phase 8 : au clic, aller à une autre page (un lien, lui, a déjà son adresse « #/… »).
   // Phase 18 : d'abord les ACTIONS (elles lisent l'état le plus récent : L.etatActuel()), puis la page.
   const instructions = [
@@ -121,10 +155,11 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
   ];
   if (instructions.length === 1) attributs.push(`onClick={() => ${instructions[0]?.slice(0, -1)}}`);
   else if (instructions.length > 1) attributs.push(`onClick={() => { ${instructions.join(' ')} }}`);
-  const avecStyle = Object.keys(e.style).length > 0;
+  const conditionnels = stylesSi(e);
+  const avecStyle = Object.keys(e.style).length > 0 || conditionnels.length > 0;
 
   // 1. Tentative sur une seule ligne.
-  const ouvrante = `<${e.balise}${[...attributs, ...(avecStyle ? [styleSurUneLigne(e.style)] : [])].map((a) => ` ${a}`).join('')}`;
+  const ouvrante = `<${e.balise}${[...attributs, ...(avecStyle ? [styleSurUneLigne(e.style, conditionnels)] : [])].map((a) => ` ${a}`).join('')}`;
   if (sansEnfant) {
     const ligne = vide ? `${ind}${ouvrante} />` : `${ind}${ouvrante}>${contenu}${fermeture}`;
     if (ligne.length <= LARGEUR_MAX) return [ligne];
@@ -141,6 +176,7 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
     if (avecStyle) {
       lignes.push(`${ind2}style={{`);
       for (const [cle, valeur] of Object.entries(e.style)) lignes.push(`${ind2}${INDENTATION}${cle}: ${chaineJs(valeur)},`);
+      for (const c of conditionnels) lignes.push(`${ind2}${INDENTATION}${c},`);
       lignes.push(`${ind2}}}`);
     }
     lignes.push(vide ? `${ind}/>` : `${ind}>`);

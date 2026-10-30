@@ -150,6 +150,7 @@ export function PanneauProprietes({
 /** L'aide affichée sous chaque groupe de propriétés. */
 const INDICES_GROUPES: Readonly<Record<string, string>> = {
   'Taille et fond': 'Taille : 0 = automatique. Tire aussi les poignées du cadre dans le canevas.',
+  Logique: 'Une expression : l’élément n’est affiché que si elle est vraie (par exemple : visites >= 3, onglet == "Profil"). En édition, il reste visible, estompé.',
   'Mise en forme du texte': 'S’applique à tout le texte de l’élément. Police, taille, interligne : 0 ou « défaut » = le style du composant.',
   Cadrage: 'Clique ou glisse dans l’image pour choisir le point qui reste visible ; le zoom agrandit autour de ce point. L’image elle-même n’est pas modifiée.',
 };
@@ -179,6 +180,16 @@ function Champ({ definition, valeur, valeurs, cibles, variables = [], onModifier
             {versListe(String(valeurs?.[definition.source ?? ''] ?? '')).map((o) => (
               <option key={o} value={o}>
                 {o}
+              </option>
+            ))}
+          </select>
+        ) : definition.presentation === 'variable' ? (
+          // Phase 19 : le NOM d'une variable de l'application (champ relié, modale, onglets).
+          <select id={id} value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)}>
+            <option value="">(aucune)</option>
+            {variables.map((v) => (
+              <option key={v} value={v}>
+                {v}
               </option>
             ))}
           </select>
