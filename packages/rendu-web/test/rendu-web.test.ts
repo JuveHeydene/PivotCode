@@ -8,7 +8,7 @@ const catalogue = new Catalogue(composantsDeBase);
 describe('complétude des règles', () => {
   it('chaque composant du catalogue a une règle de rendu web', () => {
     const sansRegle = catalogue.lister().filter((d) => !aUneRegle(d.nom)).map((d) => d.nom);
-    expect(sansRegle).toEqual([]);
+    expect(sansRegle).toEqual(['Variable']); // phase 18 : non visuelle, ignorée par le rendu
   });
 
   it('chaque couleur du catalogue existe dans la palette', () => {
@@ -81,7 +81,7 @@ describe('arbreWeb', () => {
   });
 
   const avecInconnu: DocumentPivot = {
-    versionMetamodele: 2,
+    versionMetamodele: 3,
     racineId: 'r',
     noeuds: {
       r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['x'] },

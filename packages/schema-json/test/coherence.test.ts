@@ -60,7 +60,7 @@ describe('propriété 2 : sur des documents CORROMPUS au hasard, le schéma et l
     fc.record({ k: fc.constant('retirer' as const), noeud: fc.constantFrom(...ids), nom: fc.constantFrom(...proprietesConnues) }),
     fc.record({ k: fc.constant('composant' as const), noeud: fc.constantFrom(...ids), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'ZoneLibre', 'Tableau', 'Carrousel') }),
     fc.record({ k: fc.constant('enfant' as const), noeud: fc.constantFrom(...ids), enfant: fc.constantFrom(...ids) }),
-    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 3 }) }),
+    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 4 }) }),
     fc.record({ k: fc.constant('parentId' as const), noeud: fc.constantFrom(...ids), valeur: fc.constantFrom<unknown>(5, true, null, 'page') }),
   );
 
@@ -94,7 +94,8 @@ describe('propriété 3 (phase 8) : sur le SITE corrompu, schéma et noyau reste
     fc.record({ k: fc.constant('chemin' as const), page: fc.constantFrom('p-accueil', 'p-services', 'p-contact'), valeur: fc.constantFrom('/', '/services', '/contact', '/autre', 'sans-barre', '/A B', '') }),
     fc.record({ k: fc.constant('lien' as const), noeud: fc.constantFrom('a-bouton', 's-bouton', 'c-retour', 'p-accueil-l-contact'), vers: fc.constantFrom(...idsSite, '', 'fantome') }),
     fc.record({ k: fc.constant('composant' as const), noeud: fc.constantFrom(...idsSite), composant: fc.constantFrom('Page', 'Application', 'Conteneur', 'Texte') }),
-    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 2 }) }),
+    // La plage contient la version ACTUELLE (3 depuis la phase 18) : sinon toute corruption de version serait refusée.
+    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 3 }) }),
   );
   type Mutable = { versionMetamodele: unknown; noeuds: Record<string, Record<string, unknown> & { proprietes: Record<string, unknown> }> };
 

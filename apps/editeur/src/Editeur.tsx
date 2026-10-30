@@ -1,11 +1,14 @@
 // Adaptateur entrant : l'interface graphique. Elle LIT le document (useDocument)
 // et ÉCRIT uniquement en envoyant des commandes au service (décision D2).
-import { useEffect, useMemo, useState } from 'react';
-import { Catalogue, COMPOSANT_PAGE, pageDuNoeud, pagesDuDocument, trouverNoeud } from '@plateforme/noyau';
-import type { Commande, ErreurModele, NoeudId, ServiceEditeur, ValeurPropriete } from '@plateforme/noyau';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Catalogue, COMPOSANT_PAGE, COMPOSANT_RACINE, COMPOSANT_VARIABLE, pageDuNoeud, pagesDuDocument, trouverNoeud, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
+import type { Action, Commande, ErreurModele, NoeudId, ServiceEditeur, ValeurPropriete } from '@plateforme/noyau';
+import { executerActions } from './logique-canevas';
+import type { Notification } from './logique-canevas';
+import { nomDeVariableLibre } from './outils-logique';
 import { genererProjetReact } from '@plateforme/generateur-react';
 import { genererProjetVue } from '@plateforme/generateur-vue';
-import { documentDemonstration, documentSite, documentVitrine } from '@plateforme/rendu-web';
+import { documentDemonstration, documentSite, documentVitrine, DUREE_NOTIFICATION } from '@plateforme/rendu-web';
 import { genererSchemaJson } from '@plateforme/schema-json';
 import { telechargerFichier, telechargerZip } from './adaptateurs/telechargement';
 import { useGlisserDeposer } from './glisser-deposer/use-glisser-deposer';
@@ -57,7 +60,29 @@ export function Editeur({
   const index = useMemo(() => indexerCatalogue(definitions), [definitions]);
   // Les règles de rendu lisent les valeurs par défaut dans le catalogue (métamodèle).
   const catalogue = useMemo(() => new Catalogue(definitions), [definitions]);
-  const [apercu, setApercu] = useState(false);
+  const [apercu, setApercuBrut] = useState(false);
+  // Phase 18 : l'ÉTAT de l'application pendant l'aperçu (les valeurs des variables) ;
+  // en édition, les liaisons montrent les valeurs de départ. Chaque aperçu repart du départ.
+  const depart = useMemo(() => valeursInitiales(document), [document]);
+  const [etatApercu, setEtatApercu] = useState<Record<string, unknown> | null>(null);
+  const [notifications, setNotifications] = useState<readonly Notification[]>([]);
+  const suivante = useRef(1);
+  function setApercu(actif: boolean) {
+    setApercuBrut(actif);
+    setEtatApercu(null);
+    setNotifications([]);
+  }
+  const valeursAffichees = apercu && etatApercu !== null ? etatApercu : depart;
+  function executerApercu(actions: readonly Action[]) {
+    const r = executerActions(actions, valeursAffichees);
+    setEtatApercu(r.valeurs);
+    for (const message of r.messages) {
+      const id = suivante.current++;
+      setNotifications((n) => [...n, { id, message }]);
+      setTimeout(() => setNotifications((n) => n.filter((x) => x.id !== id)), DUREE_NOTIFICATION);
+    }
+  }
+  const nomsVariables = useMemo(() => [...variablesDuDocument(document).keys()], [document]);
   // Phase 12 : la largeur des panneaux et la hauteur du JSON, réglables et retenues.
   const [disposition, setDisposition] = useState<Disposition>(lireDisposition);
   function changerDisposition(changement: Partial<Disposition>) {
@@ -107,6 +132,13 @@ export function Editeur({
   function choisirPage(id: NoeudId) {
     setPageChoisie(id);
     setSelection(id); // le panneau montre la page : titre, chemin, suppression
+  }
+
+  /** Phase 18 : une nouvelle variable de l'application (sélectionnée : on lui donne un nom, un type, une valeur). */
+  function ajouterVariable() {
+    const r = executer({ type: 'ajouter-noeud', parentId: document.racineId, composant: COMPOSANT_VARIABLE, proprietes: { nom: nomDeVariableLibre(nomsVariables) } });
+    const ajout = r.succes ? r.evenements.find((e) => e.type === 'noeud-ajoute') : undefined;
+    if (ajout !== undefined) setSelection(ajout.id);
   }
 
   function ajouterPage() {
@@ -373,7 +405,14 @@ export function Editeur({
           </button>
         </div>
         {pages.length > 0 && (
-          <BarrePages pages={pages} pageCourante={pageCourante} onChoisir={choisirPage} onAjouter={ajouterPage} onTheme={() => setSelection(document.racineId)} />
+          <BarrePages
+            pages={pages}
+            pageCourante={pageCourante}
+            onChoisir={choisirPage}
+            onAjouter={ajouterPage}
+            onTheme={() => setSelection(document.racineId)}
+            onAjouterVariable={trouverNoeud(document, document.racineId)?.composant === COMPOSANT_RACINE ? ajouterVariable : undefined}
+          />
         )}
         <Canevas
           document={document}
@@ -386,6 +425,8 @@ export function Editeur({
           onRedimensionner={(id, valeurs) => executer({ type: 'modifier-proprietes', id, valeurs })}
           pageId={pageCourante}
           onNaviguer={naviguer}
+          logique={apercu ? { valeurs: valeursAffichees, executer: executerApercu } : { valeurs: valeursAffichees }}
+          notifications={notifications}
           onDeposerImage={(id, fichier) => void deposerImage(id, fichier)}
         />
       </main>
@@ -408,6 +449,7 @@ export function Editeur({
               estRacine={selection.id === document.racineId}
               supprimable={!(selection.composant === COMPOSANT_PAGE && pages.length <= 1)}
               cibles={cibles}
+              variables={nomsVariables}
               onModifier={(nom, valeur) => executer({ type: 'modifier-propriete', id: selection.id, nom, valeur })}
               onModifierPlusieurs={(valeurs) => executer({ type: 'modifier-proprietes', id: selection.id, valeurs })}
               onSupprimer={() => executer({ type: 'supprimer-noeud', id: selection.id })}

@@ -40,7 +40,7 @@ export type DefinitionPropriete =
        * image téléversée, rangée DANS la valeur en adresse `data:`). Phase 15 : « texte-riche »
        * (des passages en **gras**, *italique*, __souligné__, ~~barré~~). La VALEUR reste un texte.
        */
-      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image' | 'texte-riche';
+      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau' | 'image' | 'texte-riche' | 'actions';
       /** Phase 12 : la propriété liée (les options d'un choix, les en-têtes d'un tableau). */
       readonly source?: string;
       /**
@@ -48,6 +48,11 @@ export type DefinitionPropriete =
        * (deux pages ne peuvent pas avoir le même chemin). Règle GLOBALE (R10).
        */
       readonly unique?: boolean;
+      /**
+       * Phase 18 : le texte peut contenir des LIAISONS `{{ expression }}`, remplacées à
+       * l'affichage par leur valeur (« Bonjour {{ nom }} »). Validées par R11.
+       */
+      readonly liaison?: boolean;
     })
   | (BasePropriete & {
       readonly type: 'nombre';
@@ -119,6 +124,11 @@ export type DefinitionComposant = {
    */
   readonly enfantsPermis?: readonly string[];
   readonly parentsPermis?: readonly string[];
+  /**
+   * Phase 18 : un composant NON VISUEL (une Variable) : il fait partie de l'application,
+   * mais n'a rien à afficher ; le rendu l'ignore, la palette ne le propose pas.
+   */
+  readonly nonVisuel?: boolean;
 };
 
 /** Ce parent peut-il recevoir cet enfant ? (accepteEnfants, enfantsPermis, parentsPermis) */

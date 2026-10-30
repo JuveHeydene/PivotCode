@@ -2,7 +2,7 @@
 //
 // Phase 5 : attributs HTML (écrits tels quels : Vue et le HTML les comprennent),
 // sous-éléments internes et enveloppe des enfants (<li>).
-import { BALISES_VIDES, echapperHtml, styleEnLigne } from '@plateforme/rendu-web';
+import { actionsJs, BALISES_VIDES, echapperHtml, partieJs, styleEnLigne } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
@@ -36,7 +36,12 @@ function attributs(e: ElementWeb, enPlus: readonly string[] = []): string[] {
     liste.push(valeur === true ? nom : `${nom}="${echapperHtml(String(valeur))}"`);
   }
   // Phase 8 : au clic, aller à une autre page (un lien a déjà son adresse « #/… »).
-  if (e.navigation !== undefined && e.balise !== 'a') liste.push(`@click="naviguer('${echapperHtml(e.navigation.replace(/'/g, "\\'"))}')"`);
+  // Phase 18 : les ACTIONS d'abord (L.etat est réactif : chacune voit l'effet de la précédente), puis la page.
+  const instructions = [
+    ...actionsJs(e.actions ?? [], 'L.etat').map((i) => i.slice(0, -1)),
+    ...(e.navigation !== undefined && e.balise !== 'a' ? [`naviguer('${e.navigation.replace(/'/g, "\\'")}')`] : []),
+  ];
+  if (instructions.length > 0) liste.push(`@click="${echapperHtml(instructions.join('; '))}"`);
   if (Object.keys(e.style).length > 0) liste.push(`style="${echapperHtml(styleEnLigne(e.style))}"`);
   return liste;
 }
@@ -62,7 +67,13 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
     return ligne.length <= LARGEUR_MAX ? [ligne] : [...ouvranteLongue, `${ind}/>`];
   }
 
-  const texte = e.texte === undefined ? '' : texteVue(e.texte, e.balise);
+  // Phase 18 : un texte LIÉ : le texte fixe échappé, et {{ L.afficher(L.etat.nom) }} pour chaque expression.
+  const texte =
+    e.texteLie !== undefined
+      ? e.texteLie.map((p) => ('expression' in p ? `{{ ${partieJs(p, 'L.etat')} }}` : texteVue(p.texte, e.balise))).join('')
+      : e.texte === undefined
+        ? ''
+        : texteVue(e.texte, e.balise);
   const fermeture = `</${e.balise}>`;
   const internes = (e.interne ?? []).map((i) => lignesElement(i, [], niveau + 1));
   const modele = enfantsModele.map((enfant) =>

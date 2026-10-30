@@ -1014,3 +1014,67 @@ code {
   font-size: 12px;
   white-space: nowrap;
 }
+
+/* ---------- Phase 18 : la logique dans le panneau ---------- */
+.editeur-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ligne-action {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 6px;
+  align-items: center;
+  padding: 6px;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.ligne-action > select,
+.ligne-action > input,
+.ligne-action > .action-definir,
+.ligne-action > .boutons-action {
+  grid-column: 2;
+}
+
+.numero-action {
+  grid-row: 1;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.action-definir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.action-definir select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.boutons-action {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.champ-avec-liaison {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.inserer-variable {
+  align-self: flex-start;
+  font-size: 12px;
+}
+
+.ajout-variable {
+  font-size: 0.85rem;
+}

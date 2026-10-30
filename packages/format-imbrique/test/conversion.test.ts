@@ -9,7 +9,7 @@ const codes = (x: unknown): string[] => {
   const r = depuisImbrique(x, catalogue);
   return r.succes ? [] : r.erreurs.map((e) => e.code);
 };
-const doc = (racine: unknown) => ({ format: FORMAT_IMBRIQUE, versionMetamodele: 2, racine });
+const doc = (racine: unknown) => ({ format: FORMAT_IMBRIQUE, versionMetamodele: 3, racine });
 
 describe('à plat → imbriqué', () => {
   it('chaque conteneur contient ses enfants, dans l’ordre', () => {
@@ -73,7 +73,7 @@ describe('imbriqué → à plat', () => {
 });
 
 describe('imbriqué → à plat : refus', () => {
-  it.each([null, 42, [], {}, documentDemonstration, { ...doc({ composant: 'Conteneur' }), versionMetamodele: 3 }])('forme générale invalide : %j', (x) => {
+  it.each([null, 42, [], {}, documentDemonstration, { ...doc({ composant: 'Conteneur' }), versionMetamodele: 4 }])('forme générale invalide : %j', (x) => {
     expect(codes(x)).toEqual(['FORME_INVALIDE']);
   });
 

@@ -7,7 +7,7 @@ import { attributsReact, chaineJs, genererApp, genererProjetReact, texteJsx } fr
 const catalogue = new Catalogue(composantsDeBase);
 
 const minimal: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'r',
   noeuds: {
     r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
@@ -219,7 +219,7 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
 
   it('une page : import depuis ./assets, src={image1}, plus aucune adresse data: dans le code', () => {
     const document: DocumentPivot = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['a', 'b', 'c'] },
@@ -260,7 +260,7 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
 describe('phase 15 : texte riche et mise en forme', () => {
   it('les passages deviennent <strong>, <em>… ; la police est écrite dans le style', () => {
     const document: DocumentPivot = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
@@ -274,3 +274,29 @@ describe('phase 15 : texte riche et mise en forme', () => {
     expect(app).not.toContain('**');
   });
 });
+
+describe('phase 18 : la logique en React', () => {
+  const fichiers = genererProjetReact(documentSite, catalogue);
+  const contenu = (c: string) => String(fichiers.find((f) => f.chemin === c)?.contenu ?? '');
+
+  it('un module logique.js (magasin sans bibliothèque, useSyncExternalStore) et Notifications.jsx', () => {
+    expect(contenu('src/logique.js')).toContain('let etat = {\n  prenom: "Awa",\n  visites: 0,\n};');
+    expect(contenu('src/logique.js')).toContain('return useSyncExternalStore(abonner, etatActuel);');
+    expect(contenu('src/Notifications.jsx')).toContain('const notifications = useNotifications();');
+    expect(contenu('src/App.jsx')).toContain('<Notifications />');
+  });
+
+  it('la page lit l’état ; liaisons {L.afficher(etat…)} ; clic : actions avec l’état le plus récent', () => {
+    const accueil = contenu('src/pages/Accueil.jsx');
+    expect(accueil).toContain('const etat = L.useEtat();');
+    expect(accueil).toContain('Compter ({L.afficher(etat.visites)})');
+    expect(accueil).toContain('onClick={() => { L.definir("visites", L.plus(L.etatActuel().visites, 1)); L.notifier(');
+    // Une page SANS logique ne l'importe pas.
+    expect(contenu('src/pages/Services.jsx')).not.toContain('logique.js');
+  });
+
+  it('un document sans logique n’a ni logique.js ni Notifications (code inchangé)', () => {
+    expect(genererProjetReact(documentVitrine, catalogue).some((f) => f.chemin.includes('logique'))).toBe(false);
+  });
+});
+

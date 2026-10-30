@@ -7,6 +7,7 @@ import { EditeurListe, EditeurTableau } from './EditeursDonnees';
 import { ChampImage, EditeurCadrage } from './EditeursImage';
 import { BarreMiseEnForme, ChampTexteRiche } from './EditeursTexte';
 import { ChoixForme } from './ChoixForme';
+import { EditeurActions, InsererVariable } from './EditeursLogique';
 import { versListe } from '../outils-donnees';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
@@ -24,6 +25,8 @@ type Props = {
   /** Phase 8 : les nœuds qu'une propriété RÉFÉRENCE peut viser (les pages, pour versPage). */
   cibles?: (composant: string) => readonly { id: string; libelle: string }[];
   onModifier: (nom: string, valeur: ValeurPropriete) => void;
+  /** Phase 18 : les noms des variables de l'application (actions, liaisons). */
+  variables?: readonly string[];
   /** Phase 12 : plusieurs propriétés en une commande (l'éditeur de tableau). */
   onModifierPlusieurs?: (valeurs: Record<string, ValeurPropriete>) => void;
   onSupprimer: () => void;
@@ -39,6 +42,7 @@ export function PanneauProprietes({
   estRacine,
   supprimable = true,
   cibles,
+  variables = [],
   onModifier,
   onModifierPlusieurs,
   onSupprimer,
@@ -79,6 +83,7 @@ export function PanneauProprietes({
                 valeur={noeud.proprietes[p.nom]}
                 valeurs={noeud.proprietes}
                 cibles={cibles}
+                variables={variables}
                 onModifier={(v) => onModifier(p.nom, v)}
               />
             ),
@@ -155,10 +160,11 @@ type PropsChamp = {
   /** Toutes les valeurs du nœud (une « option » se choisit parmi les lignes de sa source). */
   valeurs?: Readonly<Record<string, ValeurPropriete>>;
   cibles?: ((composant: string) => readonly { id: string; libelle: string }[]) | undefined;
+  variables?: readonly string[];
   onModifier: (valeur: ValeurPropriete) => void;
 };
 
-function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) {
+function Champ({ definition, valeur, valeurs, cibles, variables = [], onModifier }: PropsChamp) {
   const id = useId();
   let champ;
   switch (definition.type) {
@@ -176,6 +182,8 @@ function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) 
               </option>
             ))}
           </select>
+        ) : definition.presentation === 'actions' ? (
+          <EditeurActions id={id} valeur={typeof valeur === 'string' ? valeur : ''} variables={variables} onModifier={onModifier} />
         ) : definition.presentation === 'texte-riche' ? (
           <ChampTexteRiche id={id} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
         ) : definition.presentation === 'image' ? (
@@ -195,6 +203,16 @@ function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) 
         ) : (
           <ChampTexte id={id} multiligne={definition.multiligne === true} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
         );
+      // Phase 18 : un texte à liaisons propose d'insérer une variable « {{ nom }} ».
+      if (definition.liaison === true) {
+        const texte = typeof valeur === 'string' ? valeur : '';
+        champ = (
+          <span className="champ-avec-liaison">
+            {champ}
+            <InsererVariable variables={variables} onInserer={(nom) => onModifier(`${texte}${texte === '' || texte.endsWith(' ') ? '' : ' '}{{ ${nom} }}`)} />
+          </span>
+        );
+      }
       break;
     case 'nombre':
       champ = <ChampNombre id={id} valeur={typeof valeur === 'number' ? valeur : definition.defaut} onModifier={onModifier} />;

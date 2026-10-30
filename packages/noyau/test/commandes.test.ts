@@ -39,7 +39,7 @@ describe('creerDocumentInitial', () => {
   it('une Application qui contient une page « Accueil » (phase 8, D104)', () => {
     const doc = creerDocumentInitial(catalogue, nouvelId);
     expect(doc).toEqual({
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'n1',
       noeuds: {
         n1: {
@@ -70,7 +70,7 @@ describe('ajouter-noeud', () => {
       id: 'n1',
       composant: 'Bouton',
       proprietes: {
-        libelle: 'Bouton', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, versPage: '', marge: 0,
+        libelle: 'Bouton', actions: '', variante: 'principal', couleur: 'primaire', pleineLargeur: false, desactive: false, versPage: '', marge: 0,
         // Phase 15 : la mise en forme du texte (valeurs neutres).
         gras: false, italique: false, souligne: false, barre: false, police: 'défaut', tailleTexte: 0, couleurTexte: 'aucun', interligne: 0, espacementLettres: 0, casse: 'normale',
         largeur: 0, hauteur: 0, fond: 'aucun', rotation: 0, // phase 17 : rotation commune
@@ -287,7 +287,7 @@ describe('remplacer-document', () => {
 
 /** Une Zone libre (z) contenant un Bouton (b) en x = 10, y = 20, à côté d'un Conteneur (c). */
 const docLibre: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'z',
   noeuds: {
     z: { id: 'z', composant: 'ZoneLibre', proprietes: {}, parentId: null, enfants: ['b', 'c'] },

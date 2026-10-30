@@ -41,7 +41,7 @@ describe('EditeurApplicatif — démarrage', () => {
 
   it('expose le catalogue', () => {
     const { service } = creerService();
-    expect(service.lireCatalogue()).toHaveLength(26);
+    expect(service.lireCatalogue()).toHaveLength(27);
   });
 });
 

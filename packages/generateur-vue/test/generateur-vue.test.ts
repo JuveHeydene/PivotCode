@@ -7,7 +7,7 @@ import { genererApp, genererProjetVue, texteVue } from '../src/index';
 const catalogue = new Catalogue(composantsDeBase);
 
 const minimal: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'r',
   noeuds: {
     r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
@@ -125,7 +125,7 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
 
   it('un attribut contenant des guillemets est échappé', () => {
     const doc: DocumentPivot = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['l'] },
@@ -175,7 +175,7 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
 
   it('une page : <script setup> importe l’image, :src="image1", plus aucune adresse data: dans le code', () => {
     const document: DocumentPivot = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['a'] },
@@ -196,7 +196,9 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
     accueil.enfants = [...accueil.enfants, 'i1'];
     site.noeuds['i1'] = { id: 'i1', composant: 'Image', proprietes: { source: PNG, description: 'Photo', x: 16, y: 600 }, parentId: 'p-accueil', enfants: [] };
     const page = String(genererProjetVue(site, catalogue).find((f) => f.chemin === 'src/pages/Accueil.vue')?.contenu);
-    expect(page).toContain("<script setup>\nimport { naviguer } from '../navigation.js';\nimport image1 from '../assets/image-1.png';\n</script>");
+    expect(page).toContain(
+      "<script setup>\nimport { naviguer } from '../navigation.js';\nimport * as L from '../logique.js';\nimport image1 from '../assets/image-1.png';\n</script>",
+    ); // phase 18 : l'accueil du site a aussi de la logique
     expect(page.match(/<script setup>/g)).toHaveLength(1);
   });
 });
@@ -204,7 +206,7 @@ describe('phase 13 : les images intégrées deviennent des fichiers du projet', 
 describe('phase 15 : texte riche', () => {
   it('les passages deviennent <strong>, <em> dans le template', () => {
     const document: DocumentPivot = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'r',
       noeuds: {
         r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['t'] },
@@ -223,6 +225,28 @@ describe('phase 16 : un texte sur plusieurs lignes garde ses retours à la ligne
     expect(texteVue('Ligne 1\nLigne 2')).toBe("Ligne 1{{ '\\n' }}Ligne 2");
     expect(texteVue('a\nb', 'textarea')).toBe('a\nb');
     expect(texteVue('{x}<y>')).toBe('&#123;x&#125;&lt;y&gt;');
+  });
+});
+
+describe('phase 18 : la logique en Vue', () => {
+  const fichiers = genererProjetVue(documentSite, catalogue);
+  const contenu = (c: string) => String(fichiers.find((f) => f.chemin === c)?.contenu ?? '');
+
+  it('un module logique.js (état réactif, définir, notifier, aides) et Notifications.vue', () => {
+    expect(contenu('src/logique.js')).toContain('export const etat = reactive({\n  prenom: "Awa",\n  visites: 0,\n});');
+    expect(contenu('src/logique.js')).toContain('export function plus(a, b)');
+    expect(contenu('src/Notifications.vue')).toContain('v-for="n in notifications"');
+    expect(contenu('src/App.vue')).toContain('<Notifications />');
+  });
+
+  it('liaisons {{ L.afficher(…) }} ; clic : actions puis navigation, attributs échappés', () => {
+    const accueil = contenu('src/pages/Accueil.vue');
+    expect(accueil).toContain('Compter ({{ L.afficher(L.etat.visites) }})');
+    expect(accueil).toContain('@click="L.definir(&quot;visites&quot;, L.plus(L.etat.visites, 1)); L.notifier(L.plus(L.plus(&quot;Merci &quot;, L.etat.prenom), &quot; !&quot;))"');
+  });
+
+  it('un document sans logique n’a ni logique.js ni Notifications', () => {
+    expect(genererProjetVue(documentVitrine, catalogue).some((f) => f.chemin.includes('logique'))).toBe(false);
   });
 });
 

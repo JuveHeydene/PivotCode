@@ -11,8 +11,25 @@ export type { CodeErreur, ErreurModele } from './domaine/erreur';
 export { validerDocument } from './domaine/validation';
 export { COMPOSANT_RACINE, COMPOSANT_PAGE } from './domaine/document-initial';
 export { pagesDuDocument, pageDuNoeud } from './domaine/pages';
-export { migrerDocument, migrerProprietesV1, VERSION_METAMODELE } from './domaine/migration';
+export { migrerDocument, migrerProprietes, migrerProprietesV1, VERSION_METAMODELE } from './domaine/migration';
 export type { Commande, Evenement } from './domaine/commandes';
+// Phase 18 : la logique (expressions, liaisons, actions, variables).
+export {
+  afficher,
+  analyserActions,
+  analyserExpression,
+  aDesLiaisons,
+  BIBLIOTHEQUE,
+  decouperLiaisons,
+  ErreurExpression,
+  evaluer,
+  FONCTIONS,
+  lire,
+  plus,
+  variablesCitees,
+} from './domaine/expressions';
+export type { Action, Expression, OperateurBinaire, PartieTexte, Valeur } from './domaine/expressions';
+export { COMPOSANT_VARIABLE, valeurInitiale, valeursInitiales, variablesDuDocument } from './domaine/logique';
 
 export type { ServiceEditeur, ResultatExecution, Ecouteur } from './application/ports/service-editeur';
 export type { GenerateurIdentifiants } from './application/ports/generateur-identifiants';

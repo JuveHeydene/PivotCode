@@ -15,7 +15,7 @@
       "const": "pivot-imbrique"
     },
     "versionMetamodele": {
-      "const": 2
+      "const": 3
     },
     "racine": {
       "$ref": "#/$defs/Racine"
@@ -2396,6 +2396,11 @@
               "title": "Libellé",
               "default": "Bouton"
             },
+            "actions": {
+              "type": "string",
+              "title": "Au clic",
+              "default": ""
+            },
             "variante": {
               "type": "string",
               "enum": [
@@ -4036,6 +4041,56 @@
             "$ref": "#/$defs/Noeud_dans_Application"
           },
           "description": "Les enfants, dans l’ordre d’affichage. Absent = aucun."
+        }
+      }
+    },
+    "Variable": {
+      "type": "object",
+      "title": "Variable",
+      "description": "Un nœud de type Variable.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Variable"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nom"
+          ],
+          "properties": {
+            "nom": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "title": "Nom",
+              "default": "variable"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "texte",
+                "nombre",
+                "booléen",
+                "liste"
+              ],
+              "title": "Type",
+              "default": "texte"
+            },
+            "valeur": {
+              "type": "string",
+              "title": "Valeur de départ",
+              "default": ""
+            }
+          }
         }
       }
     },
@@ -6338,6 +6393,11 @@
               "title": "Libellé",
               "default": "Bouton"
             },
+            "actions": {
+              "type": "string",
+              "title": "Au clic",
+              "default": ""
+            },
             "variante": {
               "type": "string",
               "enum": [
@@ -8055,11 +8115,24 @@
       "properties": {
         "composant": {
           "enum": [
+            "Variable",
             "Page"
           ]
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Variable"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Variable"
+          }
+        },
         {
           "if": {
             "properties": {
@@ -10290,6 +10363,11 @@
               "type": "string",
               "title": "Libellé",
               "default": "Bouton"
+            },
+            "actions": {
+              "type": "string",
+              "title": "Au clic",
+              "default": ""
             },
             "variante": {
               "type": "string",

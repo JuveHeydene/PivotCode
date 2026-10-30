@@ -1,9 +1,24 @@
 // Générateur React : modèle pivot (PIM) → projet Vite + React complet.
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
-import { pagesDuDocument } from '@plateforme/noyau';
+import { pagesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, extraireImages, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
-import type { ImageExtraite, RegistreImages } from '@plateforme/rendu-web';
+import {
+  AIDES_LOGIQUE_JS,
+  arbreWeb,
+  arbreWebPage,
+  CSS_DE_BASE,
+  DUREE_NOTIFICATION,
+  echapperHtml,
+  etatDeDepartJs,
+  extraireImages,
+  nomDePaquet,
+  nomsDeComposantsPages,
+  STYLE_NOTIFICATION,
+  STYLE_ZONE_NOTIFICATIONS,
+  utiliseLogique,
+  utiliseNavigation,
+} from '@plateforme/rendu-web';
+import type { ImageExtraite, NoeudWeb, RegistreImages } from '@plateforme/rendu-web';
 import { chaineJs, lignesJsx } from './jsx';
 
 /** Un fichier du projet : du texte, ou des octets (une image, phase 13). */
@@ -41,7 +56,7 @@ function fichiersImages(registre: RegistreImages): FichierGenere[] {
  */
 export function genererApp(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): string {
   const pages = pagesDuDocument(document);
-  if (pages.length > 0) return genererAppPages(document);
+  if (pages.length > 0) return genererAppPages(document, documentALogique(document, catalogue));
   const { arbre, images } = extraireImages(arbreWeb(document, catalogue, { inconnu: 'erreur' }), registre);
   return [
     ENTETE,
@@ -67,12 +82,13 @@ function pagesNommees(document: DocumentPivot): { id: string; nom: string; chemi
  * est dans son propre fichier (`src/pages/Accueil.jsx`), et la navigation dans un
  * petit module (`src/navigation.js`). La première page est l'accueil (et la page par défaut).
  */
-function genererAppPages(document: DocumentPivot): string {
+function genererAppPages(document: DocumentPivot, logique = false): string {
   const pages = pagesNommees(document);
   const accueil = pages[0]?.nom ?? 'Page1';
   return [
     ENTETE,
     "import { useChemin } from './navigation.js';",
+    ...(logique ? ["import Notifications from './Notifications.jsx';"] : []),
     ...pages.map((p) => `import ${p.nom} from './pages/${p.nom}.jsx';`),
     '',
     '/** Les routes : le chemin de chaque page (« #/contact » dans l’adresse). */',
@@ -83,7 +99,8 @@ function genererAppPages(document: DocumentPivot): string {
     'export default function App() {',
     '  const chemin = useChemin();',
     `  const Page = routes[chemin] ?? ${accueil};`,
-    '  return <Page />;',
+    // Phase 18 : les notifications s'affichent par-dessus toutes les pages.
+    ...(logique ? ['  return (', '    <>', '      <Page />', '      <Notifications />', '    </>', '  );'] : ['  return <Page />;']),
     '}',
     '',
   ].join('\n');
@@ -115,22 +132,123 @@ export function useChemin() {
 }
 `;
 
+/** Phase 18 : un élément de cet arbre affiche-t-il une liaison {{ … }} ? */
+function aDesLiaisons(e: { texteLie?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }): boolean {
+  return e.texteLie !== undefined || [...(e.interne ?? []), ...(e.enfants ?? [])].some((x) => aDesLiaisons(x as NoeudWeb));
+}
+
+/** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */
+function documentALogique(document: DocumentPivot, catalogue: Catalogue): boolean {
+  if (variablesDuDocument(document).size > 0) return true;
+  return pagesDuDocument(document).some((p) => utiliseLogique(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' })));
+}
+
+const style = (s: Readonly<Record<string, string>>) => `{ ${Object.entries(s).map(([c, v]) => `${c}: ${JSON.stringify(v)}`).join(', ')} }`;
+
+/**
+ * Phase 18 : le module de la LOGIQUE : l'état de l'application (les variables), les
+ * aides du langage d'expressions, et les notifications. Un petit « magasin » sans
+ * bibliothèque : React s'y abonne avec useSyncExternalStore.
+ */
+function moduleLogique(document: DocumentPivot): string {
+  return `${ENTETE}
+import { useSyncExternalStore } from 'react';
+
+// ----- L'état de l'application : une variable du modèle = une clé -----
+let etat = ${etatDeDepartJs(valeursInitiales(document))};
+const abonnes = new Set();
+const abonner = (ecouteur) => {
+  abonnes.add(ecouteur);
+  return () => abonnes.delete(ecouteur);
+};
+
+/** L'état le plus récent (pour les actions d'un clic, qui s'enchaînent). */
+export function etatActuel() {
+  return etat;
+}
+
+/** Changer une variable : les composants qui l'affichent se réaffichent. */
+export function definir(nom, valeur) {
+  etat = { ...etat, [nom]: valeur };
+  abonnes.forEach((ecouteur) => ecouteur());
+}
+
+/** L'état, dans un composant : il se réaffiche à chaque changement. */
+export function useEtat() {
+  return useSyncExternalStore(abonner, etatActuel);
+}
+
+// ----- Les notifications : des messages éphémères -----
+let notifications = [];
+let suivante = 1;
+const abonnesNotifications = new Set();
+const prevenir = () => abonnesNotifications.forEach((ecouteur) => ecouteur());
+
+/** Afficher un message pendant ${DUREE_NOTIFICATION / 1000} secondes. */
+export function notifier(message) {
+  const id = suivante++;
+  notifications = [...notifications, { id, message: afficher(message) }];
+  prevenir();
+  setTimeout(() => {
+    notifications = notifications.filter((n) => n.id !== id);
+    prevenir();
+  }, ${DUREE_NOTIFICATION});
+}
+
+export function useNotifications() {
+  return useSyncExternalStore((ecouteur) => {
+    abonnesNotifications.add(ecouteur);
+    return () => abonnesNotifications.delete(ecouteur);
+  }, () => notifications);
+}
+
+// ----- Les aides du langage d'expressions (même sens que dans l'éditeur) -----
+${AIDES_LOGIQUE_JS}`;
+}
+
+const NOTIFICATIONS_REACT = `${ENTETE}
+import { useNotifications } from './logique.js';
+
+/** Les notifications en cours, en bas à droite de l'écran. */
+export default function Notifications() {
+  const notifications = useNotifications();
+  return (
+    <div role="status" aria-live="polite" style={${style(STYLE_ZONE_NOTIFICATIONS)}}>
+      {notifications.map((n) => (
+        <div key={n.id} className="notification" style={${style(STYLE_NOTIFICATION)}}>
+          {n.message}
+        </div>
+      ))}
+    </div>
+  );
+}
+`;
+
 /** Phase 11 : les fichiers des pages (un par page) et le module de navigation. Aucun pour un document d'une page. */
 export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): FichierGenere[] {
   const pages = pagesNommees(document);
   if (pages.length === 0) return [];
   return [
     { chemin: 'src/navigation.js', contenu: NAVIGATION_REACT },
+    ...(documentALogique(document, catalogue)
+      ? [
+          { chemin: 'src/logique.js', contenu: moduleLogique(document) },
+          { chemin: 'src/Notifications.jsx', contenu: NOTIFICATIONS_REACT },
+        ]
+      : []),
     ...pages.map((p) => {
       const { arbre, images } = extraireImages(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' }), registre);
       return {
         chemin: `src/pages/${p.nom}.jsx`,
         contenu: [
           ENTETE,
-          ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ...(images.length === 0 ? [''] : [])] : []),
+          ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ...(images.length === 0 && !utiliseLogique(arbre) ? [''] : [])] : []),
+          ...(utiliseLogique(arbre) ? ["import * as L from '../logique.js';", ...(images.length === 0 ? [''] : [])] : []),
           ...importsImages(images, '../assets'),
           `/** Page « ${p.titre} » (${p.chemin}). */`,
           `export default function ${p.nom}() {`,
+          // Phase 18 : la page se réaffiche quand une variable qu'elle montre change.
+          ...(aDesLiaisons(arbre) ? ['  const etat = L.useEtat();'] : []),
           '  return (',
           ...lignesJsx(arbre, 2),
           '  );',

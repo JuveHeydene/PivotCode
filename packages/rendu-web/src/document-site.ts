@@ -37,7 +37,7 @@ function bandeau(page: string, courant: string) {
 }
 
 export const documentSite: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'site',
   noeuds: {
     // Phase 9 : un THÈME propre à l'application (prune et rose pâle au lieu du bleu et du gris).
@@ -46,8 +46,11 @@ export const documentSite: DocumentPivot = {
       composant: 'Application',
       proprietes: { nom: 'Atelier Awa', couleurPrimaire: '#9d174d', couleurClair: '#fdf2f8' },
       parentId: null,
-      enfants: ['p-accueil', 'p-services', 'p-contact'],
+      enfants: ['p-accueil', 'p-services', 'p-contact', 'v-prenom', 'v-visites'],
     },
+    // Phase 18 : la LOGIQUE : deux variables, un texte qui les montre, un bouton qui compte.
+    'v-prenom': { id: 'v-prenom', composant: 'Variable', proprietes: { nom: 'prenom', type: 'texte', valeur: 'Awa' }, parentId: 'site', enfants: [] },
+    'v-visites': { id: 'v-visites', composant: 'Variable', proprietes: { nom: 'visites', type: 'nombre', valeur: '0' }, parentId: 'site', enfants: [] },
 
     // ---- Accueil -------------------------------------------------------------
     'p-accueil': {
@@ -55,7 +58,7 @@ export const documentSite: DocumentPivot = {
       composant: 'Page',
       proprietes: { titre: 'Accueil', chemin: '/', hauteur: 360, fond: 'clair' },
       parentId: 'site',
-      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton'],
+      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton', 'a-compter', 'a-compteur'],
     },
     ...bandeau('p-accueil', 'p-accueil'),
     'a-titre': { id: 'a-titre', composant: 'Titre', proprietes: { contenu: 'Bienvenue à l’atelier', niveau: '1', x: 24, y: 88 }, parentId: 'p-accueil', enfants: [] },
@@ -70,6 +73,20 @@ export const documentSite: DocumentPivot = {
       id: 'a-bouton',
       composant: 'Bouton',
       proprietes: { libelle: 'Découvrir nos services', versPage: 'p-services', x: 24, y: 200 },
+      parentId: 'p-accueil',
+      enfants: [],
+    },
+    'a-compter': {
+      id: 'a-compter',
+      composant: 'Bouton',
+      proprietes: { libelle: 'Compter ({{ visites }})', variante: 'secondaire', actions: 'définir visites = visites + 1\nnotifier "Merci " + prenom + " !"', x: 260, y: 200 },
+      parentId: 'p-accueil',
+      enfants: [],
+    },
+    'a-compteur': {
+      id: 'a-compteur',
+      composant: 'Texte',
+      proprietes: { contenu: 'Bonjour **{{ prenom }}**, vous avez compté {{ visites }} fois.', x: 24, y: 264 },
       parentId: 'p-accueil',
       enfants: [],
     },

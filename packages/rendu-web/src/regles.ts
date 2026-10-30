@@ -10,7 +10,8 @@ import type { Catalogue, Noeud, NoeudId, ValeurPropriete } from '@plateforme/noy
 import type { Attributs, ElementWeb, StyleWeb } from './element-web';
 import { ICONES_SVG } from './icones';
 import { PALETTE } from './palette';
-import { analyserTexteRiche, elementDePassage, estTexteRiche } from './texte-riche';
+import { analyserActions } from '@plateforme/noyau';
+import { analyserTexteRiche, elementDePassage, estTexteRiche, texteOuLiaisons } from './texte-riche';
 import { dessinDeForme } from './formes';
 
 /**
@@ -85,6 +86,21 @@ export type ContexteRendu = {
 };
 
 const px = (n: number): string => `${n}px`;
+
+/**
+ * Phase 18 : les actions « au clic » d'un nœud (propriété `actions`). Un texte incorrect
+ * n'arrive pas ici (R11 le refuse) ; par prudence, il ne produit aucune action.
+ */
+function actionsDe(l: Lecteur): { actions?: ElementWeb['actions'] } {
+  const source = l.texte('actions');
+  if (source.trim() === '') return {};
+  try {
+    const actions = analyserActions(source);
+    return actions.length === 0 ? {} : { actions };
+  } catch {
+    return {};
+  }
+}
 /** Cellules d'une ligne de tableau : séparées par « ; ». */
 const cellules = (ligne: string): string[] => ligne.split(';').map((c) => c.trim());
 
@@ -244,7 +260,8 @@ const regles: Readonly<Record<string, Regle>> = {
     balise: 'p',
     // Phase 15 : un texte avec des passages mis en forme devient une suite d'éléments ;
     // sans marqueur, il reste un simple texte (le code généré ne change pas).
-    ...(estTexteRiche(l.texte('contenu')) ? { interne: analyserTexteRiche(l.texte('contenu')).map(elementDePassage) } : { texte: l.texte('contenu') }),
+    // Phase 18 : un passage (ou le texte entier) peut contenir des liaisons {{ … }}.
+    ...(estTexteRiche(l.texte('contenu')) ? { interne: analyserTexteRiche(l.texte('contenu')).map(elementDePassage) } : texteOuLiaisons(l.texte('contenu'))),
     style: {
       margin: px(l.nombre('marge')),
       fontSize: TAILLES[l.texte('taille')] ?? '1rem',
@@ -259,7 +276,7 @@ const regles: Readonly<Record<string, Regle>> = {
     const niveau = TAILLES_TITRE[l.texte('niveau')] === undefined ? '2' : l.texte('niveau');
     return {
       balise: `h${niveau}` as ElementWeb['balise'],
-      texte: l.texte('contenu'),
+      ...texteOuLiaisons(l.texte('contenu')),
       style: {
         margin: px(l.nombre('marge')),
         fontSize: TAILLES_TITRE[niveau] ?? '1.6rem',
@@ -277,7 +294,7 @@ const regles: Readonly<Record<string, Regle>> = {
     const page = l.cheminVise('versPage');
     return {
       balise: 'a',
-      texte: l.texte('texte'),
+      ...texteOuLiaisons(l.texte('texte')),
       ...(page === undefined ? {} : { navigation: page }),
       attributs:
         page !== undefined
@@ -388,8 +405,9 @@ const regles: Readonly<Record<string, Regle>> = {
     const page = l.cheminVise('versPage');
     return {
       balise: 'button',
-      texte: l.texte('libelle'),
+      ...texteOuLiaisons(l.texte('libelle')),
       desactive,
+      ...actionsDe(l),
       ...(page === undefined ? {} : { navigation: page }),
       style: {
         margin: px(l.nombre('marge')),
@@ -552,7 +570,7 @@ const regles: Readonly<Record<string, Regle>> = {
     const plein = l.texte('variante') !== 'contour';
     return {
       balise: 'span',
-      texte: l.texte('texte'),
+      ...texteOuLiaisons(l.texte('texte')),
       style: {
         display: 'inline-block',
         alignSelf: 'flex-start',
@@ -657,7 +675,7 @@ const regles: Readonly<Record<string, Regle>> = {
             ...remplissage,
             ...(dessin === 'none' ? {} : { clipPath: dessin }),
           },
-          ...(texte === '' ? {} : { texte }),
+          ...(texte === '' ? {} : texteOuLiaisons(texte)),
         },
       ],
     };

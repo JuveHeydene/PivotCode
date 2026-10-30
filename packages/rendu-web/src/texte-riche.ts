@@ -2,6 +2,8 @@
 // marqués comme en Markdown : **gras**, *italique*, __souligné__, ~~barré~~.
 // La valeur stockée reste un TEXTE (comme les listes et tableaux, phase 12) ; ce module
 // la découpe en PASSAGES, que le rendu transforme en éléments web. Fonctions pures.
+import { decouperLiaisons } from '@plateforme/noyau';
+import type { PartieTexte } from '@plateforme/noyau';
 import type { ElementWeb, StyleWeb } from './element-web';
 
 /** Un passage : du texte et sa mise en forme. */
@@ -33,6 +35,13 @@ function jetons(source: string): Jeton[] {
     if (source[i] === '\\' && i + 1 < source.length && '*_~\\'.includes(source[i + 1] ?? '')) {
       texte += source[i + 1];
       i += 2;
+      continue;
+    }
+    // Phase 18 : une liaison {{ … }} est opaque : « {{ prix * 2 }} » n'est pas de l'italique.
+    const finLiaison = source.startsWith('{{', i) ? source.indexOf('}}', i + 2) : -1;
+    if (finLiaison >= 0) {
+      texte += source.slice(i, finLiaison + 2);
+      i = finLiaison + 2;
       continue;
     }
     const trouve = MARQUEURS.find(([m]) => source.startsWith(m, i));
@@ -101,7 +110,15 @@ export function elementDePassage(p: Passage): ElementWeb {
     ...(decorations.length > 0 ? { textDecorationLine: decorations.join(' ') } : {}),
   };
   const balise = p.gras ? 'strong' : p.italique ? 'em' : p.souligne ? 'u' : p.barre ? 's' : 'span';
-  return { balise, style, texte: p.texte };
+  return { balise, style, ...texteOuLiaisons(p.texte) };
+}
+
+/** Phase 18 : `texte`, ou `texteLie` si le texte contient des liaisons {{ … }}. */
+export function texteOuLiaisons(texte: string): { texte: string } | { texteLie: readonly PartieTexte[] } {
+  if (!texte.includes('{{')) return { texte };
+  const parties = decouperLiaisons(texte);
+  // Sans expression (« \{{ » échappé, ou « {{ » sans fin) : un texte simple, sans l'échappement.
+  return parties.some((p) => 'expression' in p) ? { texteLie: parties } : { texte: parties.map((p) => ('texte' in p ? p.texte : '')).join('') };
 }
 
 /** Le texte SANS ses marqueurs (le résumé de l'arbre, un texte alternatif…). */

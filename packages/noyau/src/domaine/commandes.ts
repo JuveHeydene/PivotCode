@@ -14,6 +14,7 @@ import type { DocumentPivot, Noeud, NoeudId, ValeurPropriete } from './noeud';
 import { estDansSousArbre, trouverNoeud } from './noeud';
 import { migrerDocument } from './migration';
 import { copierDocumentValide, validerDocument } from './validation';
+import { variablesDuDocument, verifierLogique } from './logique';
 
 export type Commande =
   | {
@@ -62,6 +63,34 @@ function echec(...erreurs: ErreurModele[]): ResultatCommande {
 }
 
 export function appliquerCommande(
+  document: DocumentPivot,
+  commande: Commande,
+  catalogue: Catalogue,
+  nouvelId: () => NoeudId,
+): ResultatCommande {
+  const resultat = appliquerSansLogique(document, commande, catalogue, nouvelId);
+  if (!resultat.succes || commande.type === 'remplacer-document') return resultat; // déjà entièrement validé
+  // Phase 18 : R11, règle GLOBALE. Une liaison ou une action peut devenir fausse parce
+  // qu'un AUTRE nœud a changé (une variable renommée ou supprimée) : on vérifie tout.
+  const erreurs = verifierLogique(resultat.document, catalogue);
+  if (erreurs.length === 0) return resultat;
+  const avant = variablesDuDocument(document);
+  const apres = variablesDuDocument(resultat.document);
+  const disparues = [...avant.keys()].filter((nom) => !apres.has(nom));
+  if (disparues.length > 0) {
+    const usages = [...new Set(erreurs.filter((e) => e.code === 'VARIABLE_INCONNUE').map((e) => e.noeudId))].join(', ');
+    return echec(
+      erreur(
+        'VARIABLE_UTILISEE',
+        `La variable « ${disparues.join(', ')} » est encore utilisée (par ${usages}) : modifiez d'abord ces liaisons ou ces actions.`,
+        avant.get(disparues[0] ?? '')?.id,
+      ),
+    );
+  }
+  return echec(...erreurs);
+}
+
+function appliquerSansLogique(
   document: DocumentPivot,
   commande: Commande,
   catalogue: Catalogue,

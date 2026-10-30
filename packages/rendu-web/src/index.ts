@@ -14,6 +14,18 @@ export { documentVitrine } from './document-vitrine';
 export { documentSite } from './document-site';
 export { decoderAdresseData, extraireImages } from './images';
 export { DESSINS_FORMES, dessinDeForme } from './formes';
+export {
+  actionsJs,
+  AIDES_LOGIQUE_JS,
+  DUREE_NOTIFICATION,
+  etatDeDepartJs,
+  expressionJs,
+  partieJs,
+  STYLE_NOTIFICATION,
+  STYLE_ZONE_NOTIFICATIONS,
+  utiliseLogique,
+  versJs,
+} from './logique-js';
 export { analyserTexteRiche, estTexteRiche, texteSansMarques } from './texte-riche';
 export type { Passage } from './texte-riche';
 export type { ImageExtraite, RegistreImages } from './images';

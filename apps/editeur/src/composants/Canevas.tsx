@@ -8,7 +8,7 @@
 // - édition : chaque élément est cliquable (sélection), avec des repères visuels ;
 //   les champs, cases et liens sont INERTES (on les sélectionne, on ne les utilise pas) ;
 // - aperçu  : le rendu exact, sans aucune décoration, comme dans l'application exportée.
-import { createElement, useRef } from 'react';
+import { createElement, useContext, useRef } from 'react';
 import type { CSSProperties, DragEvent, MouseEvent, ReactNode } from 'react';
 import { trouverNoeud } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot, NoeudId, ValeurPropriete } from '@plateforme/noyau';
@@ -17,6 +17,9 @@ import { arbreWeb, arbreWebPage, BALISES_VIDES } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
 import { CadreRedimensionnement } from './CadreRedimensionnement';
+import { STYLE_NOTIFICATION, STYLE_ZONE_NOTIFICATIONS } from '@plateforme/rendu-web';
+import { ContexteLogique, texteLieAffiche } from '../logique-canevas';
+import type { LogiqueCanevas, Notification } from '../logique-canevas';
 
 type Props = {
   document: DocumentPivot;
@@ -35,9 +38,27 @@ type Props = {
   onNaviguer?: (chemin: string) => void;
   /** Phase 13 : un fichier image lâché SUR une image (ou un avatar) la remplace. */
   onDeposerImage?: (id: NoeudId, fichier: File) => void;
+  /** Phase 18 : les valeurs des variables, et (en aperçu) l'exécution des actions. */
+  logique?: LogiqueCanevas;
+  /** Phase 18 : les notifications en cours (aperçu). */
+  notifications?: readonly Notification[];
 };
 
-export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner, pageId, onNaviguer, onDeposerImage }: Props) {
+export function Canevas({
+  document,
+  catalogue,
+  selectionId,
+  onSelectionner,
+  apercu,
+  glisser,
+  grille = false,
+  onRedimensionner,
+  pageId,
+  onNaviguer,
+  onDeposerImage,
+  logique = { valeurs: {} },
+  notifications = [],
+}: Props) {
   const arbre =
     pageId === undefined ? arbreWeb(document, catalogue, { inconnu: 'remplacer' }) : arbreWebPage(document, catalogue, pageId, { inconnu: 'remplacer' });
   const conteneur = useRef<HTMLDivElement>(null);
@@ -66,17 +87,29 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
       data-testid="canevas"
       onClick={apercu ? undefined : () => onSelectionner(null)}
     >
-      <RenduWeb
-        noeud={arbre}
-        selectionId={selectionId}
-        onSelectionner={onSelectionner}
-        apercu={apercu}
-        glisser={glisser}
-        catalogue={catalogue}
-        onNaviguer={onNaviguer}
-        onDeposerImage={onDeposerImage}
-        estRacine
-      />
+      <ContexteLogique.Provider value={logique}>
+        <RenduWeb
+          noeud={arbre}
+          selectionId={selectionId}
+          onSelectionner={onSelectionner}
+          apercu={apercu}
+          glisser={glisser}
+          catalogue={catalogue}
+          onNaviguer={onNaviguer}
+          onDeposerImage={onDeposerImage}
+          estRacine
+        />
+      </ContexteLogique.Provider>
+      {/* Phase 18 : les notifications, comme dans l'application générée (ici, en bas du canevas). */}
+      {notifications.length > 0 && (
+        <div role="status" aria-live="polite" className="zone-notifications" style={{ ...(STYLE_ZONE_NOTIFICATIONS as CSSProperties), position: 'absolute' }}>
+          {notifications.map((n) => (
+            <div key={n.id} className="notification" style={STYLE_NOTIFICATION as CSSProperties}>
+              {n.message}
+            </div>
+          ))}
+        </div>
+      )}
       {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
         <CadreRedimensionnement
           conteneur={conteneur}
@@ -122,27 +155,36 @@ function propsReact(e: ElementWeb, apercu: boolean, estNoeud: boolean): Record<s
   return props;
 }
 
-/** Un élément et son contenu (texte, puis enfants), sauf pour un élément vide (<input>, <img>…). */
-function creer(e: ElementWeb, props: Record<string, unknown>, contenu: ReactNode[]) {
-  return BALISES_VIDES.has(e.balise) ? createElement(e.balise, props) : createElement(e.balise, props, texteReact(e), ...contenu);
+/**
+ * Un élément et son contenu (texte, puis enfants), sauf pour un élément vide (<input>, <img>…).
+ * Phase 18 : un texte LIÉ est affiché avec les valeurs des variables.
+ */
+function creer(e: ElementWeb, props: Record<string, unknown>, contenu: ReactNode[], valeurs: Readonly<Record<string, unknown>>) {
+  const texte = e.texteLie !== undefined ? texteLieAffiche(e.texteLie, valeurs) : texteReact(e);
+  return BALISES_VIDES.has(e.balise) ? createElement(e.balise, props) : createElement(e.balise, props, texte, ...contenu);
 }
 
 /** Un sous-élément produit par une règle (étiquette, cellule, dessin d'icône) : aucun nœud du modèle. */
 function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolean }) {
+  const { valeurs } = useContext(ContexteLogique);
   const props = propsReact(element, apercu, false);
   // En édition, les sous-éléments ne réagissent pas à la souris : le clic atteint le nœud (CSS .interne).
   if (!apercu) props['className'] = 'interne';
   const contenu = (element.interne ?? []).map((i, rang) => <RenduInterne key={rang} element={i} apercu={apercu} />);
-  return creer(element, props, contenu);
+  return creer(element, props, contenu, valeurs);
 }
 
 function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, onNaviguer, onDeposerImage, estRacine = false }: PropsRendu) {
+  const logique = useContext(ContexteLogique);
   const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true) };
   // Un lien ne fait jamais quitter l'éditeur, même en aperçu. Phase 8 : un bouton ou
   // un lien vers une PAGE de l'application affiche cette page (aperçu seulement).
   const sansNavigation = (e: MouseEvent) => {
     if (noeud.balise === 'a') e.preventDefault();
-    if (noeud.navigation !== undefined && !(noeud.desactive ?? false)) onNaviguer?.(noeud.navigation);
+    if (noeud.desactive ?? false) return;
+    // Phase 18 : d'abord les actions, puis la page (même ordre que le code généré).
+    if (noeud.actions !== undefined) logique.executer?.(noeud.actions);
+    if (noeud.navigation !== undefined) onNaviguer?.(noeud.navigation);
   };
   if (apercu) {
     attributs['onClick'] = sansNavigation;
@@ -230,5 +272,5 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
         </span>
       </div>
     );
-  return creer(noeud, attributs, [...internes, ...enfants, marqueur]);
+  return creer(noeud, attributs, [...internes, ...enfants, marqueur], logique.valeurs);
 }

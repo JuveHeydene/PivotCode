@@ -143,7 +143,7 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
     fc.record({ k: fc.constant('composant' as const), noeud: fc.nat(), composant: fc.constantFrom('Texte', 'Bouton', 'Conteneur', 'ZoneLibre', 'Carrousel') }),
     fc.record({ k: fc.constant('enfant' as const), noeud: fc.nat(), composant: fc.constantFrom('Texte', 'Conteneur') }),
     fc.record({ k: fc.constant('memeId' as const), noeud: fc.nat(), autre: fc.nat() }),
-    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 3 }) }),
+    fc.record({ k: fc.constant('version' as const), version: fc.integer({ min: 0, max: 4 }) }),
   );
 
   /** Le seul défaut que le schéma ne sait pas voir. */
@@ -172,12 +172,13 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
         if (accepte && codes.length === 0) compte.lesDeuxAcceptent++;
         else if (!accepte && codes.length > 0) compte.lesDeuxRefusent++;
         else if (accepte && inexprimable) compte.seulementIdDouble++;
-        else if (!accepte && codes.length === 0 && d.versionMetamodele === 1) compte.migreParImport++;
+        // Phase 10 (v1) et phase 18 (v2) : l'import MIGRE un ancien document ; le schéma décrit la version actuelle.
+        else if (!accepte && codes.length === 0 && (d.versionMetamodele === 1 || d.versionMetamodele === 2)) compte.migreParImport++;
         else compte.contradiction++;
         expect(accepte && codes.length > 0 && !inexprimable).toBe(false);
-        // Phase 10 : l'import MIGRE un document de la version 1, que le schéma (version 2) refuse :
+        // Phase 10 / 18 : l'import MIGRE un document de la version 1 ou 2, que le schéma (version 3) refuse :
         // c'est la seule tolérance permise ici (strict dans ce qu'on produit, tolérant dans ce qu'on accepte).
-        expect(!accepte && codes.length === 0 && d.versionMetamodele !== 1).toBe(false);
+        expect(!accepte && codes.length === 0 && d.versionMetamodele !== 1 && d.versionMetamodele !== 2).toBe(false);
       }),
       { numRuns: 1000 },
     );
@@ -192,7 +193,7 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
 describe('phase 5 : propriétés attachées dans le format IMBRIQUÉ (exactes)', () => {
   const doc = (parent: string) => ({
     format: 'pivot-imbrique',
-    versionMetamodele: 2,
+    versionMetamodele: 3,
     racine: { composant: parent, proprietes: {}, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'OK', x: 10, y: 4 } }] },
   });
 
@@ -224,7 +225,7 @@ describe('phase 8 : pages, imbrication, références, unicité (format IMBRIQUÉ
     d.racine.enfants!.push({ composant: 'Texte', proprietes: { contenu: 'x' } } as N);
     expect(schemaImbriqueAccepte(d)).toBe(false);
     expect(codesImport(d)).toContain('ENFANT_NON_PERMIS');
-    const pageRacine = { format: 'pivot-imbrique', versionMetamodele: 2, racine: { composant: 'Page', proprietes: { titre: 'A', chemin: '/' } } };
+    const pageRacine = { format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Page', proprietes: { titre: 'A', chemin: '/' } } };
     expect(schemaImbriqueAccepte(pageRacine)).toBe(false);
     expect(codesImport(pageRacine)).toEqual(['RACINE_NON_PERMISE']);
   });

@@ -1,0 +1,153 @@
+// Phase 18 : le langage d'expressions, les liaisons, les actions, les variables et R11.
+import { describe, expect, it } from 'vitest';
+import { appliquerCommande } from '../src/domaine/commandes';
+import { Catalogue } from '../src/domaine/composant';
+import { composantsDeBase } from '../src/domaine/composants-base';
+import { analyserActions, analyserExpression, decouperLiaisons, evaluer, variablesCitees } from '../src/domaine/expressions';
+import { valeurInitiale, valeursInitiales } from '../src/domaine/logique';
+import type { DocumentPivot, Noeud, NoeudId } from '../src/domaine/noeud';
+import { validerDocument } from '../src/domaine/validation';
+
+const catalogue = new Catalogue(composantsDeBase);
+const val = (source: string, valeurs: Record<string, unknown> = {}) => evaluer(analyserExpression(source), valeurs);
+
+describe('expressions : analyse et évaluation', () => {
+  it('nombres, textes, priorités, parenthèses', () => {
+    expect(val('1 + 2 * 3')).toBe(7);
+    expect(val('(1 + 2) * 3')).toBe(9);
+    expect(val('10 % 4 - -1')).toBe(3);
+    expect(val('"Bonjour " + nom', { nom: 'Awa' })).toBe('Bonjour Awa');
+    expect(val("'a' + 1")).toBe('a1'); // « + » avec un texte : bout à bout
+  });
+
+  it('comparaisons, logique, condition, mots-clés', () => {
+    expect(val('age >= 18 ? "majeur" : "mineur"', { age: 20 })).toBe('majeur');
+    expect(val('vrai && !faux || nul')).toBe(true);
+    expect(val('a == "x" && b != 2', { a: 'x', b: 3 })).toBe(true);
+  });
+
+  it('listes, membres, indices ; lecture sûre (nul si absent)', () => {
+    const clients = [{ nom: 'Awa', ville: 'Dakar' }];
+    expect(val('clients[0].nom', { clients })).toBe('Awa');
+    expect(val('clients[5].nom', { clients })).toBeNull();
+    expect(val('inconnue.x')).toBeNull();
+    expect(val('[1, 2, 3][1]')).toBe(2);
+  });
+
+  it('fonctions', () => {
+    expect(val('longueur(l)', { l: [1, 2, 3] })).toBe(3);
+    expect(val('majuscules("awa")')).toBe('AWA');
+    expect(val('arrondi(3.14159, 2)')).toBe(3.14);
+    expect(val('contient(l, 2)', { l: [1, 2] })).toBe(true);
+    expect(val('joindre(["a", "b"], " / ")')).toBe('a / b');
+    expect(val('somme([1, "2,5", 3])')).toBe(6.5);
+  });
+
+  it('erreurs lisibles', () => {
+    expect(() => analyserExpression('1 +')).toThrow(/incomplète/);
+    expect(() => analyserExpression('"abc')).toThrow(/non fermé/);
+    expect(() => analyserExpression('foo(1)')).toThrow(/fonction inconnue/);
+    expect(() => analyserExpression('arrondi()')).toThrow(/1 ou 2 argument/);
+    expect(() => analyserExpression('a b')).toThrow(/inattendu/);
+    expect(() => analyserExpression('#')).toThrow(/caractère inattendu/);
+  });
+
+  it('variables citées : les noms racines', () => {
+    expect([...variablesCitees(analyserExpression('client.nom + longueur(panier) + x[i]'))].sort()).toEqual(['client', 'i', 'panier', 'x']);
+  });
+});
+
+describe('liaisons et actions', () => {
+  it('découper « Bonjour {{ nom }} ! » ; un « {{ » sans fin reste du texte', () => {
+    expect(decouperLiaisons('Bonjour {{ nom }} !')).toEqual([{ texte: 'Bonjour ' }, { expression: 'nom' }, { texte: ' !' }]);
+    expect(decouperLiaisons('{{a}}{{b}}')).toEqual([{ expression: 'a' }, { expression: 'b' }]);
+    expect(decouperLiaisons('a {{ b')).toEqual([{ texte: 'a {{ b' }]);
+  });
+
+  it('actions : définir, notifier ; lignes vides et commentaires ignorés ; erreurs avec la ligne', () => {
+    expect(analyserActions('définir compteur = compteur + 1\n\n# un commentaire\nnotifier "Merci " + nom')).toEqual([
+      { type: 'definir', variable: 'compteur', expression: 'compteur + 1' },
+      { type: 'notifier', expression: '"Merci " + nom' },
+    ]);
+    expect(analyserActions('definir x = 1')[0]?.type).toBe('definir'); // sans accent aussi
+    expect(() => analyserActions('notifier "ok"\nsauter')).toThrow(/ligne 2 : action inconnue/);
+    expect(() => analyserActions('définir x = 1 +')).toThrow(/ligne 1/);
+  });
+});
+
+/** Un petit site : une page, un texte lié, un bouton qui compte, deux variables. */
+function site(): DocumentPivot {
+  const n = (id: string, composant: string, proprietes: Noeud['proprietes'], parentId: string | null, enfants: string[] = []): Noeud => ({
+    id: id as NoeudId,
+    composant,
+    proprietes,
+    parentId: parentId as NoeudId | null,
+    enfants: enfants as NoeudId[],
+  });
+  return {
+    versionMetamodele: 3,
+    racineId: 'app' as NoeudId,
+    noeuds: Object.fromEntries(
+      [
+        n('app', 'Application', { nom: 'Compteur' }, null, ['v1', 'v2', 'p']),
+        n('v1', 'Variable', { nom: 'compteur', type: 'nombre', valeur: '0' }, 'app'),
+        n('v2', 'Variable', { nom: 'nom', type: 'texte', valeur: 'Awa' }, 'app'),
+        n('p', 'Page', { titre: 'Accueil', chemin: '/' }, 'app', ['t', 'b']),
+        n('t', 'Texte', { contenu: 'Bonjour {{ nom }}, vous avez cliqué {{ compteur }} fois.' }, 'p'),
+        n('b', 'Bouton', { libelle: '+1', actions: 'définir compteur = compteur + 1\nnotifier "Encore !"' }, 'p'),
+      ].map((x) => [x.id, x]),
+    ) as DocumentPivot['noeuds'],
+  };
+}
+
+describe('variables et R11', () => {
+  it('valeurs de départ selon le type', () => {
+    const v = (type: string, valeur: string) => valeurInitiale({ id: 'v' as NoeudId, composant: 'Variable', proprietes: { nom: 'v', type, valeur }, parentId: null, enfants: [] });
+    expect(v('nombre', '3,5')).toBe(3.5);
+    expect(v('booléen', 'vrai')).toBe(true);
+    expect(v('liste', '[{"nom": "Awa"}]')).toEqual([{ nom: 'Awa' }]);
+    expect(v('texte', 'bonjour')).toBe('bonjour');
+    expect(() => v('nombre', 'douze')).toThrow(/pas un nombre/);
+    expect(() => v('liste', '{')).toThrow(/JSON/);
+    expect(valeursInitiales(site())).toEqual({ compteur: 0, nom: 'Awa' });
+  });
+
+  it('un site logique correct est valide', () => {
+    expect(validerDocument(site(), catalogue)).toEqual([]);
+  });
+
+  it('R11 : expression incorrecte, variable inconnue, action vers une variable inconnue, nom réservé', () => {
+    const avec = (id: string, proprietes: Record<string, string>) => {
+      const d = site();
+      const n = d.noeuds[id as NoeudId]!;
+      return { ...d, noeuds: { ...d.noeuds, [id]: { ...n, proprietes: { ...n.proprietes, ...proprietes } } } };
+    };
+    expect(validerDocument(avec('t', { contenu: '{{ 1 + }}' }), catalogue).map((e) => e.code)).toEqual(['EXPRESSION_INVALIDE']);
+    expect(validerDocument(avec('t', { contenu: '{{ prenom }}' }), catalogue)[0]?.message).toMatch(/la variable « prenom » n'existe pas/);
+    expect(validerDocument(avec('b', { actions: 'définir total = 1' }), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+    expect(validerDocument(avec('v1', { nom: 'longueur' }), catalogue).map((e) => e.code)).toContain('EXPRESSION_INVALIDE');
+    expect(validerDocument(avec('v1', { valeur: 'douze' }), catalogue).map((e) => e.code)).toContain('EXPRESSION_INVALIDE');
+  });
+
+  it('commandes : une liaison fausse est refusée ; supprimer ou renommer une variable UTILISÉE est refusé', () => {
+    const id = () => 'nouveau' as NoeudId;
+    const d = site();
+    const r1 = appliquerCommande(d, { type: 'modifier-propriete', id: 't' as NoeudId, nom: 'contenu', valeur: '{{ age }}' }, catalogue, id);
+    expect(r1.succes ? [] : r1.erreurs.map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+    const r2 = appliquerCommande(d, { type: 'supprimer-noeud', id: 'v1' as NoeudId }, catalogue, id);
+    expect(r2.succes ? '' : r2.erreurs[0]?.message).toMatch(/« compteur » est encore utilisée \(par t, b\)/);
+    const r3 = appliquerCommande(d, { type: 'modifier-propriete', id: 'v2' as NoeudId, nom: 'nom', valeur: 'prenom' }, catalogue, id);
+    expect(r3.succes ? '' : r3.erreurs[0]?.code).toBe('VARIABLE_UTILISEE');
+    // Une variable NON utilisée se renomme et se supprime librement.
+    const sans = appliquerCommande(d, { type: 'modifier-propriete', id: 't' as NoeudId, nom: 'contenu', valeur: 'Bonjour {{ compteur }}' }, catalogue, id);
+    expect(sans.succes).toBe(true);
+    if (sans.succes) expect(appliquerCommande(sans.document, { type: 'supprimer-noeud', id: 'v2' as NoeudId }, catalogue, id).succes).toBe(true);
+  });
+
+  it('une variable est un nœud de l’application, pas d’une page ; sans taille ni rendu', () => {
+    const d = site();
+    const r = appliquerCommande(d, { type: 'ajouter-noeud', parentId: 'p' as NoeudId, composant: 'Variable', proprietes: { nom: 'x' } }, catalogue, () => 'v3' as NoeudId);
+    expect(r.succes ? '' : r.erreurs[0]?.code).toBe('ENFANT_NON_PERMIS');
+    expect(catalogue.trouver('Variable')?.nonVisuel).toBe(true);
+  });
+});

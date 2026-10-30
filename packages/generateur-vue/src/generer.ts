@@ -1,8 +1,24 @@
 // Générateur Vue : modèle pivot (PIM) → projet Vite + Vue 3 complet.
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
-import { pagesDuDocument } from '@plateforme/noyau';
+import { pagesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, extraireImages, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
+import {
+  AIDES_LOGIQUE_JS,
+  arbreWeb,
+  arbreWebPage,
+  CSS_DE_BASE,
+  DUREE_NOTIFICATION,
+  echapperHtml,
+  etatDeDepartJs,
+  extraireImages,
+  nomDePaquet,
+  nomsDeComposantsPages,
+  STYLE_NOTIFICATION,
+  STYLE_ZONE_NOTIFICATIONS,
+  styleEnLigne,
+  utiliseLogique,
+  utiliseNavigation,
+} from '@plateforme/rendu-web';
 import type { ImageExtraite, RegistreImages } from '@plateforme/rendu-web';
 import { lignesTemplate } from './template';
 
@@ -41,7 +57,7 @@ function fichiersImages(registre: RegistreImages): FichierGenere[] {
  */
 export function genererApp(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): string {
   const pages = pagesDuDocument(document);
-  if (pages.length > 0) return genererAppPages(document);
+  if (pages.length > 0) return genererAppPages(document, documentALogique(document, catalogue));
   const { arbre, images } = extraireImages(arbreWeb(document, catalogue, { inconnu: 'erreur' }), registre);
   return [
     '<!--',
@@ -77,7 +93,7 @@ const chaine = (v: string) => `'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}
  * Phase 11 (D127) : App.vue n'est plus qu'une TABLE DES ROUTES. Chaque page est dans
  * son propre fichier (`src/pages/Accueil.vue`), la navigation dans `src/navigation.js`.
  */
-function genererAppPages(document: DocumentPivot): string {
+function genererAppPages(document: DocumentPivot, logique = false): string {
   const pages = pagesNommees(document);
   const accueil = pages[0]?.nom ?? 'Page1';
   return [
@@ -85,6 +101,7 @@ function genererAppPages(document: DocumentPivot): string {
     '<script setup>',
     "import { computed } from 'vue';",
     "import { chemin } from './navigation.js';",
+    ...(logique ? ["import Notifications from './Notifications.vue';"] : []),
     ...pages.map((p) => `import ${p.nom} from './pages/${p.nom}.vue';`),
     '',
     '// Les routes : le chemin de chaque page (« #/contact » dans l’adresse).',
@@ -96,6 +113,8 @@ function genererAppPages(document: DocumentPivot): string {
     '',
     '<template>',
     '  <component :is="Page" />',
+    // Phase 18 : les notifications s'affichent par-dessus toutes les pages.
+    ...(logique ? ['  <Notifications />'] : []),
     '</template>',
     '',
   ].join('\n');
@@ -120,19 +139,88 @@ export function naviguer(vers) {
 }
 `;
 
+/** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */
+function documentALogique(document: DocumentPivot, catalogue: Catalogue): boolean {
+  if (variablesDuDocument(document).size > 0) return true;
+  return pagesDuDocument(document).some((p) => utiliseLogique(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' })));
+}
+
+/**
+ * Phase 18 : le module de la LOGIQUE : l'état de l'application (un objet RÉACTIF de Vue :
+ * les templates qui le lisent se mettent à jour seuls), les notifications et les aides.
+ */
+function moduleLogique(document: DocumentPivot): string {
+  return `// Fichier généré par la plateforme low-code à partir du modèle pivot.
+// Ne pas le modifier à la main : le régénérer depuis l'éditeur.
+import { reactive } from 'vue';
+
+// ----- L'état de l'application : une variable du modèle = une clé -----
+export const etat = reactive(${etatDeDepartJs(valeursInitiales(document))});
+
+/** L'état le plus récent (le même objet : il est réactif). */
+export function etatActuel() {
+  return etat;
+}
+
+/** Changer une variable : les templates qui l'affichent se mettent à jour. */
+export function definir(nom, valeur) {
+  etat[nom] = valeur;
+}
+
+// ----- Les notifications : des messages éphémères -----
+export const notifications = reactive([]);
+let suivante = 1;
+
+/** Afficher un message pendant ${DUREE_NOTIFICATION / 1000} secondes. */
+export function notifier(message) {
+  const id = suivante++;
+  notifications.push({ id, message: afficher(message) });
+  setTimeout(() => {
+    const i = notifications.findIndex((n) => n.id === id);
+    if (i >= 0) notifications.splice(i, 1);
+  }, ${DUREE_NOTIFICATION});
+}
+
+// ----- Les aides du langage d'expressions (même sens que dans l'éditeur) -----
+${AIDES_LOGIQUE_JS}`;
+}
+
+const NOTIFICATIONS_VUE = `${ENTETE_VUE.join('\n')}
+<script setup>
+import { notifications } from './logique.js';
+</script>
+
+<!-- Les notifications en cours, en bas à droite de l'écran. -->
+<template>
+  <div role="status" aria-live="polite" style="${styleEnLigne(STYLE_ZONE_NOTIFICATIONS)}">
+    <div v-for="n in notifications" :key="n.id" class="notification" style="${styleEnLigne(STYLE_NOTIFICATION)}">{{ n.message }}</div>
+  </div>
+</template>
+`;
+
 /** Phase 11 : les fichiers des pages (un par page) et le module de navigation. Aucun pour un document d'une page. */
 export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): FichierGenere[] {
   const pages = pagesNommees(document);
   if (pages.length === 0) return [];
   return [
     { chemin: 'src/navigation.js', contenu: NAVIGATION_VUE },
+    ...(documentALogique(document, catalogue)
+      ? [
+          { chemin: 'src/logique.js', contenu: moduleLogique(document) },
+          { chemin: 'src/Notifications.vue', contenu: NOTIFICATIONS_VUE },
+        ]
+      : []),
     ...pages.map((p) => {
       const { arbre, images } = extraireImages(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' }), registre);
       return {
         chemin: `src/pages/${p.nom}.vue`,
         contenu: [
           ...ENTETE_VUE,
-          ...scriptSetup([...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';"] : []), ...importsImages(images, '../assets')]),
+          ...scriptSetup([
+            ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';"] : []),
+            ...(utiliseLogique(arbre) ? ["import * as L from '../logique.js';"] : []),
+            ...importsImages(images, '../assets'),
+          ]),
           `<!-- Page « ${p.titre} » (${p.chemin}). -->`,
           '<template>',
           ...lignesTemplate(arbre, 1),

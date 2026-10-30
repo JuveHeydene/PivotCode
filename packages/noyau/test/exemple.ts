@@ -3,7 +3,7 @@
 import type { DocumentPivot } from '../src/index';
 
 export const documentExemple = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'racine',
   noeuds: {
     racine: {

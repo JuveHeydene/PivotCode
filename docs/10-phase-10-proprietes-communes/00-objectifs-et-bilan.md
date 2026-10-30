@@ -37,5 +37,5 @@
 
 | Élément de la phase 10 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| **D124** : version 2 du métamodèle | Phase 18 (**D165**) : **version 3** (liaisons `{ … }`), migration v2 → v3 enchaînée après v1 → v2 | [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md) |
 | **D125** : un cadre pour tout élément, toujours avec trois poignées | Phase 14 (**D146, D147**) : huit poignées, sur tous les côtés | [phase 14](../14-phase-14-poignees-sur-tous-les-cotes/00-objectifs-et-bilan.md) |

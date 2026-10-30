@@ -1,4 +1,4 @@
-import type { NoeudId } from '@plateforme/noyau';
+import type { Action, NoeudId, PartieTexte } from '@plateforme/noyau';
 
 /** Les balises HTML (et SVG) que les règles peuvent produire. */
 export type Balise =
@@ -87,6 +87,14 @@ export type ElementWeb = {
    * les rencontrent, après `extraireImages` ; le canevas garde l'adresse `data:`.
    */
   readonly ressources?: Readonly<Record<string, string>>;
+  /**
+   * Phase 18 : un texte avec des LIAISONS (« Bonjour {{ nom }} »), à la place de `texte` :
+   * des parties fixes et des expressions. Le canevas les évalue ; React écrit
+   * `{L.afficher(etat.nom)}`, Vue `{{ L.afficher(L.etat.nom) }}`.
+   */
+  readonly texteLie?: readonly PartieTexte[];
+  /** Phase 18 : les ACTIONS à exécuter au clic (avant la navigation éventuelle). */
+  readonly actions?: readonly Action[];
 };
 
 export type NoeudWeb = ElementWeb & {

@@ -3,7 +3,7 @@
 //
 // Phase 5 : attributs HTML (traduits pour React par `attributsReact`), sous-éléments
 // internes (étiquette + champ, cellules d'un tableau…) et enveloppe des enfants (<li>).
-import { BALISES_VIDES } from '@plateforme/rendu-web';
+import { actionsJs, BALISES_VIDES, partieJs } from '@plateforme/rendu-web';
 import type { ElementWeb, NoeudWeb, StyleWeb } from '@plateforme/rendu-web';
 
 const INDENTATION = '  ';
@@ -101,14 +101,26 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
   const ind = INDENTATION.repeat(niveau);
   const fermeture = `</${e.balise}>`;
   const texte = texteReact(e);
-  const contenu = texte === undefined || texte === '' ? null : texteJsx(texte);
+  // Phase 18 : un texte LIÉ s'écrit en parties : le texte fixe, puis {L.afficher(etat.nom)}.
+  const contenu =
+    e.texteLie !== undefined
+      ? e.texteLie.map((p) => ('expression' in p ? `{${partieJs(p, 'etat')}}` : texteJsx(p.texte))).join('')
+      : texte === undefined || texte === ''
+        ? null
+        : texteJsx(texte);
   const sousElements = contenus(e, enfantsModele);
   const sansEnfant = sousElements.length === 0;
   const vide = sansEnfant && contenu === null;
   // Phase 13 : une image du projet (importée sous ce nom), puis les attributs ordinaires.
   const attributs = [...Object.entries(e.ressources ?? {}).map(([nom, variable]) => `${nom}={${variable}}`), ...attributsReact(e).map(attributJsx)];
   // Phase 8 : au clic, aller à une autre page (un lien, lui, a déjà son adresse « #/… »).
-  if (e.navigation !== undefined && e.balise !== 'a') attributs.push(`onClick={() => naviguer(${chaineJs(e.navigation)})}`);
+  // Phase 18 : d'abord les ACTIONS (elles lisent l'état le plus récent : L.etatActuel()), puis la page.
+  const instructions = [
+    ...actionsJs(e.actions ?? [], 'L.etatActuel()'),
+    ...(e.navigation !== undefined && e.balise !== 'a' ? [`naviguer(${chaineJs(e.navigation)});`] : []),
+  ];
+  if (instructions.length === 1) attributs.push(`onClick={() => ${instructions[0]?.slice(0, -1)}}`);
+  else if (instructions.length > 1) attributs.push(`onClick={() => { ${instructions.join(' ')} }}`);
   const avecStyle = Object.keys(e.style).length > 0;
 
   // 1. Tentative sur une seule ligne.

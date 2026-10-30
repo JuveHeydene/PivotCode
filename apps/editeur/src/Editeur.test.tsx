@@ -245,7 +245,7 @@ describe('Persistance et historique', () => {
   });
 
   it('un document corrompu dans le stockage est ignoré au démarrage', () => {
-    monter({ versionMetamodele: 2, racineId: 'x', noeuds: { x: 'cassé' } });
+    monter({ versionMetamodele: 3, racineId: 'x', noeuds: { x: 'cassé' } });
     expect(Object.keys(jsonAffiche().noeuds)).toEqual(['n1', 'n2']); // une Application et sa page (phase 8)
   });
 
@@ -432,7 +432,7 @@ describe('Phase 4 — format d’échange imbriqué', () => {
     await utilisateur.click(screen.getByRole('button', { name: 'Modifier' }));
     const imbrique = {
       format: 'pivot-imbrique',
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racine: { composant: 'Conteneur', proprietes: {}, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'Collé' } }] },
     };
     fireEvent.change(screen.getByLabelText('Modèle pivot (JSON) en édition'), { target: { value: JSON.stringify(imbrique) } });
@@ -466,7 +466,7 @@ describe('Phase 4 — format d’échange imbriqué', () => {
 
 /** Une zone libre (z) avec un Bouton (b) en (16, 16) : le document de départ des tests de placement. */
 const documentLibre: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'z',
   noeuds: {
     z: { id: 'z', composant: 'ZoneLibre', proprietes: { hauteur: 400 }, parentId: null, enfants: ['b'] },
@@ -1119,3 +1119,57 @@ describe('Phase 16 — les formes', () => {
   });
 });
 
+
+describe('Phase 18 — la logique : variables, liaisons, actions', () => {
+  it('le site : « Compter » en aperçu change la variable, les liaisons suivent, une notification s’affiche', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    // En édition : les liaisons montrent les valeurs de DÉPART.
+    expect(elementCanevas('a-compter').textContent).toBe('Compter (0)');
+    expect(elementCanevas('a-compteur').textContent).toBe('Bonjour Awa, vous avez compté 0 fois.');
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    await utilisateur.click(elementCanevas('a-compter'));
+    await utilisateur.click(elementCanevas('a-compter'));
+    expect(elementCanevas('a-compter').textContent).toBe('Compter (2)');
+    expect(elementCanevas('a-compteur').textContent).toContain('compté 2 fois');
+    expect(screen.getAllByText('Merci Awa !')).toHaveLength(2);
+    // Revenir à l'édition, puis à l'aperçu : on repart des valeurs de départ.
+    await utilisateur.click(screen.getByRole('button', { name: '✎ Revenir à l’édition' }));
+    expect(elementCanevas('a-compter').textContent).toBe('Compter (0)');
+  });
+
+  it('« + Variable », puis un texte qui l’affiche et un bouton qui la change, sans écrire de syntaxe', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Variable' }));
+    const idVariable = Object.values(service.lireDocument().noeuds).find((n) => n.proprietes['nom'] === 'variable1')!.id;
+    await utilisateur.selectOptions(screen.getByLabelText('Type'), 'nombre');
+    await utilisateur.type(screen.getByLabelText('Valeur de départ'), '5');
+    expect(service.lireDocument().noeuds[idVariable]?.proprietes).toMatchObject({ type: 'nombre', valeur: '5' });
+    // Le texte de l'accueil : « Insérer une variable ».
+    await utilisateur.click(elementCanevas('a-texte'));
+    await utilisateur.selectOptions(screen.getByLabelText('Insérer une variable'), 'variable1');
+    expect(service.lireDocument().noeuds['a-texte']?.proprietes['contenu']).toBe('Couture, retouches et créations sur mesure. {{ variable1 }}');
+    expect(elementCanevas('a-texte').textContent).toBe('Couture, retouches et créations sur mesure. 5');
+    // Le bouton « Découvrir » : une action « Modifier une variable ».
+    await utilisateur.click(elementCanevas('a-bouton'));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ajouter une action' }));
+    await utilisateur.selectOptions(screen.getByLabelText('Variable de l’action 1'), 'variable1');
+    const valeur = screen.getByLabelText('Nouvelle valeur de l’action 1');
+    await utilisateur.clear(valeur);
+    await utilisateur.type(valeur, 'variable1 * 2');
+    expect(service.lireDocument().noeuds['a-bouton']?.proprietes['actions']).toBe('définir variable1 = variable1 * 2');
+  });
+
+  it('une expression fausse est refusée avec un message ; une variable utilisée ne se supprime pas', async () => {
+    const { utilisateur, service } = monter(JSON.parse(JSON.stringify(documentSite)));
+    await utilisateur.click(elementCanevas('a-texte'));
+    const zone = screen.getByLabelText(/^Contenu/);
+    await utilisateur.clear(zone);
+    await utilisateur.type(zone, '{{{{ age }}'); // (« {{ » tape une accolade avec user-event)
+    expect(screen.getByText(/la variable « age » n'existe pas/)).toBeTruthy();
+    // Le modèle garde le dernier état ACCEPTÉ : « {{ age } » (sans la seconde accolade) n'était que du texte.
+    expect(service.lireDocument().noeuds['a-texte']?.proprietes['contenu']).toBe('{{ age }');
+    // La variable « visites » est utilisée par le compteur : la supprimer est refusé, avec la raison.
+    const r = service.executer({ type: 'supprimer-noeud', id: 'v-visites' as never });
+    expect(r.succes ? '' : r.erreurs[0]?.message).toMatch(/« visites » est encore utilisée \(par a-compter, a-compteur\)/);
+  });
+});

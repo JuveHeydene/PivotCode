@@ -4,7 +4,7 @@
 import type { DocumentPivot } from '@plateforme/noyau';
 
 export const documentDemonstration: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'page',
   noeuds: {
     page: {
@@ -24,7 +24,7 @@ export const documentDemonstration: DocumentPivot = {
     piege: {
       id: 'piege',
       composant: 'Texte',
-      proprietes: { contenu: 'Texte <b>piège</b> {{ x }} {y} & "guillemets"', taille: 'petit', couleur: 'gris' },
+      proprietes: { contenu: 'Texte <b>piège</b> \\{{ x }} {y} & "guillemets"', taille: 'petit', couleur: 'gris' },
       parentId: 'page',
       enfants: [],
     },

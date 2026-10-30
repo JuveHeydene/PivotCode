@@ -741,6 +741,38 @@ try {
     await dansCanevas('v-formes').screenshot({ path: `${CAPTURES}/42-p16-formes.png` });
   });
 
+  // --- Phase 18 : la logique ---
+  await scenario('P18-1 Un compteur construit à la souris : variable, texte lié, bouton à actions, aperçu', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Variable' }).click();
+    await page.getByLabel(/^Nom/).fill('clics'); // libellé « Nom * » (obligatoire)
+    await page.getByLabel('Type').selectOption('nombre');
+    await page.getByLabel('Valeur de départ').fill('0');
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await page.getByRole('button', { name: '+ Texte', exact: true }).click();
+    await page.getByLabel(/^Contenu/).fill('Clics : ');
+    await page.getByLabel('Insérer une variable').selectOption('clics');
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
+    await page.getByLabel(/^Libellé/).fill('Cliquer');
+    await page.getByRole('button', { name: '+ Ajouter une action' }).click();
+    await page.getByLabel('Nouvelle valeur de l’action 1').fill('clics + 1');
+    await page.getByRole('button', { name: '+ Ajouter une action' }).click();
+    await page.getByLabel('Action 2', { exact: true }).selectOption('notifier');
+    await page.getByLabel('Message de l’action 2').fill('"Clic n° " + clics');
+    const doc = await json();
+    const bouton = Object.values(doc.noeuds).find((n) => n.composant === 'Bouton');
+    verifier(bouton.proprietes.actions === 'définir clics = clics + 1\nnotifier "Clic n° " + clics', `actions : ${JSON.stringify(bouton.proprietes.actions)}`);
+    const texte = Object.values(doc.noeuds).find((n) => n.composant === 'Texte');
+    verifier(texte.proprietes.contenu === 'Clics : {{ clics }}', `texte : ${texte.proprietes.contenu}`);
+    await capture('45-p18-actions');
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    for (let i = 0; i < 3; i++) await page.locator('.canevas').getByRole('button', { name: 'Cliquer' }).click();
+    verifier((await dansCanevas(texte.id).textContent()) === 'Clics : 3', 'le texte suit la variable');
+    await page.locator('.canevas .notification').filter({ hasText: 'Clic n° 3' }).waitFor();
+    await capture('46-p18-apercu');
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 
@@ -767,7 +799,7 @@ try {
       JSON.stringify(
         {
           format: 'pivot-imbrique',
-          versionMetamodele: 2,
+          versionMetamodele: 3,
           racine: {
             composant: 'Conteneur',
             proprietes: { direction: 'colonne', espacement: 12 },

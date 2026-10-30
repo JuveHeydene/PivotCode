@@ -21,7 +21,7 @@ export type Noeud = {
 
 export type DocumentPivot = { 
   /** Version de la forme du document : permettra les migrations futures. */
-  readonly versionMetamodele: 2; // phase 10 : version 2 (voir migration.ts)
+  readonly versionMetamodele: 3; // phase 10 : version 2 (voir migration.ts)
   readonly racineId: NoeudId;
   /** Table « à plat » identifiant → nœud (décision D8) : accès en O(1). */
   readonly noeuds: Readonly<Record<NoeudId, Noeud>>;

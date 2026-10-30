@@ -20,6 +20,10 @@ export type CodeErreur =
   | 'RACINE_NON_PERMISE'
   | 'REFERENCE_INVALIDE'
   | 'VALEUR_EN_DOUBLE'
+  // Phase 18 : la logique (R11)
+  | 'EXPRESSION_INVALIDE'
+  | 'VARIABLE_INCONNUE'
+  | 'VARIABLE_UTILISEE'
   // Commandes
   | 'NOEUD_INTROUVABLE'
   | 'SUPPRESSION_RACINE'

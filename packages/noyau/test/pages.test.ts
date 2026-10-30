@@ -15,7 +15,7 @@ beforeEach(() => {
 
 /** Une application : deux pages ; sur l'accueil, un bouton qui mène au contact. */
 const site: DocumentPivot = {
-  versionMetamodele: 2,
+  versionMetamodele: 3,
   racineId: 'app',
   noeuds: {
     app: { id: 'app', composant: 'Application', proprietes: { nom: 'Site' }, parentId: null, enfants: ['accueil', 'contact'] },
@@ -57,10 +57,10 @@ describe('règles d’imbrication (R3 bis, R6 bis)', () => {
   });
 
   it('une Page comme racine, une Page dans un Conteneur, un Texte dans une Application : refusés', () => {
-    const pageRacine = { versionMetamodele: 2, racineId: 'p', noeuds: { p: { id: 'p', composant: 'Page', proprietes: { titre: 'A', chemin: '/' }, parentId: null, enfants: [] } } };
+    const pageRacine = { versionMetamodele: 3, racineId: 'p', noeuds: { p: { id: 'p', composant: 'Page', proprietes: { titre: 'A', chemin: '/' }, parentId: null, enfants: [] } } };
     expect(codes(pageRacine)).toEqual(['RACINE_NON_PERMISE']);
     const pageDansConteneur = {
-      versionMetamodele: 2,
+      versionMetamodele: 3,
       racineId: 'c',
       noeuds: {
         c: { id: 'c', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['p'] },
@@ -121,7 +121,7 @@ describe('unicité (R10) et forme des chemins', () => {
 describe('requêtes sur les pages', () => {
   it('pagesDuDocument : les pages dans l’ordre ; aucune pour un document d’une seule page', () => {
     expect(pagesDuDocument(site).map((p) => p.id)).toEqual(['accueil', 'contact']);
-    const unePage = { versionMetamodele: 2 as const, racineId: 'c', noeuds: { c: { id: 'c', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: [] } } };
+    const unePage = { versionMetamodele: 3 as const, racineId: 'c', noeuds: { c: { id: 'c', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: [] } } };
     expect(pagesDuDocument(unePage)).toEqual([]);
   });
 

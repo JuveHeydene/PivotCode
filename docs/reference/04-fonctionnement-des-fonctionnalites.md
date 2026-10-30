@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 17**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 18**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -45,6 +45,7 @@
 | [F26](#f26--téléverser-et-cadrer-une-image) | Téléverser et cadrer une image *(phase 13)* | éditeur → modèle → code |
 | [F27](#f27--mettre-en-forme-le-texte) | Mettre en forme le texte *(phase 15)* | éditeur → modèle → code |
 | [F28](#f28--les-formes) | Les formes *(phase 16)* | éditeur → modèle → code |
+| [F29](#f29--la-logique--variables-liaisons-actions) | La logique : variables, liaisons, actions *(phase 18)* | éditeur → modèle → code |
 
 ---
 
@@ -791,3 +792,17 @@ Détails : [phase 15](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bila
 - éditeur : `ChoixForme` (aperçus découpés par le même dessin).
 
 Détails : [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md).
+
+---
+
+## F29 — La logique : variables, liaisons, actions
+
+**Ce que voit l'utilisateur** : « + Variable » (barre des pages) crée une variable (nom, type, valeur de départ). Un texte peut l'afficher (« Insérer une variable » → `{{ nom }}`). Un bouton a une section « Au clic » : une ligne par action (« Modifier une variable », « Afficher une notification »). En aperçu, les clics font évoluer l'état ; en édition, on voit les valeurs de départ.
+
+**Le code** :
+- noyau : `expressions.ts` (langage), `logique.ts` (variables, R11), validation et commandes ;
+- rendu-web : `texteLie` et `actions` dans la représentation intermédiaire ; `logique-js.ts` (traduction en JavaScript, aides communes) ;
+- générateurs : `src/logique.js`, `Notifications` ;
+- éditeur : `logique-canevas.ts` (interprète), `EditeursLogique.tsx`.
+
+Détails : [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md).

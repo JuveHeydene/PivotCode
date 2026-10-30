@@ -21,7 +21,8 @@ function aplatir(e: ElementWeb): ElementWeb[] {
 }
 
 describe('chaque composant du catalogue a une règle de rendu', () => {
-  it.each(catalogue.lister().map((d) => d.nom))('%s', (nom) => {
+  // Phase 18 : un composant NON VISUEL (Variable) n'a pas de rendu, par définition.
+  it.each(catalogue.lister().filter((d) => d.nonVisuel !== true).map((d) => d.nom))('%s', (nom) => {
     expect(aUneRegle(nom)).toBe(true);
     expect(decrire(nom)).not.toBeNull(); // avec les seules valeurs par défaut
   });
@@ -56,7 +57,7 @@ describe('conteneurs', () => {
     expect(decrire('Image').style['transform']).toBeUndefined();
     expect(decrire('Forme', { rotation: 30 }).style['transform']).toBe('rotate(30deg)'); // la rotation des formes (phase 16), devenue commune
     const sans = composantsDeBase.filter((d) => !d.proprietes.some((p) => p.nom === 'rotation')).map((d) => d.nom);
-    expect(sans.sort()).toEqual(['Application', 'Page']);
+    expect(sans.sort()).toEqual(['Application', 'Page', 'Variable']);
   });
 
   it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {

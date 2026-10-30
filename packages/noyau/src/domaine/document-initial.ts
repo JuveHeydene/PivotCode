@@ -21,7 +21,7 @@ export function creerDocumentInitial(catalogue: Catalogue, nouvelId: () => Noeud
   const id = nouvelId();
   const idPage = nouvelId();
   return {
-    versionMetamodele: 2,
+    versionMetamodele: 3,
     racineId: id,
     noeuds: {
       [id]: { id, composant: COMPOSANT_RACINE, proprietes: valeursParDefaut(application), parentId: null, enfants: [idPage] },

@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 17**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 18**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.
@@ -135,6 +135,7 @@ Un métamodèle, ce n'est pas seulement une structure : ce sont aussi des **cont
 | R3 bis, R6 bis *(phase 8)* | Règles d'imbrication : composant permis à la racine ; enfant permis par le parent | **Ontologique et relationnelle** | `parent.def.enfantsPermis->includes(self.composant)` |
 | R9 *(phase 8)* | Une référence désigne un nœud existant du composant cible | **Référentielle** | `self.versPage <> '' implies Noeud.allInstances()->exists(n \| n.id = self.versPage and n.composant = 'Page')` |
 | R10 *(phase 8)* | Valeur unique parmi les nœuds du même composant (chemin d'une page) | **Globale** | `Page.allInstances()->isUnique(chemin)` |
+| R11 *(phase 18)* | Chaque liaison et chaque action s'analyse et ne cite que des variables existantes ; une variable a un nom non réservé et une valeur conforme à son type | **Globale** | `self.expressions()->forAll(e \| e.variables()->forAll(v \| Variable.allInstances()->exists(nom = v)))` |
 | R5 bis *(phase 5)* | Une propriété peut aussi être **attachée par le parent** (x, y dans une Zone libre) ; ailleurs : `PROPRIETE_ATTACHEE_HORS_CONTEXTE` | **Ontologique et contextuelle** (dépend du parent) | `self.proprietes->keys()->forAll(k \| def.proprietes->exists(nom = k) or parent.def.proprietesEnfants->exists(nom = k))` |
 | R6 | Un composant sans enfants n'a pas d'enfants | **Ontologique** | `not def.accepteEnfants implies self.enfants->isEmpty()` |
 | R7 | Chaque enfant existe et pointe vers son parent | Structurelle (cohérence de la double liaison) | `self.enfants->forAll(e \| e.parentId = self.id)` |
@@ -255,6 +256,14 @@ Une **page** est un nœud : la racine **Application** contient des **Pages** (m�
 Supprimer une page **vide** les références vers elle (`ON DELETE SET NULL`). JSON Schema : le motif est exprimable ; l'imbrication l'est **en imbriqué seulement** ; la référence et l'unicité ne le sont dans **aucun** format. Théorie : [phase 8 › 03](../08-phase-8-pages-et-navigation/03-theorie-imbrication-references-unicite.md).
 
 ---
+
+## 7 septies. Version 3 : la logique *(phase 18)*
+
+- **Variable** : un nœud **non visuel** (`nonVisuel`) de l'Application : `nom` (unique), `type` (texte, nombre, booléen, liste), `valeur` de départ.
+- **Liaisons** : une propriété texte `liaison: true` peut contenir `{{ expression }}` ; `\{{` affiche « {{ ».
+- **Actions** : `presentation: 'actions'` (Bouton) : une ligne par action, `définir x = …`, `notifier …`.
+- **Langage d'expressions** : analysé et validé par le noyau (R11), interprété par l'éditeur, traduit en JavaScript par les générateurs.
+- **`versionMetamodele: 3`** : la migration v2 → v3 échappe les « {{ » des anciens textes. Détails : [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md).
 
 ## 7 sexies. Version 2 : propriétés communes, type couleur, migration *(phase 10)*
 

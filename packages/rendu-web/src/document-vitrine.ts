@@ -16,7 +16,7 @@ function construire(racine: Description): DocumentPivot {
     noeuds[id] = { id, composant, proprietes, parentId, enfants: enfants.map((e) => e[0]) };
     for (const e of enfants) pile.push([e, id]);
   }
-  return { versionMetamodele: 2, racineId: racine[0], noeuds };
+  return { versionMetamodele: 3, racineId: racine[0], noeuds };
 }
 
 export const documentVitrine: DocumentPivot = construire([

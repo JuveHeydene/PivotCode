@@ -67,7 +67,13 @@ function traduire(
 ): NoeudWeb {
   const noeud = trouverNoeud(document, id);
   if (noeud === undefined) throw new ErreurRendu(`Le nœud « ${id} » n'existe pas.`);
-  const enfants = noeud.enfants.map((enfantId) => traduire(document, enfantId, catalogue, options, noeud.composant, contexte));
+  // Phase 18 : un enfant NON VISUEL (une Variable) n'a rien à afficher.
+  const enfants = noeud.enfants
+    .filter((enfantId) => {
+      const enfant = trouverNoeud(document, enfantId);
+      return enfant === undefined || catalogue.trouver(enfant.composant)?.nonVisuel !== true;
+    })
+    .map((enfantId) => traduire(document, enfantId, catalogue, options, noeud.composant, contexte));
   // Le parent est transmis : c'est lui qui place l'enfant (Zone libre, phase 5).
   const element = decrireNoeud(noeud, catalogue, composantParent, contexte);
   if (element !== null) return { ...element, id, composant: noeud.composant, enfants };

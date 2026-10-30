@@ -12,7 +12,7 @@
   "additionalProperties": false,
   "properties": {
     "versionMetamodele": {
-      "const": 2
+      "const": 3
     },
     "racineId": {
       "type": "string",
@@ -60,6 +60,7 @@
             "Separateur",
             "BarreProgression",
             "Application",
+            "Variable",
             "Page"
           ]
         }
@@ -363,6 +364,18 @@
           },
           "then": {
             "$ref": "#/$defs/Application"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Variable"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Variable"
           }
         },
         {
@@ -2460,6 +2473,11 @@
               "title": "Libellé",
               "default": "Bouton"
             },
+            "actions": {
+              "type": "string",
+              "title": "Au clic",
+              "default": ""
+            },
             "variante": {
               "type": "string",
               "enum": [
@@ -4402,6 +4420,85 @@
               "pattern": "^#[0-9a-fA-F]{6}$",
               "title": "Blanc",
               "default": "#ffffff"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Variable": {
+      "type": "object",
+      "title": "Variable",
+      "description": "Un nœud de type Variable.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Variable"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Variable n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nom"
+          ],
+          "properties": {
+            "nom": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "title": "Nom",
+              "default": "variable"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "texte",
+                "nombre",
+                "booléen",
+                "liste"
+              ],
+              "title": "Type",
+              "default": "texte"
+            },
+            "valeur": {
+              "type": "string",
+              "title": "Valeur de départ",
+              "default": ""
             },
             "x": {
               "type": "number",

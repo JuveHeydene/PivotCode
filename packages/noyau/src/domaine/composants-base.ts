@@ -336,7 +336,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     accepteEnfants: false,
     proprietes: [
       // Phase 15 : des passages mis en forme dans le texte (**gras**, *italique*…).
-      { nom: 'contenu', libelle: 'Contenu', type: 'texte', multiligne: true, presentation: 'texte-riche', defaut: 'Nouveau texte', obligatoire: true },
+      { nom: 'contenu', libelle: 'Contenu', type: 'texte', multiligne: true, presentation: 'texte-riche', defaut: 'Nouveau texte', obligatoire: true, liaison: true },
       {
         nom: 'taille',
         libelle: 'Taille',
@@ -356,7 +356,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'typographie',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'contenu', libelle: 'Contenu', type: 'texte', defaut: 'Nouveau titre', obligatoire: true },
+      { nom: 'contenu', libelle: 'Contenu', type: 'texte', defaut: 'Nouveau titre', obligatoire: true, liaison: true },
       {
         nom: 'niveau',
         libelle: 'Niveau (1 = le plus important)',
@@ -376,7 +376,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'typographie',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'texte', libelle: 'Texte du lien', type: 'texte', defaut: 'Nouveau lien', obligatoire: true },
+      { nom: 'texte', libelle: 'Texte du lien', type: 'texte', defaut: 'Nouveau lien', obligatoire: true, liaison: true },
       { nom: 'adresse', libelle: 'Adresse (URL)', type: 'texte', defaut: 'https://example.com', obligatoire: true },
       { nom: 'nouvelOnglet', libelle: 'Ouvrir dans un nouvel onglet', type: 'booleen', defaut: false, obligatoire: false },
       couleur('primaire'),
@@ -472,7 +472,9 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'actions',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'libelle', libelle: 'Libellé', type: 'texte', defaut: 'Bouton', obligatoire: true },
+      { nom: 'libelle', libelle: 'Libellé', type: 'texte', defaut: 'Bouton', obligatoire: true, liaison: true },
+      // Phase 18 : ce que fait le bouton AU CLIC, une action par ligne (avant d'aller à une page).
+      { nom: 'actions', libelle: 'Au clic', type: 'texte', multiligne: true, presentation: 'actions', defaut: '', obligatoire: false },
       {
         nom: 'variante',
         libelle: 'Variante',
@@ -584,7 +586,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'donnees',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'texte', libelle: 'Texte', type: 'texte', defaut: 'Nouveau', obligatoire: true },
+      { nom: 'texte', libelle: 'Texte', type: 'texte', defaut: 'Nouveau', obligatoire: true, liaison: true },
       couleur('primaire'),
       {
         nom: 'variante',
@@ -619,7 +621,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     accepteEnfants: false,
     proprietes: [
       { nom: 'forme', libelle: 'Forme', type: 'choix', choix: NOMS_FORMES, presentation: 'formes', defaut: 'rectangle arrondi', obligatoire: false },
-      { nom: 'texte', libelle: 'Texte dans la forme', type: 'texte', defaut: '', obligatoire: false },
+      { nom: 'texte', libelle: 'Texte dans la forme', type: 'texte', defaut: '', obligatoire: false, liaison: true },
       { ...couleur('primaire'), libelle: 'Couleur de remplissage' },
       {
         nom: 'remplissage',
@@ -686,8 +688,24 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'application',
     accepteEnfants: true,
     proprietes: [{ nom: 'nom', libelle: 'Nom de l’application', type: 'texte', defaut: 'Mon application', obligatoire: true }, ...theme],
-    enfantsPermis: ['Page'], // une application ne contient QUE des pages
+    // Phase 8 : des pages ; phase 18 : des variables (l'état de l'application, partagé par ses pages).
+    enfantsPermis: ['Page', 'Variable'],
     parentsPermis: [], // racine seulement
+  },
+  {
+    // Phase 18 : une VARIABLE de l'application (son état). Un nœud, comme une page :
+    // pas de nouvelle forme de document, et l'unicité du nom est la règle R10.
+    nom: 'Variable',
+    libelle: 'Variable',
+    categorie: 'application',
+    accepteEnfants: false,
+    nonVisuel: true,
+    parentsPermis: ['Application'],
+    proprietes: [
+      { nom: 'nom', libelle: 'Nom', type: 'texte', motif: '^[A-Za-z_][A-Za-z0-9_]*$', unique: true, defaut: 'variable', obligatoire: true },
+      { nom: 'type', libelle: 'Type', type: 'choix', choix: ['texte', 'nombre', 'booléen', 'liste'], defaut: 'texte', obligatoire: false },
+      { nom: 'valeur', libelle: 'Valeur de départ', type: 'texte', multiligne: true, defaut: '', obligatoire: false },
+    ],
   },
   {
     nom: 'Page',
@@ -787,5 +805,5 @@ const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: num
 
 /** Le catalogue de base : chaque composant visible reçoit les propriétés communes. */
 export const composantsDeBase: readonly DefinitionComposant[] = definitionsPropres.map((d) =>
-  d.nom === 'Application' ? d : { ...d, proprietes: [...d.proprietes, ...typographieDe(d.nom), ...communes(DEFAUTS_COMMUNS[d.nom])] },
+  d.nom === 'Application' || d.nonVisuel === true ? d : { ...d, proprietes: [...d.proprietes, ...typographieDe(d.nom), ...communes(DEFAUTS_COMMUNS[d.nom])] },
 );

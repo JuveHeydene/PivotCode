@@ -7,6 +7,7 @@
 // leur vérification lit le parent : c'est une contrainte RÉFÉRENTIELLE.
 
 import type { Catalogue } from './composant';
+import { verifierLogique } from './logique';
 import { enfantPermis, racinePermise, verifierValeur } from './composant';
 import type { ErreurModele } from './erreur';
 import { erreur } from './erreur';
@@ -238,6 +239,10 @@ export function validerDocument(candidat: unknown, catalogue: Catalogue): Erreur
     }
   }
 
+  // R11 (phase 18) : la logique (liaisons, actions, variables). Seulement sur un document
+  // de forme correcte : elle lit les nœuds comme un DocumentPivot.
+  if (erreurs.length === 0) erreurs.push(...verifierLogique(candidat as DocumentPivot, catalogue));
+
   return erreurs;
 }
 
@@ -263,5 +268,5 @@ export function copierDocumentValide(candidat: unknown): DocumentPivot {
       },
     ]),
   );
-  return { versionMetamodele: 2, racineId: source.racineId, noeuds };
+  return { versionMetamodele: 3, racineId: source.racineId, noeuds };
 }

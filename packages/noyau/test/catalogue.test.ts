@@ -15,7 +15,7 @@ describe('Catalogue', () => {
     expect(catalogue.trouver('toString')).toBeUndefined();
   });
 
-  it('liste les 26 composants dans l’ordre de déclaration, rangés par rubrique', () => {
+  it('liste les 27 composants dans l’ordre de déclaration, rangés par rubrique', () => {
     expect(catalogue.lister().map((d) => d.nom)).toEqual([
       'Conteneur', 'ZoneLibre', 'Grille', 'Section', 'Espace',
       'Texte', 'Titre', 'Lien',
@@ -24,7 +24,7 @@ describe('Catalogue', () => {
       'Image', 'Liste', 'Tableau', 'Carte', 'Badge', 'Avatar',
       'Forme',
       'Separateur', 'BarreProgression',
-      'Application', 'Page',
+      'Application', 'Variable', 'Page',
     ]);
     const rubriques = [...new Set(catalogue.lister().map((d) => d.categorie))];
     expect(rubriques).toEqual(['conteneurs', 'typographie', 'formulaires', 'actions', 'donnees', 'formes', 'structure', 'application']);

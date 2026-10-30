@@ -11,9 +11,11 @@ type Props = {
   onAjouter: () => void;
   /** Phase 9 : sélectionner l'application (son nom et son thème). */
   onTheme: () => void;
+  /** Phase 18 : ajouter une variable à l'application. */
+  onAjouterVariable?: () => void;
 };
 
-export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme }: Props) {
+export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme, onAjouterVariable }: Props) {
   return (
     <div className="barre-pages" role="tablist" aria-label="Pages de l’application">
       {pages.map((page) => (
@@ -36,6 +38,11 @@ export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme 
       <button type="button" className="bouton-theme" onClick={onTheme} title="Le nom de l’application et ses couleurs (thème)">
         🎨 Thème
       </button>
+      {onAjouterVariable !== undefined && (
+        <button type="button" className="ajout-variable" onClick={onAjouterVariable} title="Ajouter une variable : une donnée de l’application, affichée par {{ nom }} et modifiée par les actions">
+          + Variable
+        </button>
+      )}
     </div>
   );
 }

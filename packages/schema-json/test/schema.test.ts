@@ -37,7 +37,7 @@ describe('documents valides', () => {
 
 describe('violations que le schéma SAIT exprimer : refusées par les deux', () => {
   it.each<[string, (d: Doc) => void]>([
-    ['autre version du métamodèle', (d) => { d.versionMetamodele = 3; }],
+    ['autre version du métamodèle', (d) => { d.versionMetamodele = 4; }],
     ['composant inconnu', (d) => { d.noeuds['titre']!['composant'] = 'Carrousel'; }],
     ['propriété obligatoire absente', (d) => { delete d.noeuds['titre']!.proprietes['contenu']; }],
     ['propriété inconnue', (d) => { d.noeuds['titre']!.proprietes['clignotement'] = true; }],
@@ -81,7 +81,7 @@ describe('strict dans ce qu’on produit, tolérant dans ce qu’on accepte', ()
 
 describe('phase 5 : propriétés attachées dans le format À PLAT', () => {
   const zone = (enfantDansZone: boolean) => ({
-    versionMetamodele: 2,
+    versionMetamodele: 3,
     racineId: 'z',
     noeuds: {
       z: { id: 'z', composant: enfantDansZone ? 'ZoneLibre' : 'Conteneur', proprietes: {}, parentId: null, enfants: ['b'] },

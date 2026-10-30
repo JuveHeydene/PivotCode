@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 17**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 18**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -129,7 +129,7 @@
 | D121 | Propriétés communes : largeur, hauteur, fond | ✅ En vigueur | [phase 10 › 01](../10-phase-10-proprietes-communes/01-conception-et-decisions.md) |
 | D122 | Type couleur : palette ou #rrggbb | ✅ En vigueur | idem |
 | D123 | `styleCommun`, appliqué après la règle | ✅ En vigueur | idem |
-| D124 | Version 2 du métamodèle et migration v1 → v2 | ✅ En vigueur | idem |
+| D124 | Version 2 du métamodèle et migration v1 → v2 | 🔁 **Prolongée en phase 18 (D165)** : version 3, migrations enchaînées | idem |
 | D125 | Redimensionner tout élément | ✅ En vigueur | idem |
 | D126 | Panneau : groupes et champ couleur | ✅ En vigueur | idem |
 | D127 | Code généré : un fichier par page ; App = table des routes ; `navigation.js` | ✅ En vigueur | [phase 11](../11-phase-11-un-fichier-par-page/00-objectifs-et-bilan.md) |
@@ -167,3 +167,12 @@
 | D159 | Rotation commune à tout élément (sauf la page) | ✅ En vigueur | [phase 17](../17-phase-17-rotation/00-objectifs-et-bilan.md) |
 | D160 | Poignée de rotation : Maj par 15°, une commande, cadre tourné | ✅ En vigueur | idem |
 | D161 | Redimensionner un élément tourné : axes de l'élément, position compensée | ✅ En vigueur | idem |
+| D162 | La logique avant les plugins ; l'IA après les API, modèles à choisir ensemble | ✅ En vigueur | [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md) |
+| D163 | Une variable est un nœud non visuel de l'application | ✅ En vigueur | idem |
+| D164 | Un langage d'expressions propre et sûr (sans `eval`) | ✅ En vigueur | idem |
+| D165 | Liaisons `{{ … }}` ; version 3 et migration | ✅ En vigueur | idem |
+| D166 | Actions : une par ligne, éditées sans syntaxe | ✅ En vigueur | idem |
+| D167 | R11 ; une variable utilisée ne se supprime pas (RESTRICT) | ✅ En vigueur | idem |
+| D168 | Code généré : magasin d'état sans bibliothèque, aides communes, équivalence testée | ✅ En vigueur | idem |
+| D169 | Notifications | ✅ En vigueur | idem |
+| D170 | Canevas : valeurs de départ en édition, état vivant en aperçu | ✅ En vigueur | idem |

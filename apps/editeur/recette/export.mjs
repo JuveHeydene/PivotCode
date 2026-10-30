@@ -158,6 +158,9 @@ try {
       racine: 'p-accueil',
       captures: ['30-p8-site-canevas', null, '31-p8-site-react', '32-p8-site-vue'],
       ports: [4179, 4180],
+      // Phase 18 : la LOGIQUE : deux clics sur « Compter » ; la page doit être identique
+      // ensuite (liaisons à jour) et la notification doit s'afficher.
+      clics: { nom: /^Compter/, fois: 2, apres: 'Compter (2)', notification: 'Merci Awa !' },
       parcours: [
         { role: 'button', nom: 'Découvrir nos services', racine: 'p-services', chemin: '/services' },
         { role: 'link', nom: 'Contact', racine: 'p-contact', chemin: '/contact' },
@@ -201,6 +204,16 @@ try {
   await racineCanevas.screenshot({ path: `${CAPTURES}/${doc.captures[0]}.png` });
   if (doc.captures[1] !== null) await page.screenshot({ path: `${CAPTURES}/${doc.captures[1]}.png` });
   ok(`[${doc.nom}] Canevas en aperçu : ${compter(reference)} éléments relevés`);
+  // Phase 18 : des clics qui CHANGENT L'ÉTAT, dans le canevas (aperçu) : la référence après les clics.
+  let referenceApresClics = null;
+  if (doc.clics !== undefined) {
+    for (let i = 0; i < doc.clics.fois; i++) await page.locator('.canevas').getByRole('button', { name: doc.clics.nom }).click();
+    await page.locator('.canevas').getByRole('button', { name: doc.clics.apres }).waitFor();
+    referenceApresClics = await racineCanevas.evaluate(signature, PROPRIETES);
+    const vue = await page.locator('.canevas .notification').filter({ hasText: doc.clics.notification }).count();
+    if (vue > 0) ok(`[${doc.nom}] Canevas : ${doc.clics.fois} clics → « ${doc.clics.apres} », notification « ${doc.clics.notification} »`);
+    else ko(`[${doc.nom}] Canevas : notification`, 'absente');
+  }
   // Phase 8 : les pages atteintes en cliquant dans le CANEVAS (aperçu), puis retour à l'accueil.
   const parcours = doc.parcours ?? [];
   const references = [];
@@ -272,6 +285,16 @@ try {
     const ecarts = comparer(reference, obtenu);
     if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 5} critères`);
     else ko(`[${doc.nom}] ${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
+    // Phase 18 : les mêmes clics dans l'application GÉNÉRÉE, puis la même page et la même notification.
+    if (doc.clics !== undefined) {
+      for (let i = 0; i < doc.clics.fois; i++) await pageProjet.getByRole('button', { name: doc.clics.nom }).click();
+      await pageProjet.getByRole('button', { name: doc.clics.apres }).waitFor();
+      const apres = await pageProjet.locator(cible.racine).first().evaluate(signature, PROPRIETES);
+      const ecartsClics = comparer(referenceApresClics, apres);
+      const notification = await pageProjet.locator('.notification').filter({ hasText: doc.clics.notification }).count();
+      if (ecartsClics.length === 0 && notification > 0) ok(`[${doc.nom}] ${cible.nom} : ${doc.clics.fois} clics → PARITÉ après les clics, notification « ${doc.clics.notification} »`);
+      else ko(`[${doc.nom}] ${cible.nom} : logique`, `${ecartsClics.length} écart(s), notification : ${notification}\n   ${ecartsClics.slice(0, 10).join('\n   ')}`);
+    }
     // Phase 8 : la même navigation dans l'application GÉNÉRÉE, page par page.
     for (const [i, etape] of parcours.entries()) {
       await pageProjet.getByRole(etape.role, { name: etape.nom, exact: true }).first().click();
