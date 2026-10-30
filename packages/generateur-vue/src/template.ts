@@ -11,9 +11,16 @@ const LARGEUR_MAX = 100;
 /**
  * Texte d'un élément Vue : échappement HTML (& < > ") et des accolades, pour qu'un
  * texte comme « {{ x }} » ne soit jamais lu comme une interpolation Vue.
+ * Phase 16 : un RETOUR À LA LIGNE (texte sur plusieurs lignes, phase 15) est écrit
+ * `{{ '\n' }}` : le compilateur de Vue fond les blancs du template en une espace
+ * (option `whitespace: 'condense'`), mais garde le texte d'une interpolation.
+ * Le contenu d'un <textarea>, lui, n'est pas condensé : il garde ses retours tels quels.
  */
-export function texteVue(texte: string): string {
-  return echapperHtml(texte).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;');
+export function texteVue(texte: string, balise?: string): string {
+  const lignes = balise === 'textarea' ? [texte] : texte.split('\n');
+  return lignes
+    .map((ligne) => echapperHtml(ligne).replace(/\{/g, '&#123;').replace(/\}/g, '&#125;'))
+    .join("{{ '\\n' }}");
 }
 
 function attributs(e: ElementWeb, enPlus: readonly string[] = []): string[] {
@@ -55,7 +62,7 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
     return ligne.length <= LARGEUR_MAX ? [ligne] : [...ouvranteLongue, `${ind}/>`];
   }
 
-  const texte = e.texte === undefined ? '' : texteVue(e.texte);
+  const texte = e.texte === undefined ? '' : texteVue(e.texte, e.balise);
   const fermeture = `</${e.balise}>`;
   const internes = (e.interne ?? []).map((i) => lignesElement(i, [], niveau + 1));
   const modele = enfantsModele.map((enfant) =>

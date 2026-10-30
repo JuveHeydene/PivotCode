@@ -51,6 +51,7 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Forme",
             "Separateur",
             "BarreProgression",
             "Application"
@@ -314,6 +315,18 @@
           "if": {
             "properties": {
               "composant": {
+                "const": "Forme"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Forme"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
                 "const": "Separateur"
               }
             }
@@ -377,6 +390,7 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Forme",
             "Separateur",
             "BarreProgression"
           ]
@@ -633,6 +647,18 @@
           },
           "then": {
             "$ref": "#/$defs/Avatar"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Forme"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Forme"
           }
         },
         {
@@ -3284,6 +3310,288 @@
         }
       }
     },
+    "Forme": {
+      "type": "object",
+      "title": "Forme",
+      "description": "Un nœud de type Forme.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Forme"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forme": {
+              "type": "string",
+              "enum": [
+                "rectangle",
+                "rectangle arrondi",
+                "cercle",
+                "demi-cercle",
+                "triangle",
+                "triangle rectangle",
+                "losange",
+                "trapèze",
+                "parallélogramme",
+                "pentagone",
+                "hexagone",
+                "octogone",
+                "étoile",
+                "étoile à 6 branches",
+                "croix",
+                "flèche droite",
+                "flèche gauche",
+                "flèche haut",
+                "flèche bas",
+                "chevron",
+                "bulle",
+                "cœur",
+                "cône",
+                "lune",
+                "goutte",
+                "éclair"
+              ],
+              "title": "Forme",
+              "default": "rectangle arrondi"
+            },
+            "texte": {
+              "type": "string",
+              "title": "Texte dans la forme",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de remplissage",
+              "default": "primaire"
+            },
+            "remplissage": {
+              "type": "string",
+              "enum": [
+                "uni",
+                "dégradé linéaire",
+                "dégradé radial",
+                "dégradé conique"
+              ],
+              "title": "Remplissage",
+              "default": "uni"
+            },
+            "couleur2": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Seconde couleur (dégradé)",
+              "default": "secondaire"
+            },
+            "angleDegrade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360,
+              "title": "Angle du dégradé (°)",
+              "default": 135
+            },
+            "contour": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20,
+              "title": "Contour (px)",
+              "default": 0
+            },
+            "couleurContour": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du contour",
+              "default": "neutre"
+            },
+            "ombre": {
+              "type": "boolean",
+              "title": "Ombre portée",
+              "default": false
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "opacite": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Opacité (%)",
+              "default": 100
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 120
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 120
+            }
+          }
+        }
+      }
+    },
     "Separateur": {
       "type": "object",
       "title": "Séparateur",
@@ -3681,6 +3989,7 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Forme",
             "Separateur",
             "BarreProgression"
           ]
@@ -3937,6 +4246,18 @@
           },
           "then": {
             "$ref": "#/$defs/Avatar_dans_ZoneLibre"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Forme"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Forme_dans_ZoneLibre"
           }
         },
         {
@@ -6882,6 +7203,302 @@
         }
       }
     },
+    "Forme_dans_ZoneLibre": {
+      "type": "object",
+      "title": "Forme",
+      "description": "Un nœud de type Forme.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Forme"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forme": {
+              "type": "string",
+              "enum": [
+                "rectangle",
+                "rectangle arrondi",
+                "cercle",
+                "demi-cercle",
+                "triangle",
+                "triangle rectangle",
+                "losange",
+                "trapèze",
+                "parallélogramme",
+                "pentagone",
+                "hexagone",
+                "octogone",
+                "étoile",
+                "étoile à 6 branches",
+                "croix",
+                "flèche droite",
+                "flèche gauche",
+                "flèche haut",
+                "flèche bas",
+                "chevron",
+                "bulle",
+                "cœur",
+                "cône",
+                "lune",
+                "goutte",
+                "éclair"
+              ],
+              "title": "Forme",
+              "default": "rectangle arrondi"
+            },
+            "texte": {
+              "type": "string",
+              "title": "Texte dans la forme",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de remplissage",
+              "default": "primaire"
+            },
+            "remplissage": {
+              "type": "string",
+              "enum": [
+                "uni",
+                "dégradé linéaire",
+                "dégradé radial",
+                "dégradé conique"
+              ],
+              "title": "Remplissage",
+              "default": "uni"
+            },
+            "couleur2": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Seconde couleur (dégradé)",
+              "default": "secondaire"
+            },
+            "angleDegrade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360,
+              "title": "Angle du dégradé (°)",
+              "default": 135
+            },
+            "contour": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20,
+              "title": "Contour (px)",
+              "default": 0
+            },
+            "couleurContour": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du contour",
+              "default": "neutre"
+            },
+            "ombre": {
+              "type": "boolean",
+              "title": "Ombre portée",
+              "default": false
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "opacite": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Opacité (%)",
+              "default": 100
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 120
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 120
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
     "Separateur_dans_ZoneLibre": {
       "type": "object",
       "title": "Séparateur",
@@ -7164,6 +7781,7 @@
             "Carte",
             "Badge",
             "Avatar",
+            "Forme",
             "Separateur",
             "BarreProgression"
           ]
@@ -7420,6 +8038,18 @@
           },
           "then": {
             "$ref": "#/$defs/Avatar_dans_Page"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Forme"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Forme_dans_Page"
           }
         },
         {
@@ -10346,6 +10976,302 @@
               ],
               "title": "Couleur de fond",
               "default": "aucun"
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
+    "Forme_dans_Page": {
+      "type": "object",
+      "title": "Forme",
+      "description": "Un nœud de type Forme.",
+      "required": [
+        "composant",
+        "proprietes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Facultatif. S’il est absent, il est fabriqué à l’import. Doit être unique dans le document."
+        },
+        "composant": {
+          "const": "Forme"
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forme": {
+              "type": "string",
+              "enum": [
+                "rectangle",
+                "rectangle arrondi",
+                "cercle",
+                "demi-cercle",
+                "triangle",
+                "triangle rectangle",
+                "losange",
+                "trapèze",
+                "parallélogramme",
+                "pentagone",
+                "hexagone",
+                "octogone",
+                "étoile",
+                "étoile à 6 branches",
+                "croix",
+                "flèche droite",
+                "flèche gauche",
+                "flèche haut",
+                "flèche bas",
+                "chevron",
+                "bulle",
+                "cœur",
+                "cône",
+                "lune",
+                "goutte",
+                "éclair"
+              ],
+              "title": "Forme",
+              "default": "rectangle arrondi"
+            },
+            "texte": {
+              "type": "string",
+              "title": "Texte dans la forme",
+              "default": ""
+            },
+            "couleur": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur de remplissage",
+              "default": "primaire"
+            },
+            "remplissage": {
+              "type": "string",
+              "enum": [
+                "uni",
+                "dégradé linéaire",
+                "dégradé radial",
+                "dégradé conique"
+              ],
+              "title": "Remplissage",
+              "default": "uni"
+            },
+            "couleur2": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Seconde couleur (dégradé)",
+              "default": "secondaire"
+            },
+            "angleDegrade": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360,
+              "title": "Angle du dégradé (°)",
+              "default": 135
+            },
+            "contour": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 20,
+              "title": "Contour (px)",
+              "default": 0
+            },
+            "couleurContour": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du contour",
+              "default": "neutre"
+            },
+            "ombre": {
+              "type": "boolean",
+              "title": "Ombre portée",
+              "default": false
+            },
+            "rotation": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180,
+              "title": "Rotation (°)",
+              "default": 0
+            },
+            "opacite": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Opacité (%)",
+              "default": 100
+            },
+            "marge": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Marge externe (px)",
+              "default": 0
+            },
+            "gras": {
+              "type": "boolean",
+              "title": "Gras",
+              "default": false
+            },
+            "italique": {
+              "type": "boolean",
+              "title": "Italique",
+              "default": false
+            },
+            "souligne": {
+              "type": "boolean",
+              "title": "Souligné",
+              "default": false
+            },
+            "barre": {
+              "type": "boolean",
+              "title": "Barré",
+              "default": false
+            },
+            "police": {
+              "type": "string",
+              "enum": [
+                "défaut",
+                "Arial",
+                "Verdana",
+                "Trebuchet MS",
+                "Georgia",
+                "Times New Roman",
+                "Courier New",
+                "Monospace",
+                "Manuscrite"
+              ],
+              "title": "Police",
+              "default": "défaut"
+            },
+            "tailleTexte": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200,
+              "title": "Taille du texte (px)",
+              "default": 0
+            },
+            "couleurTexte": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "enum": [
+                    "aucun",
+                    "primaire",
+                    "secondaire",
+                    "succes",
+                    "danger",
+                    "neutre",
+                    "gris",
+                    "clair",
+                    "blanc"
+                  ]
+                },
+                {
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              ],
+              "title": "Couleur du texte",
+              "default": "aucun"
+            },
+            "interligne": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 400,
+              "title": "Interligne (%)",
+              "default": 0
+            },
+            "espacementLettres": {
+              "type": "number",
+              "minimum": -5,
+              "maximum": 40,
+              "title": "Espacement des lettres (px)",
+              "default": 0
+            },
+            "casse": {
+              "type": "string",
+              "enum": [
+                "normale",
+                "majuscules",
+                "minuscules",
+                "capitales initiales"
+              ],
+              "title": "Casse",
+              "default": "normale"
+            },
+            "largeur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Largeur (px)",
+              "default": 120
+            },
+            "hauteur": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Hauteur (px)",
+              "default": 120
             },
             "x": {
               "type": "number",

@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 16**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -44,6 +44,7 @@
 | [F25](#f25--panneaux-à-étirer-listes-doptions-et-tableaux) | Panneaux à étirer ; listes d'options et tableaux *(phase 12)* | éditeur → modèle |
 | [F26](#f26--téléverser-et-cadrer-une-image) | Téléverser et cadrer une image *(phase 13)* | éditeur → modèle → code |
 | [F27](#f27--mettre-en-forme-le-texte) | Mettre en forme le texte *(phase 15)* | éditeur → modèle → code |
+| [F28](#f28--les-formes) | Les formes *(phase 16)* | éditeur → modèle → code |
 
 ---
 
@@ -777,3 +778,16 @@ Détails : [phase 13](../13-phase-13-images/00-objectifs-et-bilan.md).
 - éditeur : `BarreMiseEnForme`, `ChampTexteRiche` ; `basculerMarque` (fonction pure) entoure ou libère la sélection.
 
 Détails : [phase 15](../15-phase-15-mise-en-forme-du-texte/00-objectifs-et-bilan.md).
+
+---
+
+## F28 — Les formes
+
+**Ce que voit l'utilisateur** : une rubrique « Formes » dans la palette (« + Forme », « + Cercle », « + Étoile »…). Dans le panneau, la forme se choisit sur une grille d'aperçus (26 formes) ; on règle le remplissage (uni, dégradé linéaire, radial, conique), le contour, l'ombre, la rotation, l'opacité et un texte centré.
+
+**Le code** :
+- noyau : composant `Forme`, `NOMS_FORMES`, variantes ; pas de « fond » commun ;
+- rendu-web : `DESSINS_FORMES` (un `clip-path` par forme, en pourcentages) ; la règle produit un cadre (contour en `drop-shadow`, rotation, opacité) et la forme découpée ;
+- éditeur : `ChoixForme` (aperçus découpés par le même dessin).
+
+Détails : [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md).

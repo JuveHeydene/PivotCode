@@ -6,6 +6,7 @@ import { NOMS_COULEURS } from '@plateforme/noyau';
 import { EditeurListe, EditeurTableau } from './EditeursDonnees';
 import { ChampImage, EditeurCadrage } from './EditeursImage';
 import { BarreMiseEnForme, ChampTexteRiche } from './EditeursTexte';
+import { ChoixForme } from './ChoixForme';
 import { versListe } from '../outils-donnees';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
@@ -218,6 +219,11 @@ function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) 
       );
       break;
     case 'choix':
+      // Phase 16 : un choix de FORMES se fait sur des aperçus, et non dans une liste de noms.
+      if (definition.presentation === 'formes') {
+        champ = <ChoixForme id={id} choix={definition.choix} valeur={typeof valeur === 'string' ? valeur : definition.defaut} onModifier={onModifier} />;
+        break;
+      }
       champ = (
         <select id={id} value={typeof valeur === 'string' ? valeur : definition.defaut} onChange={(e) => onModifier(e.target.value)}>
           {definition.choix.map((c) => (

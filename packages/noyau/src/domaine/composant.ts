@@ -69,6 +69,8 @@ export type DefinitionPropriete =
       readonly type: 'choix';
       readonly defaut: string;
       readonly choix: readonly string[];
+      /** Phase 16 : « formes » : le panneau montre un APERÇU de chaque choix (une grille de formes). */
+      readonly presentation?: 'formes';
     })
   /**
    * Phase 10 : une COULEUR : un nom de la palette (« primaire », qui suit le thème),
@@ -83,7 +85,7 @@ export type DefinitionPropriete =
   | (BasePropriete & { readonly type: 'reference'; readonly cible: string; readonly defaut: '' });
 
 /** Rubrique de la palette (phase 5). */
-export type Categorie = 'conteneurs' | 'typographie' | 'formulaires' | 'actions' | 'donnees' | 'structure' | 'application';
+export type Categorie = 'conteneurs' | 'typographie' | 'formulaires' | 'actions' | 'donnees' | 'formes' | 'structure' | 'application';
 
 /**
  * Une VARIANTE est une entrée de palette supplémentaire pour un même composant,

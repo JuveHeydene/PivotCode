@@ -99,6 +99,22 @@ export const documentVitrine: DocumentPivot = construire([
       ],
     ],
     ['v-tableau', 'Tableau', { entetes: 'Nom;Rôle;Ville', lignes: 'Awa;Développeuse;Dakar\nKoffi;Designer;Abidjan\nNadia;Cheffe de projet;Douala' }],
+    // Phase 16 : des formes, avec les quatre remplissages, un contour, une ombre, une rotation.
+    [
+      'v-formes',
+      'Grille',
+      { colonnes: 4, espacement: 16 },
+      [
+        ['v-f-cercle', 'Forme', { forme: 'cercle', largeur: 80, hauteur: 80, texte: 'A' }],
+        ['v-f-triangle', 'Forme', { forme: 'triangle', largeur: 90, hauteur: 80, couleur: 'succes', contour: 3, couleurContour: 'neutre' }],
+        ['v-f-trapeze', 'Forme', { forme: 'trapèze', largeur: 110, hauteur: 70, remplissage: 'dégradé linéaire', angleDegrade: 90 }],
+        ['v-f-etoile', 'Forme', { forme: 'étoile', largeur: 80, hauteur: 80, couleur: '#f5b301', ombre: true, rotation: 12 }],
+        ['v-f-cone', 'Forme', { forme: 'cône', largeur: 70, hauteur: 90, remplissage: 'dégradé radial', couleur: 'clair', couleur2: 'primaire' }],
+        ['v-f-conique', 'Forme', { forme: 'cercle', largeur: 80, hauteur: 80, remplissage: 'dégradé conique', angleDegrade: 0 }],
+        ['v-f-coeur', 'Forme', { forme: 'cœur', largeur: 80, hauteur: 72, couleur: 'danger', opacite: 85 }],
+        ['v-f-bulle', 'Forme', { forme: 'bulle', largeur: 130, hauteur: 70, texte: 'Bonjour !', couleur: 'clair', couleurTexte: 'neutre', contour: 2, couleurContour: 'gris' }],
+      ],
+    ],
     [
       'v-libre',
       'ZoneLibre',

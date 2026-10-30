@@ -6,7 +6,7 @@ export type { NoeudId, ValeurPropriete, Noeud, DocumentPivot } from './domaine/n
 export { estDansSousArbre, trouverNoeud } from './domaine/noeud';
 export type { TypePropriete, DefinitionPropriete, DefinitionComposant, Categorie, Variante, ProprieteTrouvee } from './domaine/composant';
 export { Catalogue, enfantPermis, racinePermise, MOTIF_COULEUR, NOMS_COULEURS } from './domaine/composant';
-export { composantsDeBase, COULEURS, ICONES, IMAGE_PAR_DEFAUT, PALETTE_PAR_DEFAUT, POLICES, proprieteDeTheme } from './domaine/composants-base';
+export { composantsDeBase, COULEURS, ICONES, IMAGE_PAR_DEFAUT, NOMS_FORMES, PALETTE_PAR_DEFAUT, POLICES, proprieteDeTheme } from './domaine/composants-base';
 export type { CodeErreur, ErreurModele } from './domaine/erreur';
 export { validerDocument } from './domaine/validation';
 export { COMPOSANT_RACINE, COMPOSANT_PAGE } from './domaine/document-initial';

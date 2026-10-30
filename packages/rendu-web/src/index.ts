@@ -13,6 +13,7 @@ export { documentDemonstration } from './document-demonstration';
 export { documentVitrine } from './document-vitrine';
 export { documentSite } from './document-site';
 export { decoderAdresseData, extraireImages } from './images';
+export { DESSINS_FORMES, dessinDeForme } from './formes';
 export { analyserTexteRiche, estTexteRiche, texteSansMarques } from './texte-riche';
 export type { Passage } from './texte-riche';
 export type { ImageExtraite, RegistreImages } from './images';

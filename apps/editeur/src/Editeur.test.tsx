@@ -483,13 +483,13 @@ function glisserA(element: Element, type: 'dragOver' | 'drop', x: number, y: num
 }
 
 describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
-  it('la palette est rangée en 6 rubriques et propose 25 entrées (23 composants + Ligne + Colonne)', () => {
+  it('la palette est rangée en 7 rubriques et propose 37 entrées (24 composants + Ligne + Colonne + 11 formes, phase 16)', () => {
     monter();
     const rubriques = screen.getAllByRole('group').filter((g) => g.closest('.palette'));
     expect(rubriques.map((g) => g.getAttribute('aria-label'))).toEqual([
-      'Conteneurs', 'Typographie', 'Formulaires', 'Actions', 'Affichage de données', 'Structure',
+      'Conteneurs', 'Typographie', 'Formulaires', 'Actions', 'Affichage de données', 'Formes', 'Structure',
     ]);
-    expect(rubriques.flatMap((g) => within(g).getAllByRole('button'))).toHaveLength(25);
+    expect(rubriques.flatMap((g) => within(g).getAllByRole('button'))).toHaveLength(37);
   });
 
   it('« + Ligne » ajoute un Conteneur DÉJÀ en ligne, en une seule étape (un seul Ctrl+Z)', async () => {
@@ -505,7 +505,7 @@ describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
     const boutons = within(document.querySelector('.palette') as HTMLElement).getAllByRole('button');
     for (const bouton of boutons) await utilisateur.click(bouton);
     // Les conteneurs reçoivent les ajouts suivants : on compte simplement les nœuds créés.
-    expect(Object.keys(jsonAffiche().noeuds)).toHaveLength(5 + 25);
+    expect(Object.keys(jsonAffiche().noeuds)).toHaveLength(5 + 37);
     expect(screen.queryByText(/Composant inconnu/)).toBeNull();
   });
 
@@ -527,11 +527,11 @@ describe('Phase 5 — palette par rubriques et nouveaux composants', () => {
     expect(fireEvent.click(lien)).toBe(false); // false = navigation empêchée (preventDefault)
   });
 
-  it('« Charger la vitrine » : les 23 composants, sans erreur, et l’export React fonctionne', async () => {
+  it('« Charger la vitrine » : les 24 composants, sans erreur, et l’export React fonctionne', async () => {
     const { utilisateur, telecharger } = monter();
     await utilisateur.click(screen.getByRole('button', { name: 'Charger la vitrine' }));
     const composants = new Set(Object.values(jsonAffiche().noeuds).map((n) => n.composant));
-    expect(composants.size).toBe(23);
+    expect(composants.size).toBe(24);
     expect(elementCanevas('v-tableau').querySelectorAll('tbody tr')).toHaveLength(3);
     expect(elementCanevas('v-liste').querySelectorAll(':scope > li')).toHaveLength(2);
     await utilisateur.click(screen.getByRole('button', { name: '⤓ Exporter React' }));
@@ -1065,3 +1065,31 @@ describe('Phase 15 — mise en forme du texte', () => {
     expect(screen.getByText('« Un mot important »')).toBeTruthy();
   });
 });
+
+describe('Phase 16 — les formes', () => {
+  it('« + Cercle », « + Étoile »… : une Forme déjà réglée ; on change de forme sur les aperçus', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Étoile' }));
+    const forme = () => service.lireDocument().noeuds['n1']!;
+    expect(forme()).toMatchObject({ composant: 'Forme', proprietes: { forme: 'étoile' } });
+    const choix = screen.getByRole('radiogroup', { name: 'Forme' });
+    expect(within(choix).getAllByRole('radio').length).toBeGreaterThanOrEqual(25);
+    expect(within(choix).getByRole('radio', { name: 'étoile' }).getAttribute('aria-checked')).toBe('true');
+    await utilisateur.click(within(choix).getByRole('radio', { name: 'trapèze' }));
+    expect(forme().proprietes['forme']).toBe('trapèze');
+    const dessin = (elementCanevas('n1').firstElementChild as HTMLElement).style.clipPath;
+    expect(dessin).toBe('polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%)');
+  });
+
+  it('remplissage conique, contour : visibles dans le canevas', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Disque conique' }));
+    expect((elementCanevas('n1').firstElementChild as HTMLElement).style.backgroundImage).toContain('conic-gradient');
+    const contour = screen.getByLabelText('Contour (px)');
+    await utilisateur.clear(contour);
+    await utilisateur.type(contour, '3');
+    expect(service.lireDocument().noeuds['n1']?.proprietes['contour']).toBe(3);
+    expect(elementCanevas('n1').style.filter).toContain('drop-shadow(3px 0 0');
+  });
+});
+

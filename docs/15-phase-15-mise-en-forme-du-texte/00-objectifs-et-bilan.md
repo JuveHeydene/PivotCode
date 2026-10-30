@@ -125,4 +125,4 @@ Captures :
 
 | Élément de la phase 15 | Révisé en | Lien |
 |---|---|---|
-| *(aucune révision pour l'instant)* | | |
+| **D153** : retours à la ligne gardés… sauf dans le code **Vue** (non vu : la parité normalisait le texte) | Phase 16 (**D158**) : `{{ '\n' }}` dans le template Vue ; la parité compte les lignes affichées | [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md) |

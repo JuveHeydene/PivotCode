@@ -1,7 +1,7 @@
 # Visite guidée du code actuel
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 16**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 10](../01-phase-1-modele-pivot-et-editeur/10-visite-guidee-du-code.md), [phase 2 › 09](../02-phase-2-generateurs-react-vue/09-visite-guidee-du-code.md), [phase 3 › 09](../03-phase-3-deplacement-et-json-schema/09-visite-guidee-du-code.md) ; comparer montre l'évolution.
 
 > Lis ce document **avec le code ouvert à côté**. Les chemins sont relatifs à la racine du dépôt.
@@ -141,6 +141,7 @@ Ces paquets sont des **fonctions pures**, compilées sans les types du navigateu
 | `src/composants/EditeursImage.tsx` *(phase 13)* | `ChampImage` (téléverser, lâcher, adresse) ; `EditeurCadrage` (point visible, zoom ; une commande par geste) | Interface pilotée par les métadonnées |
 | `src/outils-texte.ts` *(phase 15)* | `basculerMarque` : mettre en forme (ou libérer) la sélection d'un texte riche ; `MARQUES` | Noyau fonctionnel |
 | `src/composants/EditeursTexte.tsx` *(phase 15)* | `BarreMiseEnForme` (G I S ab de l'élément) ; `ChampTexteRiche` (barre et raccourcis sur la sélection) | Interface pilotée par les métadonnées |
+| `src/composants/ChoixForme.tsx` *(phase 16)* | Grille de boutons radio, chacun découpé par `dessinDeForme` (rendu-web) | Interface pilotée par les métadonnées |
 | `src/composants/VueModelePivot.tsx` | État `lecture` / `édition` (union discriminée) ; présentation « À plat / Imbriqué » et ⤓ *(phase 4)* ; `JSON.parse` dans un `try/catch` ; un document imbriqué est d'abord converti par `depuisImbrique` ; commande `remplacer-document` ; liste des erreurs avec lien « voir » | — |
 | `src/editeur.css` | Grille à 3 colonnes ; repères d'édition du canevas (dont `apercu-conteneur`, `apercu-libre`, `.interne`, repère de dépôt libre) ; palette par rubriques ; **aucune** règle de l'éditeur n'atteint le contenu du canevas (D48, D95) | — |
 | `recette/recette.mjs` | Recette Chrome : phases 1, 3, 4 et 5 (26 scénarios, dont la zone libre à la souris : voir [phase 5 › 08](../05-phase-5-composants-et-zone-libre/08-tests-et-recette.md)) | — |

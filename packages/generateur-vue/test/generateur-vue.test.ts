@@ -217,3 +217,12 @@ describe('phase 15 : texte riche', () => {
     expect(app).not.toContain('**');
   });
 });
+
+describe('phase 16 : un texte sur plusieurs lignes garde ses retours à la ligne en Vue', () => {
+  it('« {{ \'\\n\' }} » entre les lignes (Vue condenserait le retour en espace) ; pas dans un textarea', () => {
+    expect(texteVue('Ligne 1\nLigne 2')).toBe("Ligne 1{{ '\\n' }}Ligne 2");
+    expect(texteVue('a\nb', 'textarea')).toBe('a\nb');
+    expect(texteVue('{x}<y>')).toBe('&#123;x&#125;&lt;y&gt;');
+  });
+});
+

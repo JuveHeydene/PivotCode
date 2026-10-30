@@ -948,3 +948,31 @@ code {
   width: 100%;
   resize: vertical;
 }
+
+/* ---------- Phase 16 : choisir une forme sur son aperçu ---------- */
+.choix-forme {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.choix-forme-bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 4px;
+}
+
+.choix-forme-bouton[aria-checked='true'] {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+}
+
+.choix-forme-dessin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+}

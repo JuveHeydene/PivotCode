@@ -34,6 +34,8 @@ const PROPRIETES = [
   'objectPosition', 'transform', 'overflowX', 'overflowY',
   // Phase 15 : la mise en forme du texte.
   'fontStyle', 'letterSpacing', 'textTransform', 'whiteSpace',
+  // Phase 16 : les formes (découpe, dégradés, contour et ombre).
+  'clipPath', 'backgroundImage', 'filter',
 ];
 
 /** Signature d'un sous-arbre DOM : exécutée DANS la page. */
@@ -55,6 +57,9 @@ function signature(racine, proprietes) {
     return {
       balise: el.tagName.toLowerCase(),
       texte,
+      // Phase 16 : les retours à la ligne AFFICHÉS (innerText suit le rendu, white-space compris).
+      // Le texte ci-dessus est normalisé : sans ce critère, un retour perdu passait inaperçu.
+      lignes: texte === '' ? 0 : el.innerText.split('\n').length,
       etat,
       desactive: el.hasAttribute('disabled'),
       styles: Object.fromEntries(proprietes.map((p) => [p, style[p]])),
@@ -92,7 +97,7 @@ async function photo(page) {
 /** Liste des différences entre deux signatures (chemin → attendu / obtenu). */
 function comparer(a, b, chemin = 'racine') {
   const ecarts = [];
-  for (const champ of ['balise', 'texte', 'etat', 'desactive']) {
+  for (const champ of ['balise', 'texte', 'lignes', 'etat', 'desactive']) {
     if (a[champ] !== b[champ]) ecarts.push(`${chemin}.${champ} : ${JSON.stringify(a[champ])} ≠ ${JSON.stringify(b[champ])}`);
   }
   for (const p of PROPRIETES) {
@@ -265,7 +270,7 @@ try {
     await imagesChargees(pageProjet);
     const obtenu = await racine.evaluate(signature, PROPRIETES);
     const ecarts = comparer(reference, obtenu);
-    if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 4} critères`);
+    if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 5} critères`);
     else ko(`[${doc.nom}] ${cible.nom} : parité`, `${ecarts.length} écart(s) :\n   ${ecarts.slice(0, 15).join('\n   ')}`);
     // Phase 8 : la même navigation dans l'application GÉNÉRÉE, page par page.
     for (const [i, etape] of parcours.entries()) {

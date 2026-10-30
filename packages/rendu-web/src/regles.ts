@@ -11,6 +11,7 @@ import type { Attributs, ElementWeb, StyleWeb } from './element-web';
 import { ICONES_SVG } from './icones';
 import { PALETTE } from './palette';
 import { analyserTexteRiche, elementDePassage, estTexteRiche } from './texte-riche';
+import { dessinDeForme } from './formes';
 
 /**
  * Lecture typée d'une propriété : valeur du nœud, sinon valeur par défaut du
@@ -599,6 +600,67 @@ const regles: Readonly<Record<string, Regle>> = {
               },
             ],
           }),
+    };
+  },
+
+  // ======================= Formes (phase 16) =======================
+  Forme: (l) => {
+    // Deux éléments : le CADRE (taille, contour, ombre, rotation, opacité) et, dedans,
+    // la FORME découpée par `clip-path`. Le contour est dessiné par des ombres sans flou
+    // (`drop-shadow`) sur le cadre : elles suivent la forme découpée. Sur l'élément
+    // découpé lui-même, elles seraient coupées avec lui.
+    const c1 = l.couleur(l.texte('couleur'));
+    const c2 = l.couleur(l.texte('couleur2'));
+    const angle = l.nombre('angleDegrade');
+    const remplissage: StyleWeb =
+      l.texte('remplissage') === 'dégradé linéaire'
+        ? { backgroundImage: `linear-gradient(${angle}deg, ${c1}, ${c2})` }
+        : l.texte('remplissage') === 'dégradé radial'
+          ? { backgroundImage: `radial-gradient(circle, ${c1}, ${c2})` }
+          : l.texte('remplissage') === 'dégradé conique'
+            ? { backgroundImage: `conic-gradient(from ${angle}deg, ${c1}, ${c2}, ${c1})` }
+            : { backgroundColor: c1 };
+    const t = l.nombre('contour');
+    const cc = l.couleur(l.texte('couleurContour'));
+    const filtres = [
+      ...(t > 0 ? [`${t}px 0 0`, `-${t}px 0 0`, `0 ${t}px 0`, `0 -${t}px 0`].map((d) => `drop-shadow(${d} ${cc})`) : []),
+      ...(l.booleen('ombre') ? ['drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35))'] : []),
+    ];
+    const rotation = l.nombre('rotation');
+    const opacite = l.nombre('opacite');
+    const dessin = dessinDeForme(l.texte('forme'));
+    const texte = l.texte('texte');
+    return {
+      balise: 'div',
+      style: {
+        display: 'block',
+        // Une forme de largeur choisie garde ses PROPORTIONS : dans une ligne trop étroite,
+        // elle ne se laisse pas comprimer (un cercle resterait sinon une ellipse).
+        ...(l.nombre('largeur') > 0 ? { flexShrink: '0' } : { width: '100%' }),
+        margin: px(l.nombre('marge')),
+        color: '#ffffff', // le texte dans la forme ; « Couleur du texte » le remplace
+        ...(filtres.length > 0 ? { filter: filtres.join(' ') } : {}),
+        ...(rotation !== 0 ? { transform: `rotate(${rotation}deg)` } : {}),
+        ...(opacite < 100 ? { opacity: String(opacite / 100) } : {}),
+      },
+      interne: [
+        {
+          balise: 'div',
+          style: {
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '100%',
+            height: '100%',
+            minHeight: '24px',
+            padding: '8px',
+            textAlign: 'center',
+            ...remplissage,
+            ...(dessin === 'none' ? {} : { clipPath: dessin }),
+          },
+          ...(texte === '' ? {} : { texte }),
+        },
+      ],
     };
   },
 

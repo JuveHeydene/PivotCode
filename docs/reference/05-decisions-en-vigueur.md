@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 15**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 16**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -158,4 +158,9 @@
 | D150 | Booléen présenté en bouton bascule (`bouton`) | ✅ En vigueur | idem |
 | D151 | Texte riche : marqueurs dans le texte (`**`, `*`, `__`, `~~`) | ✅ En vigueur | idem |
 | D152 | Passage : balise sémantique et style explicite ; sans marqueur, texte simple | ✅ En vigueur | idem |
-| D153 | Texte : retours à la ligne gardés ; justifié | ✅ En vigueur | idem |
+| D153 | Texte : retours à la ligne gardés ; justifié | ✅ En vigueur, **corrigée en phase 16 (D158)** pour le code Vue | idem |
+| D154 | Une composante Forme, des variantes de palette | ✅ En vigueur | [phase 16](../16-phase-16-formes/00-objectifs-et-bilan.md) |
+| D155 | Dessin des formes : `clip-path` en pourcentages, calculé | ✅ En vigueur | idem |
+| D156 | Le cadre porte contour, ombre, rotation, opacité ; pas de fond ; pas de compression | ✅ En vigueur | idem |
+| D157 | Choisir une forme sur son aperçu (`presentation: 'formes'`) | ✅ En vigueur | idem |
+| D158 | Vue garde les retours à la ligne ; la parité compte les lignes affichées | ✅ En vigueur | idem |

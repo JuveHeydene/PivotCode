@@ -178,12 +178,12 @@ describe('actions et données', () => {
 });
 
 describe('le document vitrine', () => {
-  it('est valide pour le noyau et utilise les 23 composants de la palette', () => {
+  it('est valide pour le noyau et utilise les 24 composants de la palette (phase 16 : la Forme)', () => {
     expect(validerDocument(documentVitrine, catalogue)).toEqual([]);
     const utilises = new Set(Object.values(documentVitrine.noeuds).map((n) => n.composant));
     // Application et Page (phase 8) ne sont pas dans la palette : parents imposés.
     const palette = catalogue.lister().filter((d) => d.parentsPermis === undefined).map((d) => d.nom);
-    expect(palette).toHaveLength(23);
+    expect(palette).toHaveLength(24);
     expect([...utilises].sort()).toEqual(palette.sort());
   });
 

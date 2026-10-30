@@ -20,6 +20,7 @@ const RUBRIQUES: readonly (readonly [Categorie, string])[] = [
   ['formulaires', 'Formulaires'],
   ['actions', 'Actions'],
   ['donnees', 'Affichage de données'],
+  ['formes', 'Formes'], // phase 16
   ['structure', 'Structure'],
 ];
 

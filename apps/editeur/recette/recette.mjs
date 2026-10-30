@@ -259,10 +259,10 @@ try {
   });
 
   // --- Phase 5 : 23 composants et zone libre (glisser-déposer RÉEL à la souris) ---
-  await scenario('P5-1 « Charger la vitrine » : les 23 composants, en édition puis en aperçu', async () => {
+  await scenario('P5-1 « Charger la vitrine » : les 24 composants (23 de la phase 5 + la Forme), en édition puis en aperçu', async () => {
     await page.getByRole('button', { name: 'Charger la vitrine' }).click();
     const doc = await json();
-    verifier(new Set(Object.values(doc.noeuds).map((n) => n.composant)).size === 23, '23 composants');
+    verifier(new Set(Object.values(doc.noeuds).map((n) => n.composant)).size === 24, '24 composants');
     verifier((await dansCanevas('v-tableau').locator('tbody tr').count()) === 3, 'tableau de 3 lignes');
     verifier((await dansCanevas('v-l-badge').evaluate((e) => getComputedStyle(e).position)) === 'absolute', 'badge posé en absolu');
     await capture('19-p5-vitrine-edition');
@@ -681,6 +681,29 @@ try {
     verifier(style[0] === 'underline' && style[1].startsWith('Georgia') && style[2] === 'uppercase', `rendu : ${style}`);
     verifier((await barre.getByRole('button', { name: 'Souligné' }).getAttribute('aria-pressed')) === 'true', 'le bouton dit son état');
     await capture('41-p15-mise-en-forme');
+  });
+
+  // --- Phase 16 : les formes ---
+  await scenario('P16-1 Une forme découpée pour de vrai : le coin d’un triangle n’est pas la forme, son centre si', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Triangle', exact: true }).click();
+    const forme = Object.values((await json()).noeuds).find((n) => n.composant === 'Forme');
+    const b = await dansCanevas(forme.id).boundingBox();
+    // Ce que le navigateur trouve SOUS un point : la découpe vaut aussi pour la souris.
+    const sous = (x, y) => page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.closest('[data-noeud-id]')?.getAttribute('data-noeud-id'), [x, y]);
+    verifier((await sous(b.x + b.width / 2, b.y + b.height * 0.7)) === forme.id, 'le centre est la forme');
+    verifier((await sous(b.x + 4, b.y + 4)) !== forme.id, 'le coin haut gauche n’est PAS la forme');
+    // Changer de forme sur les aperçus, puis un dégradé conique et un contour.
+    await page.getByRole('radio', { name: 'étoile', exact: true }).click();
+    await page.getByLabel('Remplissage', { exact: true }).selectOption('dégradé conique');
+    await page.getByLabel('Contour (px)').fill('3');
+    const style = await dansCanevas(forme.id).evaluate((e) => [getComputedStyle(e.firstElementChild).clipPath.slice(0, 8), getComputedStyle(e.firstElementChild).backgroundImage.slice(0, 15), getComputedStyle(e).filter.slice(0, 11)]);
+    verifier(style.join('|') === 'polygon(|conic-gradient(|drop-shadow', `rendu : ${style.join(' | ')}`);
+    await page.getByRole('radiogroup', { name: 'Forme' }).scrollIntoViewIfNeeded();
+    await capture('43-p16-choix-forme');
+    await page.getByRole('button', { name: 'Charger la vitrine' }).click();
+    await dansCanevas('v-formes').scrollIntoViewIfNeeded();
+    await dansCanevas('v-formes').screenshot({ path: `${CAPTURES}/42-p16-formes.png` });
   });
 
   // --- Phase 4 : format d'échange imbriqué ---

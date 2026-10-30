@@ -156,6 +156,39 @@ const cadrage: readonly DefinitionPropriete[] = [
   { nom: 'zoom', libelle: 'Zoom (%)', type: 'nombre', defaut: 100, min: 100, max: 400, groupe: 'Cadrage', obligatoire: false },
 ];
 
+/**
+ * Phase 16 : les FORMES proposées. Le métamodèle ne connaît que leur NOM ; leur dessin
+ * (un contour en pourcentages) est une règle de rendu, dans `rendu-web` (comme les icônes).
+ */
+export const NOMS_FORMES = [
+  'rectangle',
+  'rectangle arrondi',
+  'cercle',
+  'demi-cercle',
+  'triangle',
+  'triangle rectangle',
+  'losange',
+  'trapèze',
+  'parallélogramme',
+  'pentagone',
+  'hexagone',
+  'octogone',
+  'étoile',
+  'étoile à 6 branches',
+  'croix',
+  'flèche droite',
+  'flèche gauche',
+  'flèche haut',
+  'flèche bas',
+  'chevron',
+  'bulle',
+  'cœur',
+  'cône',
+  'lune',
+  'goutte',
+  'éclair',
+] as const;
+
 const options: DefinitionPropriete = {
   nom: 'options',
   libelle: 'Options',
@@ -578,6 +611,49 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     ],
   },
 
+  // ======================= Formes (phase 16) =======================
+  {
+    nom: 'Forme',
+    libelle: 'Forme',
+    categorie: 'formes',
+    accepteEnfants: false,
+    proprietes: [
+      { nom: 'forme', libelle: 'Forme', type: 'choix', choix: NOMS_FORMES, presentation: 'formes', defaut: 'rectangle arrondi', obligatoire: false },
+      { nom: 'texte', libelle: 'Texte dans la forme', type: 'texte', defaut: '', obligatoire: false },
+      { ...couleur('primaire'), libelle: 'Couleur de remplissage' },
+      {
+        nom: 'remplissage',
+        libelle: 'Remplissage',
+        type: 'choix',
+        choix: ['uni', 'dégradé linéaire', 'dégradé radial', 'dégradé conique'],
+        defaut: 'uni',
+        obligatoire: false,
+      },
+      { nom: 'couleur2', libelle: 'Seconde couleur (dégradé)', type: 'couleur', defaut: 'secondaire', obligatoire: false },
+      { nom: 'angleDegrade', libelle: 'Angle du dégradé (°)', type: 'nombre', defaut: 135, min: 0, max: 360, obligatoire: false },
+      { nom: 'contour', libelle: 'Contour (px)', type: 'nombre', defaut: 0, min: 0, max: 20, obligatoire: false },
+      { nom: 'couleurContour', libelle: 'Couleur du contour', type: 'couleur', defaut: 'neutre', obligatoire: false },
+      { nom: 'ombre', libelle: 'Ombre portée', type: 'booleen', defaut: false, obligatoire: false },
+      { nom: 'rotation', libelle: 'Rotation (°)', type: 'nombre', defaut: 0, min: -180, max: 180, obligatoire: false },
+      { nom: 'opacite', libelle: 'Opacité (%)', type: 'nombre', defaut: 100, min: 0, max: 100, obligatoire: false },
+      marge,
+    ],
+    // Des entrées de palette pour les formes les plus courantes : UN seul composant dans le modèle.
+    variantes: [
+      { libelle: 'Cercle', proprietes: { forme: 'cercle' } },
+      { libelle: 'Triangle', proprietes: { forme: 'triangle' } },
+      { libelle: 'Losange', proprietes: { forme: 'losange' } },
+      { libelle: 'Trapèze', proprietes: { forme: 'trapèze' } },
+      { libelle: 'Hexagone', proprietes: { forme: 'hexagone' } },
+      { libelle: 'Étoile', proprietes: { forme: 'étoile', couleur: '#f5b301' } },
+      { libelle: 'Cœur', proprietes: { forme: 'cœur', couleur: 'danger' } },
+      { libelle: 'Flèche', proprietes: { forme: 'flèche droite' } },
+      { libelle: 'Bulle', proprietes: { forme: 'bulle', texte: 'Bonjour !', couleur: 'clair', couleurContour: 'gris', contour: 2 } },
+      { libelle: 'Cône', proprietes: { forme: 'cône', remplissage: 'dégradé linéaire', angleDegrade: 90 } },
+      { libelle: 'Disque conique', proprietes: { forme: 'cercle', remplissage: 'dégradé conique', angleDegrade: 0 } },
+    ],
+  },
+
   // ======================= Structure =======================
   {
     nom: 'Separateur',
@@ -643,12 +719,14 @@ const definitionsPropres: readonly DefinitionComposant[] = [
  * Pour un composant qui contient d'autres éléments, la hauteur est une hauteur
  * MINIMALE (le contenu peut l'agrandir) ; pour les autres, une hauteur fixe.
  */
-function communes(defauts: { largeur?: number; hauteur?: number; fond?: string } = {}): DefinitionPropriete[] {
+function communes(defauts: { largeur?: number; hauteur?: number; fond?: string; sansFond?: true } = {}): DefinitionPropriete[] {
   const groupe = 'Taille et fond';
   return [
     { nom: 'largeur', libelle: 'Largeur (px)', type: 'nombre', defaut: defauts.largeur ?? 0, min: 0, obligatoire: false, groupe },
     { nom: 'hauteur', libelle: 'Hauteur (px)', type: 'nombre', defaut: defauts.hauteur ?? 0, min: 0, obligatoire: false, groupe },
-    { nom: 'fond', libelle: 'Couleur de fond', type: 'couleur', aucunPermis: true, defaut: defauts.fond ?? 'aucun', obligatoire: false, groupe },
+    ...(defauts.sansFond === true
+      ? []
+      : [{ nom: 'fond', libelle: 'Couleur de fond', type: 'couleur', aucunPermis: true, defaut: defauts.fond ?? 'aucun', obligatoire: false, groupe } as const]),
   ];
 }
 
@@ -684,6 +762,7 @@ const TYPOGRAPHIE: Readonly<Record<string, { gras?: boolean; souligne?: boolean 
   Lien: { souligne: true },
   Bouton: {},
   Badge: { gras: true },
+  Forme: {}, // phase 16 : le texte dans la forme
 };
 
 function typographieDe(composant: string): DefinitionPropriete[] {
@@ -692,7 +771,9 @@ function typographieDe(composant: string): DefinitionPropriete[] {
 }
 
 /** Valeurs par défaut des propriétés communes qui diffèrent selon le composant. */
-const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string }>> = {
+const DEFAUTS_COMMUNS: Readonly<Record<string, { largeur?: number; hauteur?: number; fond?: string; sansFond?: true }>> = {
+  // Phase 16 : une forme a son propre remplissage ; un « fond » rectangulaire derrière elle n'aurait pas de sens.
+  Forme: { largeur: 120, hauteur: 120, sansFond: true },
   ZoneLibre: { hauteur: 480 },
   Page: { hauteur: 480 },
   Image: { largeur: 240, hauteur: 160 }, // Image : largeur 0 = toute la place (règle de rendu)

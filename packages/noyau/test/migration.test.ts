@@ -55,11 +55,14 @@ describe('migration v1 → v2', () => {
 });
 
 describe('propriétés communes (phase 10)', () => {
-  it('tout composant visible a largeur, hauteur et fond ; l’Application non', () => {
+  it('tout composant visible a largeur, hauteur et fond ; l’Application non ; une Forme, pas de fond (phase 16)', () => {
     for (const d of catalogue.lister()) {
       const noms = d.proprietes.map((p) => p.nom);
       if (d.nom === 'Application') expect(noms).not.toContain('largeur');
-      else expect(noms, d.nom).toEqual(expect.arrayContaining(['largeur', 'hauteur', 'fond']));
+      else if (d.nom === 'Forme') {
+        expect(noms).toEqual(expect.arrayContaining(['largeur', 'hauteur']));
+        expect(noms).not.toContain('fond'); // elle a son propre remplissage
+      } else expect(noms, d.nom).toEqual(expect.arrayContaining(['largeur', 'hauteur', 'fond']));
     }
   });
 
