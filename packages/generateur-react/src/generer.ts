@@ -2,10 +2,12 @@
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
 import { pagesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
-import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
+import { arbreWeb, arbreWebPage, CSS_DE_BASE, echapperHtml, extraireImages, nomDePaquet, nomsDeComposantsPages, utiliseNavigation } from '@plateforme/rendu-web';
+import type { ImageExtraite, RegistreImages } from '@plateforme/rendu-web';
 import { chaineJs, lignesJsx } from './jsx';
 
-export type FichierGenere = { readonly chemin: string; readonly contenu: string };
+/** Un fichier du projet : du texte, ou des octets (une image, phase 13). */
+export type FichierGenere = { readonly chemin: string; readonly contenu: string | Uint8Array };
 
 export type OptionsGeneration = {
   /** Nom affiché de l'application (titre de la page, nom du paquet). */
@@ -23,13 +25,27 @@ export const VERSIONS_REACT = {
 const ENTETE = `// Fichier généré par la plateforme low-code à partir du modèle pivot.
 // Ne pas le modifier à la main : le régénérer depuis l'éditeur.`;
 
-/** Le composant App.jsx, qui affiche la page (ou les pages, phase 8). */
-export function genererApp(document: DocumentPivot, catalogue: Catalogue): string {
+/** Phase 13 : les lignes `import image1 from '../assets/image-1.png';` d'un fichier. */
+function importsImages(images: readonly ImageExtraite[], dossier: string): string[] {
+  return images.length === 0 ? [] : [...images.map((i) => `import ${i.variable} from '${dossier}/${i.fichier}';`), ''];
+}
+
+/** Phase 13 : les images extraites, à ranger dans `src/assets/` (dans l'ordre du registre). */
+function fichiersImages(registre: RegistreImages): FichierGenere[] {
+  return [...registre.values()].map((i) => ({ chemin: `src/assets/${i.fichier}`, contenu: i.octets }));
+}
+
+/**
+ * Le composant App.jsx, qui affiche la page (ou les pages, phase 8). `registre` reçoit
+ * les images intégrées (phase 13) : `genererProjetReact` en fait des fichiers.
+ */
+export function genererApp(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): string {
   const pages = pagesDuDocument(document);
   if (pages.length > 0) return genererAppPages(document);
-  const arbre = arbreWeb(document, catalogue, { inconnu: 'erreur' });
+  const { arbre, images } = extraireImages(arbreWeb(document, catalogue, { inconnu: 'erreur' }), registre);
   return [
     ENTETE,
+    ...importsImages(images, './assets'),
     'export default function App() {',
     '  return (',
     ...lignesJsx(arbre, 2),
@@ -100,18 +116,19 @@ export function useChemin() {
 `;
 
 /** Phase 11 : les fichiers des pages (un par page) et le module de navigation. Aucun pour un document d'une page. */
-export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue): FichierGenere[] {
+export function genererFichiersPages(document: DocumentPivot, catalogue: Catalogue, registre: RegistreImages = new Map()): FichierGenere[] {
   const pages = pagesNommees(document);
   if (pages.length === 0) return [];
   return [
     { chemin: 'src/navigation.js', contenu: NAVIGATION_REACT },
     ...pages.map((p) => {
-      const arbre = arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' });
+      const { arbre, images } = extraireImages(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' }), registre);
       return {
         chemin: `src/pages/${p.nom}.jsx`,
         contenu: [
           ENTETE,
-          ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ''] : []),
+          ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ...(images.length === 0 ? [''] : [])] : []),
+          ...importsImages(images, '../assets'),
           `/** Page « ${p.titre} » (${p.chemin}). */`,
           `export default function ${p.nom}() {`,
           '  return (',
@@ -132,6 +149,9 @@ export function genererProjetReact(
   options: OptionsGeneration = {},
 ): FichierGenere[] {
   const nom = options.nom ?? 'Application générée';
+  const registre: RegistreImages = new Map(); // phase 13 : les images de TOUTES les pages
+  const app = genererApp(document, catalogue, registre);
+  const pages = genererFichiersPages(document, catalogue, registre);
   const paquet = {
     name: nomDePaquet(nom),
     private: true,
@@ -185,8 +205,9 @@ createRoot(document.getElementById('root')).render(
 );
 `,
     },
-    { chemin: 'src/App.jsx', contenu: genererApp(document, catalogue) },
-    ...genererFichiersPages(document, catalogue),
+    { chemin: 'src/App.jsx', contenu: app },
+    ...pages,
+    ...fichiersImages(registre),
     { chemin: 'src/index.css', contenu: CSS_DE_BASE },
     {
       chemin: 'README.md',

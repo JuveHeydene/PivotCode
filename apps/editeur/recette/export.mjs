@@ -29,6 +29,9 @@ const PROPRIETES = [
   'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'textAlign', 'opacity', 'cursor',
   // Phase 5 : placement libre, liens, images, tableaux, listes, ombres.
   'position', 'left', 'top', 'textDecorationLine', 'objectFit', 'borderCollapse', 'boxShadow', 'listStyleType', 'flexBasis',
+  // Phase 13 : le cadrage d'une image (point visible, zoom) et le cadre qui coupe.
+  // (transformOrigin est exclu : le navigateur le calcule en pixels, il dépend de la largeur.)
+  'objectPosition', 'transform', 'overflowX', 'overflowY',
 ];
 
 /** Signature d'un sous-arbre DOM : exécutée DANS la page. */
@@ -44,7 +47,9 @@ function signature(racine, proprietes) {
     // Phase 5 : l'ÉTAT d'un champ (valeur, case cochée) doit aussi être identique :
     // c'est ce qui vérifie la traduction defaultValue / defaultChecked de React.
     const champ = el.matches('input, textarea, select');
-    const etat = !champ ? '' : el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : el.value;
+    // Phase 13 : une image doit être CHARGÉE, et la même : on compare ses dimensions réelles
+    // (l'adresse, elle, diffère : data: dans l'éditeur, fichier de src/assets dans le projet).
+    const etat = el.tagName === 'IMG' ? `${el.naturalWidth}×${el.naturalHeight}` : !champ ? '' : el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : el.value;
     return {
       balise: el.tagName.toLowerCase(),
       texte,
@@ -55,6 +60,31 @@ function signature(racine, proprietes) {
     };
   };
   return lire(racine);
+}
+
+/** Phase 13 : attendre que toutes les images de la page soient chargées (ou en échec). */
+const imagesChargees = (p) => p.waitForFunction(() => [...document.images].every((i) => i.complete));
+
+/**
+ * Phase 13 : une « photo » de 2 400 × 1 200 px, dessinée dans le navigateur (JPEG).
+ * Assez grande pour être RÉDUITE au téléversement (1 600 px au plus).
+ */
+async function photo(page) {
+  const adresse = await page.evaluate(() => {
+    const toile = Object.assign(document.createElement('canvas'), { width: 2400, height: 1200 });
+    const c = toile.getContext('2d');
+    const degrade = c.createLinearGradient(0, 0, 2400, 1200);
+    degrade.addColorStop(0, '#1d4ed8');
+    degrade.addColorStop(1, '#f59e0b');
+    c.fillStyle = degrade;
+    c.fillRect(0, 0, 2400, 1200);
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(600, 400, 220, 0, Math.PI * 2);
+    c.fill();
+    return toile.toDataURL('image/jpeg', 0.9);
+  });
+  return Buffer.from(adresse.split(',')[1], 'base64');
 }
 
 /** Liste des différences entre deux signatures (chemin → attendu / obtenu). */
@@ -126,10 +156,40 @@ try {
         { role: 'link', nom: 'Contact', racine: 'p-contact', chemin: '/contact' },
       ],
     },
+    // Phase 13 : un document construit DANS l'éditeur : une photo téléversée (réduite),
+    // cadrée (point visible, zoom), utilisée deux fois. À l'export, elle doit devenir
+    // UN fichier de src/assets, chargé et affiché comme dans le canevas.
+    {
+      nom: 'images',
+      preparer: async () => {
+        await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+        await page.getByRole('button', { name: 'Nouveau document' }).click();
+        const fichier = { name: 'paysage.jpg', mimeType: 'image/jpeg', buffer: await photo(page) };
+        // La même photo deux fois, côte à côte : cadrée sur le soleil et zoomée, puis sur la droite.
+        for (const [x, zoom, gauche] of [[25, 180, 16], [80, 100, 280]]) {
+          await page.getByRole('button', { name: '+ Image', exact: true }).click();
+          await page.getByLabel(/^Image/).setInputFiles(fichier);
+          await page.getByText(/Image téléversée/).waitFor();
+          await page.getByLabel('Point visible, horizontal (%)').fill(String(x));
+          await page.getByLabel('Zoom (%)').fill(String(zoom));
+          await page.getByLabel('Position X (px)').fill(String(gauche));
+          await page.getByLabel('Position Y (px)').fill('16');
+        }
+        await page.getByRole('button', { name: '👁 Aperçu' }).click();
+        const largeur = await page.locator('.canevas img').first().evaluate((i) => i.naturalWidth);
+        if (largeur === 1600) ok('[images] Éditeur : la photo de 2 400 px a été réduite à 1 600 px au téléversement');
+        else ko('[images] Éditeur : réduction', `largeur ${largeur}`);
+      },
+      captures: ['37-p13-images-canevas', null, '38-p13-images-react', '39-p13-images-vue'],
+      ports: [4181, 4182],
+      assets: ['image-1.jpg'],
+    },
   ]) {
   // 1. L'éditeur, le document, le mode aperçu
-  await page.getByRole('button', { name: doc.bouton }).click();
-  const racineCanevas = page.locator(`.canevas [data-noeud-id="${doc.racine}"]`);
+  if (doc.preparer !== undefined) await doc.preparer();
+  else await page.getByRole('button', { name: doc.bouton }).click();
+  const racineCanevas = doc.racine === undefined ? page.locator('.canevas > [data-noeud-id]').first() : page.locator(`.canevas [data-noeud-id="${doc.racine}"]`);
+  await imagesChargees(page);
   const reference = await racineCanevas.evaluate(signature, PROPRIETES);
   await racineCanevas.screenshot({ path: `${CAPTURES}/${doc.captures[0]}.png` });
   if (doc.captures[1] !== null) await page.screenshot({ path: `${CAPTURES}/${doc.captures[1]}.png` });
@@ -165,6 +225,13 @@ try {
     }
     const projet = join(dossier, Object.keys(zip)[0].split('/')[0]);
     ok(`[${doc.nom}] ${cible.nom} : ${telechargement.suggestedFilename()} téléchargé (${Object.keys(zip).length} fichiers)`);
+    // Phase 13 : les images intégrées sont devenues des fichiers (une seule fois chacune).
+    if (doc.assets !== undefined) {
+      const assets = Object.keys(zip).filter((c) => c.includes('/src/assets/')).map((c) => c.split('/').pop());
+      const code = Object.entries(zip).filter(([c]) => /\.(jsx|vue)$/.test(c)).map(([, o]) => new TextDecoder().decode(o)).join('');
+      if (JSON.stringify(assets) === JSON.stringify(doc.assets) && !code.includes('data:image')) ok(`[${doc.nom}] ${cible.nom} : src/assets/${assets.join(', ')} ; aucune adresse data: dans le code`);
+      else ko(`[${doc.nom}] ${cible.nom} : fichiers d’images`, `${assets.join(', ')} ; data: dans le code : ${code.includes('data:image')}`);
+    }
 
     // 3. Installer, construire, lancer
     try {
@@ -193,6 +260,7 @@ try {
     await pageProjet.goto(url);
     const racine = pageProjet.locator(cible.racine).first();
     await racine.waitFor();
+    await imagesChargees(pageProjet);
     const obtenu = await racine.evaluate(signature, PROPRIETES);
     const ecarts = comparer(reference, obtenu);
     if (ecarts.length === 0) ok(`[${doc.nom}] ${cible.nom} : PARITÉ avec le canevas sur ${compter(obtenu)} éléments × ${PROPRIETES.length + 4} critères`);
@@ -204,6 +272,7 @@ try {
       // L'adresse change AVANT que React ou Vue n'affiche la nouvelle page : on attend
       // deux images (requestAnimationFrame), sinon on mesurerait l'ancienne page détachée.
       await pageProjet.evaluate(() => new Promise((fin) => requestAnimationFrame(() => requestAnimationFrame(fin))));
+      await imagesChargees(pageProjet);
       const page2 = await pageProjet.locator(cible.racine).first().evaluate(signature, PROPRIETES);
       const ecartsPage = comparer(references[i], page2);
       if (ecartsPage.length === 0) ok(`[${doc.nom}] ${cible.nom} : clic « ${etape.nom} » → ${etape.chemin} ; PARITÉ sur ${compter(page2)} éléments`);

@@ -100,7 +100,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **10** | **Propriétés communes** (taille et fond de tout élément) ; métamodèle v2 | OG1 | P1, P2 | [10-phase-10-proprietes-communes/](../10-phase-10-proprietes-communes/) ✅ |
 | **11** | **Architecture du code généré** : un fichier par page | OG2 | P4 | [11-phase-11-un-fichier-par-page/](../11-phase-11-un-fichier-par-page/) ✅ |
 | **12** | **Ergonomie de l'éditeur** : panneaux redimensionnables, éditeurs de listes et de tableaux | OG1 | P2 | [12-phase-12-ergonomie/](../12-phase-12-ergonomie/) ✅ |
-| 13 | **Images** : téléversement, recadrage, export | OG1, OG2 | P2, P4 | à venir |
+| **13** | **Images** : téléversement, recadrage, export | OG1, OG2 | P2, P4 | [13-phase-13-images/](../13-phase-13-images/) ✅ |
 | 14 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
 | 15 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |
 | 16+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |

@@ -21,6 +21,7 @@ import { lireDisposition, ecrireDisposition } from './adaptateurs/disposition';
 import type { Disposition } from './adaptateurs/disposition';
 import { Palette } from './composants/Palette';
 import { VueModelePivot } from './composants/VueModelePivot';
+import { preparerImage } from './adaptateurs/preparer-image';
 import { cibleAjout, documentExemple, documentVide, indexerCatalogue, nouvellePage } from './outils-editeur';
 
 type Props = {
@@ -31,7 +32,15 @@ type Props = {
   telecharger?: Telecharger;
   /** Adaptateur de téléchargement d'un fichier unique : JSON Schema, modèle pivot (injecté pour les tests). */
   telechargerUnFichier?: TelechargerFichier;
+  /**
+   * Phase 13 : prévient quand le document ne PEUT PLUS être enregistré dans le
+   * navigateur (stockage plein, à cause d'images trop nombreuses). Renvoie le désabonnement.
+   */
+  surveillerStockage?: (ecouteur: (plein: boolean) => void) => () => void;
 };
+
+/** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
+const CHAMP_DE_FRAPPE = 'textarea, input:not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"])';
 
 /** Nom du dossier des projets exportés. */
 const NOM_EXPORT = 'application-generee';
@@ -41,6 +50,7 @@ export function Editeur({
   nouvelId = () => crypto.randomUUID(),
   telecharger = telechargerZip,
   telechargerUnFichier = telechargerFichier,
+  surveillerStockage,
 }: Props) {
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
@@ -61,6 +71,22 @@ export function Editeur({
   const [selectionBrute, setSelection] = useState<NoeudId | null>(null);
   const [erreurs, setErreurs] = useState<readonly ErreurModele[]>([]);
   const [erreurExport, setErreurExport] = useState<string | null>(null);
+  // Phase 13 : une image refusée (format, poids) ; le stockage du navigateur plein.
+  const [erreurImage, setErreurImage] = useState<string | null>(null);
+  const [stockagePlein, setStockagePlein] = useState(false);
+  useEffect(() => surveillerStockage?.(setStockagePlein), [surveillerStockage]);
+  // Un fichier lâché HORS d'une image ne doit pas faire quitter l'éditeur (le navigateur l'ouvrirait).
+  useEffect(() => {
+    const retenir = (e: DragEvent) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
+    };
+    window.addEventListener('dragover', retenir);
+    window.addEventListener('drop', retenir);
+    return () => {
+      window.removeEventListener('dragover', retenir);
+      window.removeEventListener('drop', retenir);
+    };
+  }, []);
 
   // Si le nœud sélectionné a disparu (suppression, annuler, JSON), plus de sélection.
   const selectionId = selectionBrute !== null && trouverNoeud(document, selectionBrute) ? selectionBrute : null;
@@ -108,6 +134,20 @@ export function Editeur({
     const resultat = service.executer(commande);
     setErreurs(resultat.succes ? [] : resultat.erreurs);
     return resultat;
+  }
+
+  /** Phase 13 : un fichier lâché sur une image du canevas devient sa source (propriété « image » du catalogue). */
+  async function deposerImage(id: NoeudId, fichier: File) {
+    const noeud = trouverNoeud(document, id);
+    const propriete = noeud && index.get(noeud.composant)?.proprietes.find((p) => p.type === 'texte' && p.presentation === 'image');
+    if (propriete === undefined) return;
+    const resultat = await preparerImage(fichier);
+    if ('erreur' in resultat) {
+      setErreurImage(resultat.erreur);
+      return;
+    }
+    setErreurImage(null);
+    if (executer({ type: 'modifier-propriete', id, nom: propriete.nom, valeur: resultat.adresse }).succes) setSelection(id);
   }
 
   // Grille magnétique de la zone libre : un réglage de l'ÉDITEUR, pas du modèle (D97).
@@ -189,12 +229,13 @@ export function Editeur({
     return () => window.removeEventListener('keydown', surFleche);
   });
 
-  // Raccourcis Ctrl+Z / Ctrl+Y (ou Ctrl+Maj+Z), sauf dans un champ de saisie
-  // où ils gardent leur sens habituel (annuler la frappe).
+  // Raccourcis Ctrl+Z / Ctrl+Y (ou Ctrl+Maj+Z), sauf dans un champ où l'on TAPE du texte,
+  // où ils gardent leur sens habituel (annuler la frappe). Phase 13 : un curseur, une case,
+  // un sélecteur de couleur n'ont pas d'« annuler » à eux : le raccourci y annule la commande.
   useEffect(() => {
     function surTouche(e: KeyboardEvent) {
       const cible = e.target as HTMLElement | null;
-      if (cible?.closest('input, textarea, select') || !(e.ctrlKey || e.metaKey)) return;
+      if (cible?.closest(CHAMP_DE_FRAPPE) || !(e.ctrlKey || e.metaKey)) return;
       const touche = e.key.toLowerCase();
       if (touche === 'z' && !e.shiftKey) {
         e.preventDefault();
@@ -265,8 +306,23 @@ export function Editeur({
         </div>
       </header>
 
-      {(erreurExport !== null || erreurs.length > 0) && (
+      {(erreurExport !== null || erreurs.length > 0 || erreurImage !== null || stockagePlein) && (
         <div className="messages">
+          {stockagePlein && (
+            <div className="erreurs" role="alert">
+              <p>
+                <code>STOCKAGE_PLEIN</code> Le document est trop lourd pour être enregistré dans ce navigateur (trop d’images ?). Il reste ouvert : téléchargez le
+                modèle pivot (⤓ du panneau JSON) ou exportez l’application avant de fermer la page.
+              </p>
+            </div>
+          )}
+          {erreurImage !== null && (
+            <div className="erreurs" role="alert">
+              <p>
+                <code>IMAGE_REFUSEE</code> {erreurImage}
+              </p>
+            </div>
+          )}
           {erreurExport !== null && (
             <div className="erreurs" role="alert">
               <p>
@@ -330,6 +386,7 @@ export function Editeur({
           onRedimensionner={(id, valeurs) => executer({ type: 'modifier-proprietes', id, valeurs })}
           pageId={pageCourante}
           onNaviguer={naviguer}
+          onDeposerImage={(id, fichier) => void deposerImage(id, fichier)}
         />
       </main>
 

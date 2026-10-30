@@ -21,6 +21,8 @@ function attributs(e: ElementWeb, enPlus: readonly string[] = []): string[] {
   const liste: string[] = [...enPlus];
   if (e.balise === 'button') liste.push('type="button"');
   if (e.desactive === true) liste.push('disabled');
+  // Phase 13 : une image du projet, importée sous ce nom dans <script setup>.
+  for (const [nom, variable] of Object.entries(e.ressources ?? {})) liste.push(`:${nom}="${variable}"`);
   // Les attributs gardent leur nom HTML. Un attribut n'est jamais interpolé par Vue
   // (seules les directives v-bind le sont) : l'échappement HTML suffit.
   for (const [nom, valeur] of Object.entries(e.attributs ?? {})) {

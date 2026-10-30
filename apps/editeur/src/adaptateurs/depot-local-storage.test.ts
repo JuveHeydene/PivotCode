@@ -27,4 +27,26 @@ describe('DepotLocalStorage', () => {
     expect(erreurConsole).toHaveBeenCalled();
     erreurConsole.mockRestore();
   });
+
+  it('phase 13 : prévient quand le stockage est plein, puis quand il ne l’est plus', () => {
+    let refuser = true;
+    const stockage = {
+      setItem: () => {
+        if (refuser) throw new Error('QuotaExceededError');
+      },
+    } as unknown as Storage;
+    const erreurConsole = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const depot = new DepotLocalStorage('cle', stockage);
+    const etats: boolean[] = [];
+    const arreter = depot.surveiller((plein) => etats.push(plein));
+    depot.enregistrer(documentExemple);
+    depot.enregistrer(documentExemple); // toujours plein : pas de nouvel avis
+    refuser = false;
+    depot.enregistrer(documentExemple);
+    arreter();
+    refuser = true;
+    depot.enregistrer(documentExemple); // plus personne n'écoute
+    expect(etats).toEqual([false, true, false]);
+    erreurConsole.mockRestore();
+  });
 });

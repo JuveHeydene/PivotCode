@@ -4,6 +4,7 @@
 import { useId, useState } from 'react';
 import { NOMS_COULEURS } from '@plateforme/noyau';
 import { EditeurListe, EditeurTableau } from './EditeursDonnees';
+import { ChampImage, EditeurCadrage } from './EditeursImage';
 import { versListe } from '../outils-donnees';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
@@ -78,13 +79,28 @@ export function PanneauProprietes({
               />
             ),
           );
+          // Phase 13 : un groupe qui CADRE une image (point visible x / y, zoom) commence par
+          // l'éditeur de cadrage, sur l'image de la propriété présentée comme « image ».
+          const image = definition.proprietes.find((p) => p.type === 'texte' && p.presentation === 'image');
+          const cadre = image !== undefined && liste.some((p) => p.nom === 'cadrageX') && liste.some((p) => p.nom === 'cadrageY');
+          const nombre = (nom: string, defaut: number) => (typeof noeud.proprietes[nom] === 'number' ? (noeud.proprietes[nom] as number) : defaut);
           return groupe === '' ? (
             champs
           ) : (
             <fieldset key={groupe} className="groupe-proprietes">
               <legend>{groupe}</legend>
+              {cadre && (
+                <EditeurCadrage
+                  key={`${noeud.id}/cadrage`}
+                  source={String(noeud.proprietes[image.nom] ?? image.defaut)}
+                  x={nombre('cadrageX', 50)}
+                  y={nombre('cadrageY', 50)}
+                  zoom={nombre('zoom', 100)}
+                  onModifier={(valeurs) => onModifierPlusieurs?.(valeurs)}
+                />
+              )}
               {champs}
-              <p className="indice">Taille : 0 = automatique. Tire aussi les poignées du cadre dans le canevas.</p>
+              <p className="indice">{INDICES_GROUPES[groupe] ?? ''}</p>
             </fieldset>
           );
         })
@@ -119,6 +135,12 @@ export function PanneauProprietes({
   );
 }
 
+/** L'aide affichée sous chaque groupe de propriétés. */
+const INDICES_GROUPES: Readonly<Record<string, string>> = {
+  'Taille et fond': 'Taille : 0 = automatique. Tire aussi les poignées du cadre dans le canevas.',
+  Cadrage: 'Clique ou glisse dans l’image pour choisir le point qui reste visible ; le zoom agrandit autour de ce point. L’image elle-même n’est pas modifiée.',
+};
+
 type PropsChamp = {
   definition: DefinitionPropriete;
   valeur: ValeurPropriete | undefined;
@@ -146,6 +168,15 @@ function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) 
               </option>
             ))}
           </select>
+        ) : definition.presentation === 'image' ? (
+          <ChampImage
+            id={id}
+            valeur={typeof valeur === 'string' ? valeur : ''}
+            defaut={definition.defaut}
+            facultative={!definition.obligatoire}
+            onModifier={onModifier}
+            champAdresse={<ChampTexte id={`${id}-adresse`} libelle="Adresse web de l’image (URL)" multiligne={false} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />}
+          />
         ) : definition.presentation === 'couleur' ? (
           <span className="champ-couleur">
             <input id={id} type="color" value={typeof valeur === 'string' ? valeur.toLowerCase() : definition.defaut} onChange={(e) => onModifier(e.target.value)} />
@@ -237,7 +268,7 @@ function ChampNombre({ id, valeur, onModifier }: { id: string; valeur: number; o
  * sinon on ne pourrait pas passer par une valeur intermédiaire invalide (« / »
  * pendant qu'on tape « /aide »). En quittant le champ, il reprend la valeur du modèle.
  */
-function ChampTexte({ id, multiligne, valeur, onModifier }: { id: string; multiligne: boolean; valeur: string; onModifier: (v: string) => void }) {
+function ChampTexte({ id, libelle, multiligne, valeur, onModifier }: { id: string; libelle?: string; multiligne: boolean; valeur: string; onModifier: (v: string) => void }) {
   const [brouillon, setBrouillon] = useState(valeur);
   const [valeurConnue, setValeurConnue] = useState(valeur);
   // Le document a changé ailleurs (commande acceptée, annuler, JSON) : on resynchronise.
@@ -253,7 +284,7 @@ function ChampTexte({ id, multiligne, valeur, onModifier }: { id: string; multil
   return multiligne ? (
     <textarea id={id} rows={4} value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
   ) : (
-    <input id={id} type="text" value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
+    <input id={id} type="text" aria-label={libelle} placeholder={libelle === undefined ? undefined : 'https://…'} value={brouillon} onChange={(e) => changer(e.target.value)} onBlur={quitter} />
   );
 }
 

@@ -551,6 +551,83 @@ try {
     verifier(liste.proprietes.options.endsWith('Côte d’Ivoire'), 'option ajoutée');
   });
 
+  // --- Phase 13 : images ---
+  /** Une « photo » de 1 200 × 600 px dessinée dans le navigateur (PNG) : un disque blanc à gauche. */
+  const photo = async () =>
+    Buffer.from(
+      (
+        await page.evaluate(() => {
+          const toile = Object.assign(document.createElement('canvas'), { width: 1200, height: 600 });
+          const c = toile.getContext('2d');
+          c.fillStyle = '#1d4ed8';
+          c.fillRect(0, 0, 1200, 600);
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.arc(300, 200, 110, 0, Math.PI * 2);
+          c.fill();
+          return toile.toDataURL('image/png');
+        })
+      ).split(',')[1],
+      'base64',
+    );
+  const imageDuModele = async () => Object.values((await json()).noeuds).find((n) => n.composant === 'Image');
+
+  await scenario('P13-1 Téléverser une photo, puis la cadrer à la souris (point visible, zoom)', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Image', exact: true }).click();
+    await page.getByLabel(/^Image/).setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: await photo() });
+    await page.getByText(/Image téléversée/).waitFor();
+    let image = await imageDuModele();
+    verifier(image.proprietes.source.startsWith('data:image/png;base64,'), 'image rangée dans le modèle');
+    verifier((await page.getByText(/Images téléversées abrégées/).count()) === 1, 'JSON abrégé à l’affichage');
+    // Un clic dans l'aperçu du cadrage, au quart gauche et au tiers haut : le point visible.
+    const zone = page.getByRole('group', { name: /Point visible de l’image/ });
+    await zone.scrollIntoViewIfNeeded(); // le panneau des propriétés défile (phase 12)
+    const b = await zone.boundingBox();
+    await page.mouse.click(b.x + b.width * 0.25, b.y + b.height * 0.33);
+    image = await imageDuModele();
+    verifier(Math.abs(image.proprietes.cadrageX - 25) <= 1 && Math.abs(image.proprietes.cadrageY - 33) <= 1, `point visible (${image.proprietes.cadrageX}, ${image.proprietes.cadrageY})`);
+    // Le zoom : on tire le curseur jusqu'au bout ; UNE commande au lâcher.
+    await page.getByRole('slider').scrollIntoViewIfNeeded();
+    const curseur = await page.getByRole('slider').boundingBox();
+    await page.mouse.move(curseur.x + 4, curseur.y + curseur.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(curseur.x + curseur.width + 20, curseur.y + curseur.height / 2, { steps: 8 });
+    await page.mouse.up();
+    image = await imageDuModele();
+    verifier(image.proprietes.zoom === 400, `zoom ${image.proprietes.zoom}`);
+    const style = await dansCanevas(image.id).locator('img').evaluate((i) => [getComputedStyle(i).objectPosition, getComputedStyle(i).transform]);
+    verifier(style[0] === '25% 33%' && style[1] === 'matrix(4, 0, 0, 4, 0, 0)', `rendu du cadrage ${style}`);
+    await capture('36-p13-cadrage');
+    // Un seul Ctrl+Z annule tout le geste du zoom.
+    await page.keyboard.press('Control+z');
+    verifier((await imageDuModele()).proprietes.zoom === 100, 'un Ctrl+Z pour le geste');
+  });
+
+  await scenario('P13-2 Lâcher un fichier sur l’image du canevas ; un fichier qui n’est pas une image est refusé', async () => {
+    const image = await imageDuModele();
+    const deposer = async (nom, type, octets) => {
+      const transfert = await page.evaluateHandle(
+        ([n, t, o]) => {
+          const d = new DataTransfer();
+          d.items.add(new File([new Uint8Array(o)], n, { type: t }));
+          return d;
+        },
+        [nom, type, [...octets]],
+      );
+      await dansCanevas(image.id).dispatchEvent('dragover', { dataTransfer: transfert });
+      await dansCanevas(image.id).dispatchEvent('drop', { dataTransfer: transfert });
+    };
+    const avant = (await imageDuModele()).proprietes.source;
+    await deposer('notes.txt', 'text/plain', Buffer.from('bonjour'));
+    await page.getByText(/n’est pas une image prise en charge/).waitFor();
+    verifier((await imageDuModele()).proprietes.source === avant, 'refusé : image inchangée');
+    // Une autre image (SVG), lâchée sur l'image : elle la remplace, sans quitter l'éditeur.
+    await deposer('logo.svg', 'image/svg+xml', Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#c00"/></svg>'));
+    await page.waitForFunction(() => document.querySelector('.canevas img')?.getAttribute('src')?.startsWith('data:image/svg+xml'));
+    verifier(page.url().startsWith('http://localhost'), 'toujours dans l’éditeur');
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 

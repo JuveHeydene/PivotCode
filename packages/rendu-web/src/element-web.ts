@@ -76,6 +76,12 @@ export type ElementWeb = {
    * dans l'aperçu du canevas.
    */
   readonly navigation?: string;
+  /**
+   * Phase 13 : attributs dont la valeur est une RESSOURCE du projet exporté
+   * (`{ src: 'image1' }` : l'image importée sous ce nom). Seuls les générateurs
+   * les rencontrent, après `extraireImages` ; le canevas garde l'adresse `data:`.
+   */
+  readonly ressources?: Readonly<Record<string, string>>;
 };
 
 export type NoeudWeb = ElementWeb & {

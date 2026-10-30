@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 13**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -42,6 +42,7 @@
 | [F23](#f23--le-thème-de-lapplication) | Le thème de l'application *(phase 9)* | éditeur → modèle → code |
 | [F24](#f24--taille-et-fond-de-tout-élément) | Taille et fond de tout élément *(phase 10)* | éditeur → modèle → code |
 | [F25](#f25--panneaux-à-étirer-listes-doptions-et-tableaux) | Panneaux à étirer ; listes d'options et tableaux *(phase 12)* | éditeur → modèle |
+| [F26](#f26--téléverser-et-cadrer-une-image) | Téléverser et cadrer une image *(phase 13)* | éditeur → modèle → code |
 
 ---
 
@@ -748,3 +749,17 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 - la grille envoie **une** commande `modifier-proprietes` avec `entetes` et `lignes` : un seul Ctrl+Z.
 
 Détails : [phase 12](../12-phase-12-ergonomie/00-objectifs-et-bilan.md).
+
+---
+
+## F26 — Téléverser et cadrer une image
+
+**Ce que voit l'utilisateur** : dans le panneau d'une Image ou d'un Avatar, « ⤒ Téléverser une image… » (ou un fichier lâché sur le champ, ou sur l'image dans le canevas) ; une grande photo est réduite à 1 600 px ; la section « Cadrage » montre l'image entière : un clic ou un glisser choisit le point qui reste visible, le curseur règle le zoom. Le panneau JSON abrège les images ; si le navigateur ne peut plus enregistrer le document, un message `STOCKAGE_PLEIN` prévient.
+
+**Le code** :
+- le modèle range l'image dans sa propriété, en adresse `data:` (`presentation: 'image'`) ; le cadrage est fait de trois nombres facultatifs (`cadrageX`, `cadrageY`, `zoom`) ;
+- `preparer-image.ts` lit et réduit le fichier ; `EditeursImage.tsx` (`ChampImage`, `EditeurCadrage`) ; `Canevas` reçoit les fichiers lâchés ;
+- rendu : un cadre `overflow: hidden` et un `img` avec `object-position` et `transform: scale` ;
+- export : `extraireImages` (rendu-web) remplace chaque adresse `data:` par un fichier `src/assets/image-N.ext`, importé par la page (`src={image1}`, `:src="image1"`).
+
+Détails : [phase 13](../13-phase-13-images/00-objectifs-et-bilan.md).

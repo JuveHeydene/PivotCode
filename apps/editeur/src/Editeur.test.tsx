@@ -924,3 +924,86 @@ describe('Phase 12 — ergonomie : listes, tableaux, panneaux', () => {
     expect((document.querySelector('.section-json') as HTMLElement).style.flex).toBe('0 0 336px');
   });
 });
+
+describe('Phase 13 — images : téléverser, cadrer', () => {
+  // Une vraie image PNG de 1 × 1 pixel.
+  const OCTETS_PNG = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0));
+  const png = (nom = 'photo.png', octets: Uint8Array = OCTETS_PNG) => new File([octets as Uint8Array<ArrayBuffer>], nom, { type: 'image/png' });
+  const source = (service: EditeurApplicatif, id = 'n1') => String(service.lireDocument().noeuds[id]?.proprietes['source']);
+
+  it('« Téléverser une image… » range l’image DANS le modèle (adresse data:) ; le canevas l’affiche', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Image' }));
+    expect(screen.getByText(/Image d’exemple/)).toBeTruthy(); // le dessin par défaut n'est pas « téléversé »
+    await utilisateur.upload(screen.getByLabelText(/^Image/), png());
+    await screen.findByText(/Image téléversée · 70 o/);
+    expect(source(service)).toMatch(/^data:image\/png;base64,iVBORw0KGgo/);
+    expect(elementCanevas('n1').querySelector('img')?.getAttribute('src')).toBe(source(service));
+    // « Utiliser une adresse » revient au champ d'adresse web.
+    await utilisateur.click(screen.getByRole('button', { name: 'Utiliser une adresse' }));
+    await utilisateur.type(screen.getByLabelText('Adresse web de l’image (URL)'), 'https://exemple.org/a.png');
+    expect(source(service)).toBe('https://exemple.org/a.png');
+  });
+
+  it('un fichier qui n’est pas une image est refusé avec un message ; le modèle ne change pas', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Image' }));
+    const avant = source(service);
+    fireEvent.change(screen.getByLabelText(/^Image/), { target: { files: [new File(['bonjour'], 'notes.txt', { type: 'text/plain' })] } });
+    expect(await screen.findByText(/« notes\.txt » n’est pas une image prise en charge/)).toBeTruthy();
+    expect(source(service)).toBe(avant);
+  });
+
+  it('un fichier lâché SUR une image du canevas la remplace', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Image' }));
+    const cible = elementCanevas('n1');
+    const transfert = { types: ['Files'], files: [png()], dropEffect: 'none' };
+    fireEvent.dragOver(cible, { dataTransfer: transfert });
+    fireEvent.drop(cible, { dataTransfer: transfert });
+    await vi.waitFor(() => expect(source(service)).toMatch(/^data:image\/png;base64,/));
+  });
+
+  it('cadrer : le point visible aux flèches (Maj : 10 %), le zoom ; une commande par geste ; rien ne touche l’image', async () => {
+    const { service, utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Image' }));
+    const avant = source(service);
+    const zone = screen.getByRole('group', { name: /Point visible de l’image/ });
+    zone.focus();
+    await utilisateur.keyboard('{Shift>}{ArrowRight}{/Shift}{ArrowUp}');
+    const proprietes = () => service.lireDocument().noeuds['n1']!.proprietes;
+    expect(proprietes()).toMatchObject({ cadrageX: 60, cadrageY: 49 });
+    const zoom = screen.getByRole('slider');
+    fireEvent.change(zoom, { target: { value: '150' } });
+    expect(proprietes()['zoom']).toBe(100); // pas encore : la commande part au lâcher
+    fireEvent.keyUp(zoom);
+    expect(proprietes()['zoom']).toBe(150);
+    expect(source(service)).toBe(avant);
+    // Le canevas montre le cadrage : l'image grandit autour du point choisi.
+    expect(elementCanevas('n1').querySelector('img')?.style.transform).toBe('scale(1.5)');
+    expect(elementCanevas('n1').querySelector('img')?.style.objectPosition).toBe('60% 49%');
+    // Un Ctrl+Z, tapé DANS le curseur (il n'a pas d'« annuler » à lui), annule le zoom seul.
+    zoom.focus();
+    await utilisateur.keyboard('{Control>}z{/Control}');
+    expect(proprietes()['zoom']).toBe(100);
+    expect(proprietes()['cadrageX']).toBe(60);
+  });
+
+  it('le panneau JSON abrège une grande image à l’affichage, mais « ⤓ » donne le JSON complet', async () => {
+    const { service, utilisateur, telechargerUnFichier } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Image' }));
+    await utilisateur.upload(screen.getByLabelText(/^Image/), png('grande.png', new Uint8Array(3000)));
+    await vi.waitFor(() => expect(source(service).length).toBeGreaterThan(4000));
+    const affiche = screen.getByLabelText('Modèle pivot (JSON)').textContent ?? '';
+    expect(affiche).toContain('data:image/png;base64,AAAAAAAAAAAA… (3 Ko)');
+    expect(affiche.length).toBeLessThan(source(service).length);
+    await utilisateur.click(screen.getByRole('button', { name: 'Télécharger interface.pivot.json' }));
+    expect(String(telechargerUnFichier.mock.calls[0]?.[1])).toContain(source(service));
+  });
+
+  it('stockage du navigateur plein : un avertissement, le document reste ouvert', () => {
+    const service = new EditeurApplicatif(catalogue, new GenerateurSequentiel(), new DepotMemoire(documentExemple));
+    render(<Editeur service={service} surveillerStockage={(ecouteur) => (ecouteur(true), () => {})} />);
+    expect(screen.getByText('STOCKAGE_PLEIN')).toBeTruthy();
+  });
+});

@@ -11,13 +11,15 @@ import './editeur.css';
 const CLE_STOCKAGE = 'plateforme.document';
 
 const catalogue = new Catalogue(composantsDeBase);
-const service = new EditeurApplicatif(catalogue, new GenerateurUuid(), new DepotLocalStorage(CLE_STOCKAGE));
+const depot = new DepotLocalStorage(CLE_STOCKAGE);
+const service = new EditeurApplicatif(catalogue, new GenerateurUuid(), depot);
+const surveillerStockage = (ecouteur: (plein: boolean) => void) => depot.surveiller(ecouteur);
 
 const racine = document.getElementById('root');
 if (racine === null) throw new Error('Élément #root introuvable dans index.html');
 
 createRoot(racine).render(
   <StrictMode>
-    <Editeur service={service} />
+    <Editeur service={service} surveillerStockage={surveillerStockage} />
   </StrictMode>,
 );

@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 13**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -96,7 +96,7 @@
 | D88 | Canevas d'édition inerte ; un lien ne quitte jamais l'éditeur | ✅ En vigueur | idem |
 | D89 | 14 icônes SVG intégrées | ✅ En vigueur | idem |
 | D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur pour le **stockage**, **précisée en phase 12 (D132 à D134)** : le panneau présente une liste et une grille | idem |
-| D91 | Image par défaut intégrée | ✅ En vigueur | idem |
+| D91 | Image par défaut intégrée | ✅ En vigueur, **étendue en phase 13 (D137, D140)** : toute image téléversée est intégrée de la même façon ; l'Image est un cadre | idem |
 | D92 | Schémas : attachées partout à plat, exactes en imbriqué | ✅ En vigueur | idem |
 | D93 | Aiguillage `if` / `then` dans les schémas | ✅ En vigueur | idem |
 | D94 | Document vitrine ; parité sur 87 éléments, état des champs | ✅ En vigueur | idem |
@@ -142,3 +142,12 @@
 | D134 | Éditeur de tableau : une grille, une commande par action | ✅ En vigueur | idem |
 | D135 | Placé à x, « pleine largeur » jusqu'au bord droit | ✅ En vigueur | idem |
 | D136 | Brouillons dans les éditeurs de données | ✅ En vigueur | idem |
+| D137 | Image téléversée rangée dans sa propriété (`data:`) | ✅ En vigueur | [phase 13 › 01](../13-phase-13-images/01-conception-et-decisions.md) |
+| D138 | Préparer l'image : formats, réduction à 1 600 px, limite | ✅ En vigueur | idem |
+| D139 | Cadrage non destructif : point visible et zoom | ✅ En vigueur | idem |
+| D140 | L'Image est un cadre qui contient l'image | ✅ En vigueur | idem |
+| D141 | Export : images intégrées → fichiers `src/assets/` importés | ✅ En vigueur | idem |
+| D142 | Champ image ; fichier lâché sur le canevas | ✅ En vigueur | idem |
+| D143 | JSON abrégé à l'affichage | ✅ En vigueur | idem |
+| D144 | Avertissement « stockage plein » | ✅ En vigueur | idem |
+| D145 | Ctrl+Z hors des champs de frappe | ✅ En vigueur | idem |

@@ -33,9 +33,11 @@ type Props = {
   pageId?: NoeudId | undefined;
   /** Phase 8 : en aperçu, un bouton ou un lien vers une page la fait afficher. */
   onNaviguer?: (chemin: string) => void;
+  /** Phase 13 : un fichier image lâché SUR une image (ou un avatar) la remplace. */
+  onDeposerImage?: (id: NoeudId, fichier: File) => void;
 };
 
-export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner, pageId, onNaviguer }: Props) {
+export function Canevas({ document, catalogue, selectionId, onSelectionner, apercu, glisser, grille = false, onRedimensionner, pageId, onNaviguer, onDeposerImage }: Props) {
   const arbre =
     pageId === undefined ? arbreWeb(document, catalogue, { inconnu: 'remplacer' }) : arbreWebPage(document, catalogue, pageId, { inconnu: 'remplacer' });
   const conteneur = useRef<HTMLDivElement>(null);
@@ -64,6 +66,7 @@ export function Canevas({ document, catalogue, selectionId, onSelectionner, aper
         glisser={glisser}
         catalogue={catalogue}
         onNaviguer={onNaviguer}
+        onDeposerImage={onDeposerImage}
         estRacine
       />
       {!apercu && redimensionnable && selectionId !== null && onRedimensionner !== undefined && glisser?.enCours !== true && (
@@ -81,8 +84,12 @@ type PropsRendu = {
   glisser?: GestionGlisser | undefined;
   catalogue: Catalogue;
   onNaviguer?: ((chemin: string) => void) | undefined;
+  onDeposerImage?: ((id: NoeudId, fichier: File) => void) | undefined;
   estRacine?: boolean;
 };
+
+/** Phase 13 : on glisse un FICHIER (depuis le bureau), et non un élément de l'éditeur. */
+const glisseUnFichier = (e: DragEvent) => e.dataTransfer?.types.includes('Files') === true;
 
 /**
  * Les props React d'un élément : attributs traduits pour React, et style.
@@ -113,7 +120,7 @@ function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolea
   return creer(element, props, contenu);
 }
 
-function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, onNaviguer, estRacine = false }: PropsRendu) {
+function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalogue, onNaviguer, onDeposerImage, estRacine = false }: PropsRendu) {
   const attributs: Record<string, unknown> = { 'data-noeud-id': noeud.id, ...propsReact(noeud, apercu, true) };
   // Un lien ne fait jamais quitter l'éditeur, même en aperçu. Phase 8 : un bouton ou
   // un lien vers une PAGE de l'application affiche cette page (aperçu seulement).
@@ -150,9 +157,26 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
       // Glisser-déposer (édition seulement). La racine peut recevoir, pas partir.
       attributs['draggable'] = !estRacine;
       attributs['onDragStart'] = (e: DragEvent) => glisser.debuter({ type: 'deplacer', id: noeud.id }, e);
-      attributs['onDragOver'] = (e: DragEvent) => glisser.survoler(noeud.id, 'canevas', e);
+      // Phase 13 : un fichier image se lâche sur un composant qui a une propriété « image »
+      // (lu dans le catalogue). Ailleurs, le fichier est ignoré (l'éditeur empêche le navigateur de l'ouvrir).
+      const recoitImage =
+        onDeposerImage !== undefined && (catalogue.trouver(noeud.composant)?.proprietes.some((p) => p.type === 'texte' && p.presentation === 'image') ?? false);
+      attributs['onDragOver'] = (e: DragEvent) => {
+        if (!glisseUnFichier(e)) return glisser.survoler(noeud.id, 'canevas', e);
+        if (!recoitImage) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = 'copy';
+      };
       attributs['onDragLeave'] = () => glisser.quitter(noeud.id);
-      attributs['onDrop'] = (e: DragEvent) => glisser.deposer(noeud.id, 'canevas', e);
+      attributs['onDrop'] = (e: DragEvent) => {
+        if (!glisseUnFichier(e)) return glisser.deposer(noeud.id, 'canevas', e);
+        if (!recoitImage) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const fichier = e.dataTransfer.files[0];
+        if (fichier !== undefined) onDeposerImage?.(noeud.id, fichier);
+      };
       attributs['onDragEnd'] = glisser.terminer;
     }
   }
@@ -169,6 +193,7 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
         glisser={glisser}
         catalogue={catalogue}
         onNaviguer={onNaviguer}
+        onDeposerImage={onDeposerImage}
       />
     );
     // Enveloppe (les <li> d'une Liste) : la même que dans le code généré.

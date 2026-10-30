@@ -30,6 +30,9 @@ function formatDuTexte(p: DefinitionPropriete & { type: 'texte' }): SchemaJson {
       return { description: 'Une ligne du tableau par ligne (\\n) ; cellules séparées par « ; ».' };
     case 'option':
       return { description: `L’une des lignes de la propriété « ${p.source ?? ''} », ou "".` };
+    case 'image':
+      // Phase 13 : une image téléversée est rangée DANS le document ; l'export en fait un fichier.
+      return { description: 'Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).' };
     default:
       return {};
   }

@@ -12,3 +12,5 @@ export { versNomCss, styleEnLigne, nomDePaquet, echapperHtml, nomsDeComposantsPa
 export { documentDemonstration } from './document-demonstration';
 export { documentVitrine } from './document-vitrine';
 export { documentSite } from './document-site';
+export { decoderAdresseData, extraireImages } from './images';
+export type { ImageExtraite, RegistreImages } from './images';

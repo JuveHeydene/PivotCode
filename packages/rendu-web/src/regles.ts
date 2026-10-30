@@ -424,19 +424,35 @@ const regles: Readonly<Record<string, Regle>> = {
   Image: (l) => {
     // Largeur et hauteur sont COMMUNES (phase 10). Pour une image, 0 a un sens propre :
     // largeur 0 = toute la place, hauteur 0 = automatique (proportions gardées).
+    // Phase 13 : un CADRE (qui coupe ce qui dépasse) contient l'image ; le cadrage
+    // (point visible, zoom) ne modifie pas l'image, seulement ce qu'on en voit.
     const arrondi = l.nombre('arrondi');
+    const point = `${l.nombre('cadrageX')}% ${l.nombre('cadrageY')}%`;
+    const zoom = l.nombre('zoom');
     return {
-      balise: 'img',
-      attributs: { src: l.texte('source'), alt: l.texte('description') },
+      balise: 'div',
       style: {
         display: 'block',
         ...(l.nombre('largeur') > 0 ? {} : { width: '100%' }),
         maxWidth: '100%',
-        ...(l.nombre('hauteur') > 0 ? {} : { height: 'auto' }),
-        objectFit: l.texte('ajustement') === 'contenir' ? 'contain' : 'cover',
+        overflow: 'hidden',
         margin: px(l.nombre('marge')),
         ...(arrondi > 0 ? { borderRadius: px(arrondi) } : {}),
       },
+      interne: [
+        {
+          balise: 'img',
+          attributs: { src: l.texte('source'), alt: l.texte('description') },
+          style: {
+            display: 'block',
+            width: '100%',
+            height: l.nombre('hauteur') > 0 ? '100%' : 'auto',
+            objectFit: l.texte('ajustement') === 'contenir' ? 'contain' : 'cover',
+            objectPosition: point,
+            ...(zoom > 100 ? { transform: `scale(${zoom / 100})`, transformOrigin: point } : {}),
+          },
+        },
+      ],
     };
   },
 

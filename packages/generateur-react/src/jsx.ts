@@ -105,7 +105,8 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
   const sousElements = contenus(e, enfantsModele);
   const sansEnfant = sousElements.length === 0;
   const vide = sansEnfant && contenu === null;
-  const attributs = attributsReact(e).map(attributJsx);
+  // Phase 13 : une image du projet (importée sous ce nom), puis les attributs ordinaires.
+  const attributs = [...Object.entries(e.ressources ?? {}).map(([nom, variable]) => `${nom}={${variable}}`), ...attributsReact(e).map(attributJsx)];
   // Phase 8 : au clic, aller à une autre page (un lien, lui, a déjà son adresse « #/… »).
   if (e.navigation !== undefined && e.balise !== 'a') attributs.push(`onClick={() => naviguer(${chaineJs(e.navigation)})}`);
   const avecStyle = Object.keys(e.style).length > 0;

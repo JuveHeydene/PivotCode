@@ -138,8 +138,24 @@ describe('actions et données', () => {
   });
 
   it('Image : largeur 0 = toute la place ; ajustement', () => {
-    expect(decrire('Image', { largeur: 0, ajustement: 'contenir' }).style).toMatchObject({ width: '100%', objectFit: 'contain' });
-    expect(decrire('Image', { source: 'https://x/y.png', description: 'Y' }).attributs).toEqual({ src: 'https://x/y.png', alt: 'Y' });
+    const e = decrire('Image', { largeur: 0, hauteur: 0, ajustement: 'contenir' });
+    expect(e.style).toMatchObject({ width: '100%', overflow: 'hidden' }); // le cadre (phase 13)
+    expect(e.interne?.[0]?.style).toMatchObject({ width: '100%', height: 'auto', objectFit: 'contain' });
+    expect(decrire('Image', { source: 'https://x/y.png', description: 'Y' }).interne?.[0]?.attributs).toEqual({ src: 'https://x/y.png', alt: 'Y' });
+  });
+
+  it('phase 13 : cadrage (point visible, zoom) sans modifier l’image', () => {
+    // Par défaut : le centre, sans zoom.
+    const defaut = decrire('Image').interne?.[0]?.style ?? {};
+    expect(defaut['objectPosition']).toBe('50% 50%');
+    expect(defaut['transform']).toBeUndefined();
+    // Un point et un zoom : l'image s'agrandit AUTOUR de ce point, le cadre coupe le reste.
+    const img = decrire('Image', { cadrageX: 20, cadrageY: 75, zoom: 150 }).interne?.[0]?.style ?? {};
+    expect(img).toMatchObject({ objectPosition: '20% 75%', transform: 'scale(1.5)', transformOrigin: '20% 75%' });
+    // Une hauteur choisie : le cadre la prend (propriété commune), l'image le remplit.
+    const e = decrire('Image', { hauteur: 120 });
+    expect(e.style['height']).toBe('120px');
+    expect(e.interne?.[0]?.style['height']).toBe('100%');
   });
 
   it('Tableau : en-têtes et lignes ; une ligne trop courte est complétée', () => {

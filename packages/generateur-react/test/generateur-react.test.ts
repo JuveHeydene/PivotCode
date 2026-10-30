@@ -98,7 +98,7 @@ describe('échappement', () => {
 
 describe('genererProjetReact', () => {
   const fichiers = genererProjetReact(documentDemonstration, catalogue, { nom: 'Démo Inscription' });
-  const contenu = (chemin: string) => fichiers.find((f) => f.chemin === chemin)?.contenu ?? '';
+  const contenu = (chemin: string) => String(fichiers.find((f) => f.chemin === chemin)?.contenu ?? '');
 
   it('produit un projet Vite + React complet', () => {
     expect(fichiers.map((f) => f.chemin)).toEqual([
@@ -173,7 +173,7 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
 
 describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)', () => {
   const fichiers = genererProjetReact(documentSite, catalogue);
-  const contenu = (chemin: string) => fichiers.find((f) => f.chemin === chemin)?.contenu ?? '';
+  const contenu = (chemin: string) => String(fichiers.find((f) => f.chemin === chemin)?.contenu ?? '');
   const app = contenu('src/App.jsx');
 
   it('un fichier par page, nommé d’après son titre, et un module de navigation', () => {
@@ -208,5 +208,50 @@ describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)'
   it('est déterministe ; un document d’une seule page n’a pas de dossier pages', () => {
     expect(genererProjetReact(documentSite, catalogue)).toEqual(fichiers);
     expect(genererProjetReact(documentDemonstration, catalogue).some((f) => f.chemin.startsWith('src/pages/'))).toBe(false);
+  });
+});
+
+describe('phase 13 : les images intégrées deviennent des fichiers du projet', () => {
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const img = (id: string, parentId: string, source: string) => ({ id, composant: 'Image', proprietes: { source, description: 'Photo' }, parentId, enfants: [] });
+
+  it('une page : import depuis ./assets, src={image1}, plus aucune adresse data: dans le code', () => {
+    const document: DocumentPivot = {
+      versionMetamodele: 2,
+      racineId: 'r',
+      noeuds: {
+        r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['a', 'b', 'c'] },
+        a: img('a', 'r', PNG),
+        b: img('b', 'r', 'https://exemple.org/photo.jpg'),
+        c: img('c', 'r', PNG),
+      },
+    };
+    const fichiers = genererProjetReact(document, catalogue);
+    const app = String(fichiers.find((f) => f.chemin === 'src/App.jsx')?.contenu);
+    expect(app).toContain("import image1 from './assets/image-1.png';");
+    expect(app.match(/src=\{image1\}/g)).toHaveLength(2); // deux fois la même image : un seul fichier
+    expect(app).toContain('src="https://exemple.org/photo.jpg"'); // une adresse web reste une adresse
+    expect(app).not.toContain('data:image');
+    const png = fichiers.find((f) => f.chemin === 'src/assets/image-1.png')?.contenu;
+    expect(png).toBeInstanceOf(Uint8Array);
+    expect((png as Uint8Array).length).toBe(70);
+  });
+
+  it('plusieurs pages : chaque page importe SES images depuis ../assets ; un fichier par image', () => {
+    const site = JSON.parse(JSON.stringify(documentSite)) as { noeuds: Record<string, unknown> } & DocumentPivot;
+    const ajouter = (id: string, page: string) => {
+      const p = site.noeuds[page] as unknown as { enfants: string[] };
+      p.enfants = [...p.enfants, id];
+      site.noeuds[id] = { ...img(id, page, PNG), proprietes: { source: PNG, description: 'Photo', x: 16, y: 600 } };
+    };
+    ajouter('i1', 'p-accueil');
+    ajouter('i2', 'p-contact');
+    const fichiers = genererProjetReact(site, catalogue);
+    const contenu = (chemin: string) => String(fichiers.find((f) => f.chemin === chemin)?.contenu ?? '');
+    expect(contenu('src/pages/Accueil.jsx')).toContain("import image1 from '../assets/image-1.png';");
+    expect(contenu('src/pages/Contact.jsx')).toContain("import image1 from '../assets/image-1.png';");
+    expect(contenu('src/pages/Services.jsx')).not.toContain('import image');
+    expect(fichiers.filter((f) => f.chemin.startsWith('src/assets/')).map((f) => f.chemin)).toEqual(['src/assets/image-1.png']);
   });
 });

@@ -4,7 +4,8 @@
 import { strToU8, zipSync } from 'fflate';
 import type { Zippable } from 'fflate';
 
-export type FichierAExporter = { readonly chemin: string; readonly contenu: string };
+/** Un fichier du projet : du texte, ou des octets (une image extraite du modèle, phase 13). */
+export type FichierAExporter = { readonly chemin: string; readonly contenu: string | Uint8Array };
 
 /** Signature injectée dans l'éditeur (remplaçable dans les tests). */
 export type Telecharger = (dossier: string, fichiers: readonly FichierAExporter[]) => void;
@@ -18,7 +19,7 @@ const DATE_FIXE = new Date(2000, 0, 1);
 /** Construit le zip : chaque fichier est rangé dans `dossier/`. Fonction pure. */
 export function creerZip(dossier: string, fichiers: readonly FichierAExporter[]): Uint8Array {
   const contenu: Zippable = {};
-  for (const f of fichiers) contenu[`${dossier}/${f.chemin}`] = strToU8(f.contenu);
+  for (const f of fichiers) contenu[`${dossier}/${f.chemin}`] = typeof f.contenu === 'string' ? strToU8(f.contenu) : f.contenu;
   return zipSync(contenu, { mtime: DATE_FIXE });
 }
 

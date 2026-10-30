@@ -5,6 +5,7 @@
 // Deux présentations (phase 4) : « à plat » (le format interne) ou « imbriquée »
 // (le format d'échange). Le brouillon peut être collé dans l'un ou l'autre format.
 import { useState } from 'react';
+import { abregerAdressesData } from '../outils-images';
 import { depuisImbrique, estFormatImbrique, versImbrique } from '@plateforme/format-imbrique';
 import type { Catalogue, DocumentPivot, ErreurModele, NoeudId, ServiceEditeur } from '@plateforme/noyau';
 import type { TelechargerFichier } from '../adaptateurs/telechargement';
@@ -28,7 +29,11 @@ const FICHIERS: Record<Format, string> = { plat: 'interface.pivot.json', imbriqu
 export function VueModelePivot({ document, service, catalogue, onSelectionner, telechargerUnFichier }: Props) {
   const [etat, setEtat] = useState<Etat>({ mode: 'lecture' });
   const [format, setFormat] = useState<Format>('plat');
-  const json = JSON.stringify(format === 'plat' ? document : versImbrique(document), null, 2);
+  const presente = format === 'plat' ? document : versImbrique(document);
+  const json = JSON.stringify(presente, null, 2);
+  // Phase 13 : à l'AFFICHAGE seulement, une image téléversée (des centaines de milliers de
+  // caractères) est abrégée. « ⤓ » et « Modifier » donnent toujours le JSON complet.
+  const affiche = JSON.stringify(abregerAdressesData(presente), null, 2);
 
   if (etat.mode === 'lecture') {
     return (
@@ -59,7 +64,8 @@ export function VueModelePivot({ document, service, catalogue, onSelectionner, t
           </button>
           <span className="taille">{Object.keys(document.noeuds).length} nœud(s)</span>
         </div>
-        <pre aria-label="Modèle pivot (JSON)">{json}</pre>
+        {affiche !== json && <p className="indice">Images téléversées abrégées à l’affichage ; « ⤓ » et « Modifier » donnent le JSON complet.</p>}
+        <pre aria-label="Modèle pivot (JSON)">{affiche}</pre>
       </div>
     );
   }

@@ -2256,7 +2256,8 @@
           "properties": {
             "source": {
               "type": "string",
-              "title": "Adresse de l’image (URL)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Image",
               "default": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E"
             },
             "description": {
@@ -2272,6 +2273,27 @@
               ],
               "title": "Ajustement",
               "default": "couvrir"
+            },
+            "cadrageX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, horizontal (%)",
+              "default": 50
+            },
+            "cadrageY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, vertical (%)",
+              "default": 50
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 400,
+              "title": "Zoom (%)",
+              "default": 100
             },
             "arrondi": {
               "type": "number",
@@ -2736,7 +2758,8 @@
             },
             "image": {
               "type": "string",
-              "title": "Photo (URL, facultative)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Photo (facultative)",
               "default": ""
             },
             "taille": {
@@ -5299,7 +5322,8 @@
           "properties": {
             "source": {
               "type": "string",
-              "title": "Adresse de l’image (URL)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Image",
               "default": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E"
             },
             "description": {
@@ -5315,6 +5339,27 @@
               ],
               "title": "Ajustement",
               "default": "couvrir"
+            },
+            "cadrageX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, horizontal (%)",
+              "default": 50
+            },
+            "cadrageY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, vertical (%)",
+              "default": 50
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 400,
+              "title": "Zoom (%)",
+              "default": 100
             },
             "arrondi": {
               "type": "number",
@@ -5849,7 +5894,8 @@
             },
             "image": {
               "type": "string",
-              "title": "Photo (URL, facultative)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Photo (facultative)",
               "default": ""
             },
             "taille": {
@@ -8311,7 +8357,8 @@
           "properties": {
             "source": {
               "type": "string",
-              "title": "Adresse de l’image (URL)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Image",
               "default": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E"
             },
             "description": {
@@ -8327,6 +8374,27 @@
               ],
               "title": "Ajustement",
               "default": "couvrir"
+            },
+            "cadrageX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, horizontal (%)",
+              "default": 50
+            },
+            "cadrageY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "title": "Point visible, vertical (%)",
+              "default": 50
+            },
+            "zoom": {
+              "type": "number",
+              "minimum": 100,
+              "maximum": 400,
+              "title": "Zoom (%)",
+              "default": 100
             },
             "arrondi": {
               "type": "number",
@@ -8861,7 +8929,8 @@
             },
             "image": {
               "type": "string",
-              "title": "Photo (URL, facultative)",
+              "description": "Une adresse web, ou une image intégrée au document (adresse data:image/…, par exemple après un téléversement).",
+              "title": "Photo (facultative)",
               "default": ""
             },
             "taille": {

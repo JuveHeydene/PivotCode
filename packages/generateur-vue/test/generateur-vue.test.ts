@@ -88,7 +88,7 @@ describe('genererProjetVue', () => {
   });
 
   it('package.json : dépendance Vue', () => {
-    const paquet = JSON.parse(fichiers[0]!.contenu) as { name: string; dependencies: Record<string, string> };
+    const paquet = JSON.parse(String(fichiers[0]!.contenu)) as { name: string; dependencies: Record<string, string> };
     expect(paquet.name).toBe('demo-inscription');
     expect(Object.keys(paquet.dependencies)).toEqual(['vue']);
   });
@@ -138,7 +138,7 @@ describe('phase 5 : les 23 composants (document vitrine)', () => {
 
 describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)', () => {
   const fichiers = genererProjetVue(documentSite, catalogue);
-  const contenu = (chemin: string) => fichiers.find((f) => f.chemin === chemin)?.contenu ?? '';
+  const contenu = (chemin: string) => String(fichiers.find((f) => f.chemin === chemin)?.contenu ?? '');
   const app = contenu('src/App.vue');
 
   it('un fichier .vue par page et un module de navigation', () => {
@@ -166,5 +166,37 @@ describe('phases 8 et 11 : plusieurs pages, UN FICHIER PAR PAGE (document site)'
 
   it('est déterministe', () => {
     expect(genererProjetVue(documentSite, catalogue)).toEqual(fichiers);
+  });
+});
+
+describe('phase 13 : les images intégrées deviennent des fichiers du projet', () => {
+  const PNG =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  it('une page : <script setup> importe l’image, :src="image1", plus aucune adresse data: dans le code', () => {
+    const document: DocumentPivot = {
+      versionMetamodele: 2,
+      racineId: 'r',
+      noeuds: {
+        r: { id: 'r', composant: 'Conteneur', proprietes: {}, parentId: null, enfants: ['a'] },
+        a: { id: 'a', composant: 'Image', proprietes: { source: PNG, description: 'Photo' }, parentId: 'r', enfants: [] },
+      },
+    };
+    const fichiers = genererProjetVue(document, catalogue);
+    const app = String(fichiers.find((f) => f.chemin === 'src/App.vue')?.contenu);
+    expect(app).toContain("<script setup>\nimport image1 from './assets/image-1.png';\n</script>");
+    expect(app).toContain(':src="image1"');
+    expect(app).not.toContain('data:image');
+    expect((fichiers.find((f) => f.chemin === 'src/assets/image-1.png')?.contenu as Uint8Array).length).toBe(70);
+  });
+
+  it('une page avec navigation ET image : un seul <script setup> avec les deux imports', () => {
+    const site = JSON.parse(JSON.stringify(documentSite)) as { noeuds: Record<string, unknown> } & DocumentPivot;
+    const accueil = site.noeuds['p-accueil'] as unknown as { enfants: string[] };
+    accueil.enfants = [...accueil.enfants, 'i1'];
+    site.noeuds['i1'] = { id: 'i1', composant: 'Image', proprietes: { source: PNG, description: 'Photo', x: 16, y: 600 }, parentId: 'p-accueil', enfants: [] };
+    const page = String(genererProjetVue(site, catalogue).find((f) => f.chemin === 'src/pages/Accueil.vue')?.contenu);
+    expect(page).toContain("<script setup>\nimport { naviguer } from '../navigation.js';\nimport image1 from '../assets/image-1.png';\n</script>");
+    expect(page.match(/<script setup>/g)).toHaveLength(1);
   });
 });

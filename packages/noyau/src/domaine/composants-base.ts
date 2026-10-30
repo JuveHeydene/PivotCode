@@ -145,6 +145,17 @@ const pleineLargeur = (defaut: boolean): DefinitionPropriete => ({
   obligatoire: false,
 });
 
+/**
+ * Phase 13 : le CADRAGE d'une image, sans la modifier. Le point (cadrageX, cadrageY),
+ * en % de l'image, reste visible quand le cadre la coupe ; le zoom agrandit autour
+ * de ce point. Facultatives : un ancien document prend les valeurs par défaut.
+ */
+const cadrage: readonly DefinitionPropriete[] = [
+  { nom: 'cadrageX', libelle: 'Point visible, horizontal (%)', type: 'nombre', defaut: 50, min: 0, max: 100, groupe: 'Cadrage', obligatoire: false },
+  { nom: 'cadrageY', libelle: 'Point visible, vertical (%)', type: 'nombre', defaut: 50, min: 0, max: 100, groupe: 'Cadrage', obligatoire: false },
+  { nom: 'zoom', libelle: 'Zoom (%)', type: 'nombre', defaut: 100, min: 100, max: 400, groupe: 'Cadrage', obligatoire: false },
+];
+
 const options: DefinitionPropriete = {
   nom: 'options',
   libelle: 'Options',
@@ -466,7 +477,8 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     categorie: 'donnees',
     accepteEnfants: false,
     proprietes: [
-      { nom: 'source', libelle: 'Adresse de l’image (URL)', type: 'texte', defaut: IMAGE_PAR_DEFAUT, obligatoire: true },
+      // Phase 13 : une adresse, ou une image téléversée (adresse `data:`, extraite en fichier à l'export).
+      { nom: 'source', libelle: 'Image', type: 'texte', presentation: 'image', defaut: IMAGE_PAR_DEFAUT, obligatoire: true },
       { nom: 'description', libelle: 'Description (texte alternatif)', type: 'texte', defaut: 'Image', obligatoire: true },
       {
         nom: 'ajustement',
@@ -476,6 +488,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
         defaut: 'couvrir',
         obligatoire: false,
       },
+      ...cadrage,
       arrondi,
       marge,
     ],
@@ -559,7 +572,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     accepteEnfants: false,
     proprietes: [
       { nom: 'initiales', libelle: 'Initiales', type: 'texte', defaut: 'AB', obligatoire: true },
-      { nom: 'image', libelle: 'Photo (URL, facultative)', type: 'texte', defaut: '', obligatoire: false },
+      { nom: 'image', libelle: 'Photo (facultative)', type: 'texte', presentation: 'image', defaut: '', obligatoire: false },
       { nom: 'taille', libelle: 'Taille (px)', type: 'nombre', defaut: 48, min: 16, max: 256, obligatoire: false },
       couleur('primaire'),
       marge,
