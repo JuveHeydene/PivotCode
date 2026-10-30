@@ -1,7 +1,7 @@
 # Tous les appels de React vers le noyau
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**.
 >
 > React ne parle au noyau **que** par l'objet `service`, qui implémente le port entrant `ServiceEditeur`. Ce document liste **tous** ces appels, dit **quand** ils ont lieu et **ce que fait le noyau** en réponse.
 > Pour suivre une fonctionnalité de bout en bout, voir aussi [04-fonctionnement-des-fonctionnalites.md](04-fonctionnement-des-fonctionnalites.md).
@@ -82,7 +82,9 @@ C'est **le seul moyen** de modifier le modèle pivot.
 | Clic sur une **variante** (« + Ligne ») *(phase 5)* | `Editeur.tsx` → `ajouter(composant, depart)` | `{ type: 'ajouter-noeud', …, proprietes: { direction: 'ligne' } }` |
 | Ajout ou dépôt dans une **zone libre** *(phase 5)* | `Editeur.tsx` → `ajouter` ; `use-glisser-deposer.ts` → `deposer` | `ajouter-noeud` ou `deplacer-noeud` avec `proprietes: { x, y }` |
 | « **+ Page** » *(phase 8)* | `Editeur.tsx` → `ajouterPage` | `{ type: 'ajouter-noeud', parentId: racine, composant: 'Page', proprietes: { titre, chemin } }` |
-| Tirer une **poignée** du cadre de redimensionnement *(phase 7)* | `Canevas.tsx` → `CadreRedimensionnement` → `onRedimensionner` (dans `Editeur.tsx`) | `{ type: 'modifier-proprietes', id, valeurs: { largeurCadre, hauteurCadre } }` |
+| Tirer une **poignée** du cadre de redimensionnement *(phase 7)* | `Canevas.tsx` → `CadreRedimensionnement` → `onRedimensionner` (dans `Editeur.tsx`) | `{ type: 'modifier-proprietes', id, valeurs: { largeur, hauteur } }` (noms communs depuis la phase 10) |
+| Une action dans la **grille d'un tableau** : ajouter une ligne ou une colonne, saisir une cellule *(phase 12)* | `PanneauProprietes.tsx` → `EditeurTableau` → `onModifierPlusieurs` (dans `Editeur.tsx`) | `{ type: 'modifier-proprietes', id, valeurs: { entetes, lignes } }` : **une** commande, donc **un** Ctrl+Z |
+| Une action dans l'**éditeur d'options** *(phase 12)* | `PanneauProprietes.tsx` → `EditeurListe` → `onModifier` | `{ type: 'modifier-propriete', id, nom: 'options', valeur }` (le texte, une option par ligne) |
 | **Flèches** du clavier sur un élément d'une zone libre *(phase 5)* | `Editeur.tsx` (écouteur `keydown`) | `{ type: 'modifier-propriete', id, nom: 'x' ou 'y', valeur }` |
 
 ### 4.2 Ce que fait le noyau, toujours dans le même ordre

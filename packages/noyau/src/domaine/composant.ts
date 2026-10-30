@@ -32,8 +32,15 @@ export type DefinitionPropriete =
       readonly multiligne?: boolean;
       /** Phase 8 : forme imposée (expression régulière), par exemple un chemin « /contact ». */
       readonly motif?: string;
-      /** Phase 9 : présentation dans le panneau (« couleur » : un sélecteur de couleur). */
-      readonly presentation?: 'couleur';
+      /**
+       * Présentation dans le panneau. Phase 9 : « couleur » (sélecteur de couleur).
+       * Phase 12 : « liste » (une ligne par option, à ajouter, déplacer, supprimer),
+       * « option » (une des lignes de la propriété `source`), « tableau » (une grille ;
+       * `source` = la propriété des en-têtes). La VALEUR reste un texte.
+       */
+      readonly presentation?: 'couleur' | 'liste' | 'option' | 'tableau';
+      /** Phase 12 : la propriété liée (les options d'un choix, les en-têtes d'un tableau). */
+      readonly source?: string;
       /**
        * Phase 8 : la valeur doit être UNIQUE parmi les nœuds du même composant
        * (deux pages ne peuvent pas avoir le même chemin). Règle GLOBALE (R10).

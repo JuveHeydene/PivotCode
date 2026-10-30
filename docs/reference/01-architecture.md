@@ -1,7 +1,7 @@
 # Architecture actuelle du système
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 03](../01-phase-1-modele-pivot-et-editeur/03-conception-architecture.md), [phase 2 › 02](../02-phase-2-generateurs-react-vue/02-conception-architecture.md), [phase 3 › 02](../03-phase-3-deplacement-et-json-schema/02-conception-architecture.md) ; comparer montre l'évolution.
 
 > Ce document décrit **comment le système est construit**, avec des diagrammes UML.
@@ -433,12 +433,16 @@ classDiagram
 ```mermaid
 flowchart TB
     main["main.tsx<br/>(racine de composition)"] --> Editeur
-    Editeur["Editeur<br/>useDocument(service)<br/>état local : selectionId, erreurs, apercu<br/>exporter(cible) → générateurs → telecharger"]
-    Editeur --> Palette["Palette<br/>(un bouton par DefinitionComposant,<br/>cliquable et glissable)"]
+    Editeur["Editeur<br/>useDocument(service)<br/>état local : selectionId, pageChoisie, erreurs, apercu, disposition<br/>exporter(cible) → générateurs → telecharger"]
+    Editeur --> Palette["Palette<br/>(un bouton par DefinitionComposant et variante,<br/>cliquable et glissable)"]
     Editeur --> GD["useGlisserDeposer<br/>(regles-depot pures)"]
     Editeur --> Arbre["Arbre → BrancheArbre (récursif)"]
+    Editeur --> BP["BarrePages (phase 8)<br/>onglets, + Page, Thème"]
     Editeur --> Canevas["Canevas → RenduWeb (récursif)<br/>affiche l'arbre web de rendu-web<br/>modes édition / aperçu"]
-    Editeur --> PP["PanneauProprietes → Champ × n<br/>(texte | ChampNombre | case | select)"]
+    Canevas --> Cadre["CadreRedimensionnement (phases 7, 10)<br/>poignées → modifier-proprietes"]
+    Editeur --> PP["PanneauProprietes → Champ × n<br/>(ChampTexte | ChampNombre | case | select | ChampCouleur)"]
+    PP --> ED["EditeurListe, EditeurTableau (phase 12)<br/>useBrouillon"]
+    Editeur --> SEP["Separateur × 3 (phase 12)<br/>palette, propriétés, JSON → disposition"]
     Editeur --> VMP["VueModelePivot<br/>état : lecture | édition(brouillon, erreurs)"]
 ```
 
@@ -451,6 +455,8 @@ L'état est réparti avec soin :
 | Les messages d'erreur | État React local d'`Editeur` | Idem |
 | Le brouillon JSON | État React local de `VueModelePivot` | Il **ne doit pas** suivre le document pendant l'édition |
 | Le brouillon d'un champ nombre | État local de `ChampNombre` | Une saisie intermédiaire (`""`, `"-"`) n'est pas un nombre valide |
+| La disposition des panneaux *(phase 12)* | État local d'`Editeur`, rangé par `disposition.ts` dans le stockage du navigateur (clé `plateforme.disposition`) | Une **préférence de l'éditeur** : ni dans le modèle, ni dans l'historique (D131) |
+| Le brouillon d'une liste ou d'une grille *(phase 12)* | `useBrouillon` dans `EditeurListe`, `EditeurTableau` | Ce qu'on tape n'est pas « normalisé » pendant la frappe (D136) |
 
 ---
 

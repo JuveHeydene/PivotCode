@@ -20,13 +20,28 @@ export const IDENTIFIANT_SCHEMA_IMBRIQUE = 'https://plateforme-low-code.local/sc
 
 export type SchemaJson = { readonly [cle: string]: unknown };
 
+// Phase 12 : l'éditeur montre une liste ou une grille, mais la valeur STOCKÉE reste un texte.
+// Le schéma décrit ce format, pour qui lit le document hors de l'éditeur.
+function formatDuTexte(p: DefinitionPropriete & { type: 'texte' }): SchemaJson {
+  switch (p.presentation) {
+    case 'liste':
+      return { description: 'Une valeur par ligne (séparées par \\n).' };
+    case 'tableau':
+      return { description: 'Une ligne du tableau par ligne (\\n) ; cellules séparées par « ; ».' };
+    case 'option':
+      return { description: `L’une des lignes de la propriété « ${p.source ?? ''} », ou "".` };
+    default:
+      return {};
+  }
+}
+
 function schemaPropriete(p: DefinitionPropriete): SchemaJson {
   const commun = { title: p.libelle, default: p.defaut };
   switch (p.type) {
     case 'texte':
       // Phase 8 : une forme imposée (chemin d'une page) est une contrainte LOCALE : exprimable.
       // L'unicité (`unique`), elle, compare des nœuds entre eux : non exprimable (R10).
-      return { type: 'string', ...(p.motif === undefined ? {} : { pattern: p.motif }), ...commun };
+      return { type: 'string', ...(p.motif === undefined ? {} : { pattern: p.motif }), ...formatDuTexte(p), ...commun };
     case 'couleur':
       // Phase 10 : un nom de la palette, une couleur libre #rrggbb, ou « aucun » pour un fond. Locale : exprimable.
       return {

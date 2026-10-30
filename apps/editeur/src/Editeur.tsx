@@ -16,6 +16,9 @@ import { Arbre } from './composants/Arbre';
 import { BarrePages } from './composants/BarrePages';
 import { Canevas } from './composants/Canevas';
 import { PanneauProprietes } from './composants/PanneauProprietes';
+import { Separateur } from './composants/Separateur';
+import { lireDisposition, ecrireDisposition } from './adaptateurs/disposition';
+import type { Disposition } from './adaptateurs/disposition';
 import { Palette } from './composants/Palette';
 import { VueModelePivot } from './composants/VueModelePivot';
 import { cibleAjout, documentExemple, documentVide, indexerCatalogue, nouvellePage } from './outils-editeur';
@@ -45,6 +48,13 @@ export function Editeur({
   // Les règles de rendu lisent les valeurs par défaut dans le catalogue (métamodèle).
   const catalogue = useMemo(() => new Catalogue(definitions), [definitions]);
   const [apercu, setApercu] = useState(false);
+  // Phase 12 : la largeur des panneaux et la hauteur du JSON, réglables et retenues.
+  const [disposition, setDisposition] = useState<Disposition>(lireDisposition);
+  function changerDisposition(changement: Partial<Disposition>) {
+    const nouvelle = { ...disposition, ...changement };
+    setDisposition(nouvelle);
+    ecrireDisposition(nouvelle);
+  }
 
   // État DE L'ÉDITEUR, pas du modèle : la sélection et les messages ne sont
   // pas dans le document pivot (ils ne font pas partie de l'application conçue).
@@ -199,7 +209,7 @@ export function Editeur({
   }, [service]);
 
   return (
-    <div className="editeur">
+    <div className="editeur" style={{ gridTemplateColumns: `${disposition.gauche}px minmax(0, 1fr) ${disposition.droite}px` }}>
       <header className="barre">
         <h1>Plateforme low-code — éditeur</h1>
         <div className="barre-actions">
@@ -277,6 +287,7 @@ export function Editeur({
       )}
 
       <aside className="colonne gauche">
+        <Separateur orientation="vertical" valeur={disposition.gauche} min={160} max={560} sens={1} libelle="Largeur de la palette et de l’arbre" onChanger={(gauche) => changerDisposition({ gauche })} />
         <section>
           <h2>Palette</h2>
           <Palette definitions={definitions} onAjouter={ajouter} glisser={glisser} />
@@ -323,7 +334,8 @@ export function Editeur({
       </main>
 
       <aside className="colonne droite">
-        <section>
+        <Separateur orientation="vertical" valeur={disposition.droite} min={260} max={760} sens={-1} libelle="Largeur du panneau des propriétés" onChanger={(droite) => changerDisposition({ droite })} />
+        <section className="section-proprietes">
           <h2>Propriétés</h2>
           {selection === undefined ? (
             <p className="indice">Sélectionne un élément dans le canevas ou dans l’arbre.</p>
@@ -340,13 +352,15 @@ export function Editeur({
               supprimable={!(selection.composant === COMPOSANT_PAGE && pages.length <= 1)}
               cibles={cibles}
               onModifier={(nom, valeur) => executer({ type: 'modifier-propriete', id: selection.id, nom, valeur })}
+              onModifierPlusieurs={(valeurs) => executer({ type: 'modifier-proprietes', id: selection.id, valeurs })}
               onSupprimer={() => executer({ type: 'supprimer-noeud', id: selection.id })}
               onMonter={rangSelection > 0 ? () => deplacerDe(-1) : undefined}
               onDescendre={parentSelection && rangSelection < parentSelection.enfants.length - 1 ? () => deplacerDe(1) : undefined}
             />
           )}
         </section>
-        <section className="section-json">
+        <Separateur orientation="horizontal" valeur={disposition.json} min={120} max={1200} sens={-1} libelle="Hauteur du modèle pivot (JSON)" onChanger={(json) => changerDisposition({ json })} />
+        <section className="section-json" style={{ flex: `0 0 ${disposition.json}px` }}>
           <h2>Modèle pivot (JSON)</h2>
           <VueModelePivot
             document={document}

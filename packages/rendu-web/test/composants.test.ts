@@ -41,6 +41,15 @@ describe('conteneurs', () => {
     expect(decrire('Bouton', {}, 'Conteneur').style['position']).toBeUndefined();
   });
 
+  it('phase 12 : placé à x, un élément « pleine largeur » s’arrête au bord droit', () => {
+    expect(decrire('Tableau', { pleineLargeur: true, x: 16, y: 0 }, 'Page').style['width']).toBe('calc(100% - 16px)');
+    expect(decrire('Tableau', { pleineLargeur: true, x: 0, y: 0 }, 'Page').style['width']).toBe('100%');
+    // Une largeur choisie (phase 10) n'est pas touchée.
+    expect(decrire('Tableau', { pleineLargeur: true, largeur: 300, x: 16, y: 0 }, 'ZoneLibre').style['width']).toBe('300px');
+    // Hors d'un placement libre : 100 % reste 100 %.
+    expect(decrire('Tableau', { pleineLargeur: true }, 'Conteneur').style['width']).toBe('100%');
+  });
+
   it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {
     expect(decrire('Bouton', { largeur: 200, hauteur: 60, fond: '#ffcc00' }, 'Conteneur').style).toMatchObject({ width: '200px', height: '60px', backgroundColor: '#ffcc00' });
     expect(decrire('Texte', { fond: 'primaire' }).style['backgroundColor']).toBe('#2f6fde'); // un nom de la palette

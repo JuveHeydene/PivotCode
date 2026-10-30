@@ -1837,11 +1837,13 @@
             },
             "options": {
               "type": "string",
-              "title": "Options (une par ligne)",
+              "description": "Une valeur par ligne (séparées par \\n).",
+              "title": "Options",
               "default": "Option 1\nOption 2\nOption 3"
             },
             "selection": {
               "type": "string",
+              "description": "L’une des lignes de la propriété « options », ou \"\".",
               "title": "Option choisie au départ",
               "default": "Option 1"
             },
@@ -1965,11 +1967,13 @@
             },
             "options": {
               "type": "string",
-              "title": "Options (une par ligne)",
+              "description": "Une valeur par ligne (séparées par \\n).",
+              "title": "Options",
               "default": "Option 1\nOption 2\nOption 3"
             },
             "selection": {
               "type": "string",
+              "description": "L’une des lignes de la propriété « options », ou \"\".",
               "title": "Option choisie au départ",
               "default": "Option 1"
             },
@@ -2624,7 +2628,8 @@
             },
             "lignes": {
               "type": "string",
-              "title": "Lignes (une par ligne, cellules séparées par ;)",
+              "description": "Une ligne du tableau par ligne (\\n) ; cellules séparées par « ; ».",
+              "title": "Contenu du tableau",
               "default": "Awa;Développeuse;Dakar\nKoffi;Designer;Abidjan"
             },
             "rayures": {

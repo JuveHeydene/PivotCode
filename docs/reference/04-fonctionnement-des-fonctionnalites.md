@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**.
+> Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -41,6 +41,7 @@
 | [F22](#f22--plusieurs-pages-et-la-navigation) | Plusieurs pages et la navigation *(phase 8)* | éditeur → modèle → code |
 | [F23](#f23--le-thème-de-lapplication) | Le thème de l'application *(phase 9)* | éditeur → modèle → code |
 | [F24](#f24--taille-et-fond-de-tout-élément) | Taille et fond de tout élément *(phase 10)* | éditeur → modèle → code |
+| [F25](#f25--panneaux-à-étirer-listes-doptions-et-tableaux) | Panneaux à étirer ; listes d'options et tableaux *(phase 12)* | éditeur → modèle |
 
 ---
 
@@ -730,3 +731,20 @@ executer({ type: 'deplacer-noeud', id, nouveauParentId: zone, position: rangActu
 **Ce que voit l'utilisateur** : n'importe quel élément sélectionné (sauf la page) a un cadre à poignées ; on tire pour changer sa taille, en flux comme en zone libre. Le panneau a une section « Taille et fond » : largeur, hauteur (0 = automatique) et couleur de fond (une couleur de la palette, ou « Personnalisée… » avec le sélecteur de couleur).
 
 **Le code** : propriétés communes ajoutées par `communes()` (noyau) ; `styleCommun` (rendu-web) ; `CadreRedimensionnement` écrit `largeur` / `hauteur` ; `ChampCouleur`. Les anciens documents sont migrés (version 2). Détails : [phase 10](../10-phase-10-proprietes-communes/00-objectifs-et-bilan.md).
+
+---
+
+## F25 — Panneaux à étirer, listes d'options et tableaux
+
+**Ce que voit l'utilisateur** :
+- trois **barres** fines se tirent à la souris : entre la palette et le canevas, entre le canevas et les propriétés, et au-dessus du modèle pivot (JSON). Au clavier, on y va avec Tab, puis les flèches (16 px). La disposition est retrouvée à la visite suivante ;
+- une **liste déroulante** ou des **boutons radio** montrent leurs options une par ligne, avec ↑ ↓ ✕ et « + Ajouter une option » ; l'option choisie au départ se prend dans une liste ;
+- un **tableau** montre une grille : une case par en-tête et par cellule, « + Ajouter une ligne », « + Ajouter une colonne », ✕ pour en retirer. Il n'y a pas de limite. Une grille large défile dans son cadre.
+
+**Le code** :
+- `Separateur.tsx` (Pointer Events, clavier, `role="separator"`) change l'état `disposition` d'`Editeur.tsx`, qui règle la grille de la page (`gridTemplateColumns`) et la hauteur du JSON ; `disposition.ts` la range dans le stockage du navigateur, **hors** du document ;
+- le panneau lit `presentation` dans le métamodèle (`liste`, `option`, `tableau`) et affiche `EditeurListe` ou `EditeurTableau` (`EditeursDonnees.tsx`). Les conversions texte ↔ liste ↔ grille sont des fonctions pures (`outils-donnees.ts`) ;
+- la valeur stockée reste un **texte** (une option par ligne ; cellules séparées par `;`) : le rendu, les schémas et les générateurs n'ont pas changé ;
+- la grille envoie **une** commande `modifier-proprietes` avec `entetes` et `lignes` : un seul Ctrl+Z.
+
+Détails : [phase 12](../12-phase-12-ergonomie/00-objectifs-et-bilan.md).

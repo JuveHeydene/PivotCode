@@ -3,6 +3,8 @@
 // selon le `type` de chaque DefinitionPropriete.
 import { useId, useState } from 'react';
 import { NOMS_COULEURS } from '@plateforme/noyau';
+import { EditeurListe, EditeurTableau } from './EditeursDonnees';
+import { versListe } from '../outils-donnees';
 import type { DefinitionComposant, DefinitionPropriete, Noeud, ValeurPropriete } from '@plateforme/noyau';
 
 type Props = {
@@ -19,13 +21,31 @@ type Props = {
   /** Phase 8 : les nœuds qu'une propriété RÉFÉRENCE peut viser (les pages, pour versPage). */
   cibles?: (composant: string) => readonly { id: string; libelle: string }[];
   onModifier: (nom: string, valeur: ValeurPropriete) => void;
+  /** Phase 12 : plusieurs propriétés en une commande (l'éditeur de tableau). */
+  onModifierPlusieurs?: (valeurs: Record<string, ValeurPropriete>) => void;
   onSupprimer: () => void;
   /** Déplacer d'un rang parmi les frères (−1 = monter, +1 = descendre) ; absent = impossible. */
   onMonter?: (() => void) | undefined;
   onDescendre?: (() => void) | undefined;
 };
 
-export function PanneauProprietes({ noeud, definition, attachees, estRacine, supprimable = true, cibles, onModifier, onSupprimer, onMonter, onDescendre }: Props) {
+export function PanneauProprietes({
+  noeud,
+  definition,
+  attachees,
+  estRacine,
+  supprimable = true,
+  cibles,
+  onModifier,
+  onModifierPlusieurs,
+  onSupprimer,
+  onMonter,
+  onDescendre,
+}: Props) {
+  // Phase 12 : la propriété « source » d'un tableau (ses en-têtes) est éditée PAR la grille.
+  const editeesParTableau = new Set(
+    (definition?.proprietes ?? []).flatMap((p) => (p.type === 'texte' && p.presentation === 'tableau' && p.source ? [p.source] : [])),
+  );
   return (
     <div className="proprietes">
       <div className="proprietes-entete">
@@ -36,10 +56,28 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, sup
         <p>Composant absent du catalogue.</p>
       ) : (
         // Phase 10 : les propriétés d'un même GROUPE (« Taille et fond ») sont réunies.
-        groupes(definition.proprietes).map(([groupe, liste]) => {
-          const champs = liste.map((p) => (
-            <Champ key={`${noeud.id}/${p.nom}`} definition={p} valeur={noeud.proprietes[p.nom]} cibles={cibles} onModifier={(v) => onModifier(p.nom, v)} />
-          ));
+        groupes(definition.proprietes.filter((p) => !editeesParTableau.has(p.nom))).map(([groupe, liste]) => {
+          const champs = liste.map((p) =>
+            p.type === 'texte' && p.presentation === 'tableau' && p.source !== undefined ? (
+              <div key={`${noeud.id}/${p.nom}`} className="champ champ-tableau">
+                <span className="libelle-champ">{p.libelle}</span>
+                <EditeurTableau
+                  entetes={String(noeud.proprietes[p.source] ?? '')}
+                  lignes={String(noeud.proprietes[p.nom] ?? '')}
+                  onModifier={({ entetes, lignes }) => onModifierPlusieurs?.({ [p.source as string]: entetes, [p.nom]: lignes })}
+                />
+              </div>
+            ) : (
+              <Champ
+                key={`${noeud.id}/${p.nom}`}
+                definition={p}
+                valeur={noeud.proprietes[p.nom]}
+                valeurs={noeud.proprietes}
+                cibles={cibles}
+                onModifier={(v) => onModifier(p.nom, v)}
+              />
+            ),
+          );
           return groupe === '' ? (
             champs
           ) : (
@@ -84,18 +122,31 @@ export function PanneauProprietes({ noeud, definition, attachees, estRacine, sup
 type PropsChamp = {
   definition: DefinitionPropriete;
   valeur: ValeurPropriete | undefined;
+  /** Toutes les valeurs du nœud (une « option » se choisit parmi les lignes de sa source). */
+  valeurs?: Readonly<Record<string, ValeurPropriete>>;
   cibles?: ((composant: string) => readonly { id: string; libelle: string }[]) | undefined;
   onModifier: (valeur: ValeurPropriete) => void;
 };
 
-function Champ({ definition, valeur, cibles, onModifier }: PropsChamp) {
+function Champ({ definition, valeur, valeurs, cibles, onModifier }: PropsChamp) {
   const id = useId();
   let champ;
   switch (definition.type) {
     case 'texte':
       // Phase 9 : une couleur du thème se choisit avec le sélecteur de couleur du navigateur.
       champ =
-        definition.presentation === 'couleur' ? (
+        definition.presentation === 'liste' ? (
+          <EditeurListe id={id} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
+        ) : definition.presentation === 'option' ? (
+          <select id={id} value={typeof valeur === 'string' ? valeur : ''} onChange={(e) => onModifier(e.target.value)}>
+            <option value="">(aucune)</option>
+            {versListe(String(valeurs?.[definition.source ?? ''] ?? '')).map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
+          </select>
+        ) : definition.presentation === 'couleur' ? (
           <span className="champ-couleur">
             <input id={id} type="color" value={typeof valeur === 'string' ? valeur.toLowerCase() : definition.defaut} onChange={(e) => onModifier(e.target.value)} />
             <code>{typeof valeur === 'string' ? valeur : definition.defaut}</code>

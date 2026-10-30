@@ -99,7 +99,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **9** | **Thème de l'application** (couleurs) | OG1, OG2 | P1, P2 | [09-phase-9-theme/](../09-phase-9-theme/) ✅ |
 | **10** | **Propriétés communes** (taille et fond de tout élément) ; métamodèle v2 | OG1 | P1, P2 | [10-phase-10-proprietes-communes/](../10-phase-10-proprietes-communes/) ✅ |
 | **11** | **Architecture du code généré** : un fichier par page | OG2 | P4 | [11-phase-11-un-fichier-par-page/](../11-phase-11-un-fichier-par-page/) ✅ |
-| 12 | **Ergonomie de l'éditeur** : panneaux redimensionnables, éditeurs de listes et de tableaux | OG1 | P2 | à venir |
+| **12** | **Ergonomie de l'éditeur** : panneaux redimensionnables, éditeurs de listes et de tableaux | OG1 | P2 | [12-phase-12-ergonomie/](../12-phase-12-ergonomie/) ✅ |
 | 13 | **Images** : téléversement, recadrage, export | OG1, OG2 | P2, P4 | à venir |
 | 14 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
 | 15 | Variables, expressions, événements : une application qui réagit (avec Modale, Notification, Onglets) | OG1 | P3 | à venir |

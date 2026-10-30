@@ -147,9 +147,10 @@ const pleineLargeur = (defaut: boolean): DefinitionPropriete => ({
 
 const options: DefinitionPropriete = {
   nom: 'options',
-  libelle: 'Options (une par ligne)',
+  libelle: 'Options',
   type: 'texte',
   multiligne: true,
+  presentation: 'liste', // phase 12 : un éditeur de liste
   defaut: 'Option 1\nOption 2\nOption 3',
   obligatoire: true,
 };
@@ -158,6 +159,8 @@ const selection: DefinitionPropriete = {
   nom: 'selection',
   libelle: 'Option choisie au départ',
   type: 'texte',
+  presentation: 'option', // phase 12 : à choisir parmi les options
+  source: 'options',
   defaut: 'Option 1',
   obligatoire: false,
 };
@@ -503,9 +506,11 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       },
       {
         nom: 'lignes',
-        libelle: 'Lignes (une par ligne, cellules séparées par ;)',
+        libelle: 'Contenu du tableau',
         type: 'texte',
         multiligne: true,
+        presentation: 'tableau', // phase 12 : une grille qui édite aussi les en-têtes
+        source: 'entetes',
         defaut: 'Awa;Développeuse;Dakar\nKoffi;Designer;Abidjan',
         obligatoire: true,
       },

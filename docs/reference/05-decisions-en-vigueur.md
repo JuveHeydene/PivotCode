@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 11**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 12**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -95,7 +95,7 @@
 | D87 | `attributsReact` partagé par le générateur et le canevas ; champs non contrôlés | ✅ En vigueur | idem |
 | D88 | Canevas d'édition inerte ; un lien ne quitte jamais l'éditeur | ✅ En vigueur | idem |
 | D89 | 14 icônes SVG intégrées | ✅ En vigueur | idem |
-| D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur | idem |
+| D90 | Données saisies en texte ; propriété `multiligne` | ✅ En vigueur pour le **stockage**, **précisée en phase 12 (D132 à D134)** : le panneau présente une liste et une grille | idem |
 | D91 | Image par défaut intégrée | ✅ En vigueur | idem |
 | D92 | Schémas : attachées partout à plat, exactes en imbriqué | ✅ En vigueur | idem |
 | D93 | Aiguillage `if` / `then` dans les schémas | ✅ En vigueur | idem |
@@ -114,7 +114,7 @@
 | D106 | Type de propriété référence ; R9 | ✅ En vigueur | idem |
 | D107 | Supprimer une page vide les références (ON DELETE SET NULL) | ✅ En vigueur | idem |
 | D108 | `unique` (R10) et `motif` ; chemin d'une page | ✅ En vigueur | idem |
-| D109 | La page place librement ; nouveau document = Application + « Accueil » | ✅ En vigueur | idem |
+| D109 | La page place librement ; nouveau document = Application + « Accueil » | ✅ En vigueur, **précisée en phase 12 (D135)** : « pleine largeur » s'arrête au bord droit | idem |
 | D110 | Navigation générée par l'adresse `#/chemin`, sans bibliothèque | ✅ En vigueur, **précisée en phase 11 (D127)** : un fichier par page, `navigation.js` | idem |
 | D111 | `navigation`, contexte de rendu, `arbreWebPage` | ✅ En vigueur | idem |
 | D112 | Éditeur : barre des pages, page courante | ✅ En vigueur | idem |
@@ -135,3 +135,10 @@
 | D127 | Code généré : un fichier par page ; App = table des routes ; `navigation.js` | ✅ En vigueur | [phase 11](../11-phase-11-un-fichier-par-page/00-objectifs-et-bilan.md) |
 | D128 | Nom d'une page à partir de son titre | ✅ En vigueur | idem |
 | D129 | Toujours sans bibliothèque de routage | ✅ En vigueur | idem |
+| D130 | Séparateurs à tirer (souris, clavier, ARIA) | ✅ En vigueur | [phase 12 › 01](../12-phase-12-ergonomie/01-conception-et-decisions.md) |
+| D131 | Disposition des panneaux : préférence de l'éditeur, hors du document | ✅ En vigueur | idem |
+| D132 | `presentation` / `source` : présenter sans changer la valeur | ✅ En vigueur | idem |
+| D133 | Éditeur de liste ; champ « option » | ✅ En vigueur | idem |
+| D134 | Éditeur de tableau : une grille, une commande par action | ✅ En vigueur | idem |
+| D135 | Placé à x, « pleine largeur » jusqu'au bord droit | ✅ En vigueur | idem |
+| D136 | Brouillons dans les éditeurs de données | ✅ En vigueur | idem |

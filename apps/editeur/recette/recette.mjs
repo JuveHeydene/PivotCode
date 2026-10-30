@@ -509,6 +509,48 @@ try {
     await capture('34-p10-taille-et-fond');
   });
 
+  // --- Phase 12 : ergonomie ---
+  await scenario('P12-1 Tirer les séparateurs : la palette, les propriétés et le JSON s’agrandissent', async () => {
+    const tirerSeparateur = async (nom, dx, dy) => {
+      const b = await page.getByRole('separator', { name: nom }).boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2 + dy, { steps: 6 });
+      await page.mouse.up();
+    };
+    const largeur = (sel) => page.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().width));
+    const g0 = await largeur('.gauche');
+    await tirerSeparateur('Largeur de la palette et de l’arbre', 80, 0);
+    verifier((await largeur('.gauche')) === g0 + 80, 'palette +80 px');
+    const d0 = await largeur('.droite');
+    await tirerSeparateur('Largeur du panneau des propriétés', -120, 0);
+    verifier((await largeur('.droite')) === d0 + 120, 'propriétés +120 px');
+    const h0 = await page.locator('.section-json').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    await tirerSeparateur('Hauteur du modèle pivot (JSON)', 0, -100);
+    const h1 = await page.locator('.section-json').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    verifier(h1 === h0 + 100, `JSON +100 px (reçu ${h1 - h0})`);
+  });
+
+  await scenario('P12-2 Éditeur d’options et éditeur de tableau', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Tableau', exact: true }).click();
+    await page.getByRole('button', { name: '+ Ajouter une ligne' }).click();
+    await page.getByRole('button', { name: '+ Ajouter une colonne' }).click();
+    await page.getByLabel('Ligne 3, colonne 4').fill('Douala');
+    const doc = await json();
+    const tableau = Object.values(doc.noeuds).find((n) => n.composant === 'Tableau');
+    verifier(tableau.proprietes.entetes === 'Nom;Rôle;Ville;Colonne 4', 'en-têtes');
+    verifier(tableau.proprietes.lignes.split('\n')[2] === ';;;Douala', 'cellule saisie');
+    verifier((await dansCanevas(tableau.id).locator('tbody tr').count()) === 3, '3 lignes dans le canevas');
+    await capture('35-p12-editeur-tableau');
+    await page.locator('.canevas').click({ position: { x: 5, y: 5 } });
+    await page.getByRole('button', { name: '+ Liste déroulante', exact: true }).click();
+    await page.getByRole('button', { name: '+ Ajouter une option' }).click();
+    await page.getByLabel('Option 4', { exact: true }).fill('Côte d’Ivoire');
+    const liste = Object.values((await json()).noeuds).find((n) => n.composant === 'ListeDeroulante');
+    verifier(liste.proprietes.options.endsWith('Côte d’Ivoire'), 'option ajoutée');
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 

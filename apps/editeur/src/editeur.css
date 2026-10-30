@@ -145,6 +145,7 @@ code {
 .colonne {
   overflow: auto;
   padding: 12px;
+  position: relative; /* phase 12 : porte le séparateur de son bord */
 }
 
 .gauche {
@@ -166,7 +167,8 @@ code {
   border-left: 1px solid var(--bordure);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
+  overflow: hidden; /* chaque section défile seule */
 }
 
 /* --- Palette --- */
@@ -398,10 +400,19 @@ code {
 /* --- Modèle pivot (JSON) --- */
 
 .section-json {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  min-height: 300px;
+  min-height: 0;
+}
+
+/* Phase 12 : les propriétés prennent la place restante (et défilent si besoin) ;
+   le JSON a sa hauteur réglable. Sans « overflow », un long panneau de propriétés
+   débordait PAR-DESSUS le JSON et couvrait ses boutons (P12-03). */
+.section-proprietes {
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .modele-pivot {
@@ -642,4 +653,109 @@ code {
 .groupe-proprietes .indice {
   margin: 4px 0 0;
   font-size: 0.75rem;
+}
+
+/* Phase 12 : séparateurs qu'on tire pour redimensionner les panneaux */
+.separateur-panneau {
+  position: absolute;
+  z-index: 5;
+  background: transparent;
+  touch-action: none;
+}
+
+.separateur-panneau:hover,
+.separateur-panneau:focus-visible {
+  background: var(--accent-doux);
+  outline: none;
+}
+
+.gauche > .separateur-vertical {
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.droite > .separateur-vertical {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  cursor: col-resize;
+}
+
+.separateur-horizontal {
+  position: relative;
+  flex: 0 0 6px;
+  margin: 0 -12px;
+  cursor: row-resize;
+  border-top: 1px solid var(--bordure);
+}
+
+/* Phase 12 : éditeurs de liste et de tableau */
+.editeur-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ligne-liste {
+  display: flex;
+  gap: 4px;
+}
+
+.ligne-liste input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ligne-liste button,
+.editeur-tableau button {
+  padding: 2px 6px;
+  font-size: 0.8rem;
+}
+
+.ajout-ligne {
+  align-self: flex-start;
+  border-style: dashed;
+}
+
+.champ-tableau {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0; /* la grille défile DANS son cadre, pas tout le panneau */
+}
+
+.editeur-tableau {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  padding: 4px;
+}
+
+.editeur-tableau table {
+  border-collapse: collapse;
+}
+
+.editeur-tableau th,
+.editeur-tableau td {
+  padding: 2px;
+  white-space: nowrap;
+}
+
+.editeur-tableau input {
+  width: 90px;
+}
+
+.editeur-tableau th input {
+  font-weight: 600;
+}
+
+.actions-tableau {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
 }

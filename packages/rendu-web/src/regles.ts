@@ -613,12 +613,20 @@ const regles: Readonly<Record<string, Regle>> = {
  * Règles de PLACEMENT : comment un parent place chacun de ses enfants, à partir
  * des propriétés qu'il leur ATTACHE (phase 5). La Zone libre lit x et y.
  */
-/** Position d'un enfant : propriétés attachées x, y. (Sa taille est commune depuis la phase 10.) */
-const placementLibre = (enfant: Lecteur): StyleWeb => ({
-  position: 'absolute',
-  left: px(enfant.nombre('x')),
-  top: px(enfant.nombre('y')),
-});
+/**
+ * Position d'un enfant : propriétés attachées x, y. (Sa taille est commune depuis la phase 10.)
+ * Phase 12 : placé à x, un élément « pleine largeur » va jusqu'au bord DROIT du parent,
+ * et non 100 % à partir de x (il déborderait de x pixels).
+ */
+const placementLibre = (enfant: Lecteur, style: StyleWeb): StyleWeb => {
+  const x = enfant.nombre('x');
+  return {
+    position: 'absolute',
+    left: px(x),
+    top: px(enfant.nombre('y')),
+    ...(style['width'] === '100%' && x !== 0 ? { width: `calc(100% - ${px(x)})` } : {}),
+  };
+};
 
 /**
  * Phase 10 : le style des propriétés COMMUNES, le même pour tous les composants,
@@ -636,7 +644,7 @@ function styleCommun(l: Lecteur, conteneur: boolean): StyleWeb {
   };
 }
 
-const placements: Readonly<Record<string, (enfant: Lecteur) => StyleWeb>> = {
+const placements: Readonly<Record<string, (enfant: Lecteur, style: StyleWeb) => StyleWeb>> = {
   ZoneLibre: placementLibre,
   Page: placementLibre, // phase 8
 };
@@ -657,5 +665,6 @@ export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent
   const element = regle(lecteur);
   const conteneur = catalogue.trouver(noeud.composant)?.accepteEnfants === true;
   const placer = composantParent !== undefined && Object.hasOwn(placements, composantParent) ? placements[composantParent] : undefined;
-  return { ...element, style: { ...element.style, ...styleCommun(lecteur, conteneur), ...(placer === undefined ? {} : placer(lecteur)) } };
+  const style = { ...element.style, ...styleCommun(lecteur, conteneur) };
+  return { ...element, style: { ...style, ...(placer === undefined ? {} : placer(lecteur, style)) } };
 }

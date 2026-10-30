@@ -1,7 +1,7 @@
 # Référence — l'état actuel du système
 
 > 🟢 Ce dossier décrit **le système tel qu'il est aujourd'hui**, indépendamment des phases.
-> **Dernière mise à jour : 30/10/2026, état à la fin de la phase 11.**
+> **Dernière mise à jour : 30/10/2026, état à la fin de la phase 12.**
 > Pour savoir **comment** on en est arrivé là, voir les dossiers de phase (`docs/0N-phase-…/`).
 
 ## Contenu
@@ -11,7 +11,7 @@
 | 01 | [01-architecture.md](01-architecture.md) | Architecture actuelle : hexagone, paquetages, classes, séquences, états, déploiement |
 | 02 | [02-metamodele.md](02-metamodele.md) | Le métamodèle actuel : niveaux M0 à M3, structure et vocabulaire, règles R1 à R8 |
 | 03 | [03-visite-guidee-du-code.md](03-visite-guidee-du-code.md) | Chaque fichier du code et son rôle |
-| 04 | [04-fonctionnement-des-fonctionnalites.md](04-fonctionnement-des-fonctionnalites.md) | **Chaque fonctionnalité, de l'écran jusqu'au code** (F0 à F24) |
+| 04 | [04-fonctionnement-des-fonctionnalites.md](04-fonctionnement-des-fonctionnalites.md) | **Chaque fonctionnalité, de l'écran jusqu'au code** (F0 à F25) |
 | 05 | [05-decisions-en-vigueur.md](05-decisions-en-vigueur.md) | Statut de chaque décision (en vigueur ou révisée) et lien vers son argumentation |
 | 06 | [06-appels-react-vers-noyau.md](06-appels-react-vers-noyau.md) | **Tous les appels de React vers le noyau** : quand ils ont lieu, ce que fait le noyau, annuler / rétablir |
 | — | [captures/](captures/) | Captures des **dernières** recettes (`pnpm recette` et `pnpm recette:export` les régénèrent ici) |

@@ -870,3 +870,57 @@ describe('Phase 9 — le thème de l’application', () => {
     expect(elementCanevas('a-bouton').style.backgroundColor).toBe('rgb(15, 118, 110)');
   });
 });
+
+describe('Phase 12 — ergonomie : listes, tableaux, panneaux', () => {
+  it('les options se gèrent ligne par ligne : ajouter, modifier, déplacer, supprimer', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Liste déroulante' }));
+    expect(screen.getAllByLabelText(/^Option \d$/)).toHaveLength(3);
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ajouter une option' }));
+    const quatre = screen.getByLabelText('Option 4');
+    await utilisateur.clear(quatre);
+    await utilisateur.type(quatre, 'Côte d’Ivoire'); // l'espace au milieu reste (brouillon)
+    expect(jsonAffiche().noeuds['n1']?.proprietes['options']).toBe('Option 1\nOption 2\nOption 3\nCôte d’Ivoire');
+    await utilisateur.click(screen.getByRole('button', { name: 'Monter l’option 4' }));
+    await utilisateur.click(screen.getByRole('button', { name: 'Supprimer l’option 1' }));
+    expect(jsonAffiche().noeuds['n1']?.proprietes['options']).toBe('Option 2\nCôte d’Ivoire\nOption 3');
+  });
+
+  it('l’option choisie se prend dans la liste des options', async () => {
+    const { utilisateur } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Boutons radio' }));
+    const choix = screen.getByLabelText('Option choisie au départ') as HTMLSelectElement;
+    expect([...choix.options].map((o) => o.textContent)).toEqual(['(aucune)', 'Option 1', 'Option 2', 'Option 3']);
+    await utilisateur.selectOptions(choix, 'Option 3');
+    expect(jsonAffiche().noeuds['n1']?.proprietes['selection']).toBe('Option 3');
+  });
+
+  it('le tableau s’édite comme une grille : ajouter une ligne, une colonne, une cellule ; un seul Ctrl+Z par action', async () => {
+    const { utilisateur, service } = monter();
+    await utilisateur.click(screen.getByRole('button', { name: '+ Tableau' }));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ajouter une ligne' }));
+    await utilisateur.click(screen.getByRole('button', { name: '+ Ajouter une colonne' }));
+    const n1 = () => jsonAffiche().noeuds['n1']!.proprietes;
+    expect(n1()['entetes']).toBe('Nom;Rôle;Ville;Colonne 4');
+    expect(String(n1()['lignes']).split('\n')).toHaveLength(3);
+    await utilisateur.type(screen.getByLabelText('Ligne 3, colonne 1'), 'Nadia');
+    expect(String(n1()['lignes']).split('\n')[2]).toBe('Nadia;;;');
+    expect(elementCanevas('n1').querySelectorAll('tbody tr')).toHaveLength(3);
+    expect(elementCanevas('n1').querySelectorAll('th')).toHaveLength(4);
+    service.annuler(); // la dernière lettre
+    expect(String(service.lireDocument().noeuds['n1']!.proprietes['lignes']).split('\n')[2]).toBe('Nadi;;;');
+  });
+
+  it('les panneaux se redimensionnent (ici au clavier : flèches de 16 px), et c’est retenu', async () => {
+    const { utilisateur } = monter();
+    const separateur = screen.getByRole('separator', { name: 'Largeur de la palette et de l’arbre' });
+    separateur.focus();
+    await utilisateur.keyboard('{ArrowRight}{ArrowRight}');
+    expect((document.querySelector('.editeur') as HTMLElement).style.gridTemplateColumns).toBe('272px minmax(0, 1fr) 360px');
+    expect(JSON.parse(localStorage.getItem('plateforme.disposition') ?? '{}')).toMatchObject({ gauche: 272 });
+    const json = screen.getByRole('separator', { name: 'Hauteur du modèle pivot (JSON)' });
+    json.focus();
+    await utilisateur.keyboard('{ArrowUp}'); // vers le haut : le JSON grandit
+    expect((document.querySelector('.section-json') as HTMLElement).style.flex).toBe('0 0 336px');
+  });
+});
