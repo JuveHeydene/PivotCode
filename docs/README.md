@@ -65,6 +65,8 @@ docs/
 | **19** | **Logique (2)** : champs reliés aux variables, « visible si », Modale, Onglets ; scénario joué dans la recette d'export | ✅ **Close le 30/10/2026** | [19-phase…/00-objectifs-et-bilan.md](19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md) |
 | **20** | **Logique (3)** : conteneurs répétés, tableaux alimentés par des données, objets, `ajouter` / `sans` | ✅ **Close le 31/10/2026** | [20-phase…/00-objectifs-et-bilan.md](20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |
 | **21** | **Connexion aux API** : requêtes (adresse liée, corps, extraction, « en cours », erreur), « appeler », « au chargement » d'une page | ✅ **Close le 31/10/2026** | [21-phase…/00-objectifs-et-bilan.md](21-phase-21-api/00-objectifs-et-bilan.md) |
+| **22** | **Agent IA** (OG4) : instruction en langage naturel → composant relié à une API ; guide écrit avant la phase | 📘 Guide prêt | [22-phase…/README.md](22-phase-22-agent-ia/README.md) |
+| **23** | **Image → modèle pivot** (OG5) : une capture devient un document valide ; mesures ; affinage facultatif | 📘 Guide prêt | [23-phase…/README.md](23-phase-23-image-vers-modele/README.md) |
 
 ## 3. Conventions
 

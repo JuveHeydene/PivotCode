@@ -96,6 +96,8 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 >
 > Mise à jour du 30/10/2026 (octies) : **la logique passe avant les plugins** (décision de l'auteur, [D162](../18-phase-18-logique-variables-actions/00-objectifs-et-bilan.md)) : c'est la partie manquante du socle, et l'agent IA (OG4) en a besoin. Phases 18 à 20 : logique ; 21 : API ; puis l'agent IA, dont les modèles seront choisis avec l'auteur ; les plugins ensuite.
 
+> Mise à jour du 31/10/2026 : l'auteur réalisera lui-même la partie IA, à partir de deux guides pratiques : la phase 22 traite l'**agent IA** (OG4), et la phase 23, demandée par l'auteur, **une image d'interface transformée en modèle pivot** (OG5, qui passe des perspectives au périmètre). Plugins : phase 24.
+
 | Phase | Résultat démontrable | Objectifs servis | Lots du doc de proposition | Dossier |
 |---|---|---|---|---|
 | **1** | **Poser un composant dans l'éditeur et le voir dans le modèle pivot, et inversement** | OG1, OQ1–OQ3, OQ5, OQ6 | P1 (partie), P2 (début) | [01-phase-1-modele-pivot-et-editeur/](../01-phase-1-modele-pivot-et-editeur/) ✅ |
@@ -119,6 +121,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **19** | **Logique (2)** : formulaires reliés aux variables, affichage conditionnel, Modale, Onglets | OG1, OG2 | P3 | [19-phase-19-logique-formulaires-modale-onglets/](../19-phase-19-logique-formulaires-modale-onglets/) ✅ |
 | **20** | **Logique (3)** : listes répétées à partir de données | OG1, OG2 | P3 | [20-phase-20-listes-repetees/](../20-phase-20-listes-repetees/) ✅ |
 | **21** | **Connexion aux API** : requêtes, au chargement ou au clic, résultat dans une variable | OG1, OG2 ; prépare **OG4** | P6 | [21-phase-21-api/](../21-phase-21-api/) ✅ |
-| 22 | **Agent IA** (OG4) : modèles à choisir **avec l'auteur** (en attente de sa décision) | **OG4** | P7 | à venir |
-| 23 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
-| 24+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |
+| 22 | **Agent IA** (OG4) : relier un composant à une API à partir d'une instruction ; service `apps/service-ia`, modèles Claude, validation par le noyau | **OG4** | P7 | guide prêt : [22-phase-22-agent-ia/README.md](../22-phase-22-agent-ia/README.md) |
+| 23 | **D'une image au modèle pivot** (OG5) : une capture devient un document valide ; mesures ; affinage facultatif d'un modèle ouvert | **OG5** | P7 | guide prêt : [23-phase-23-image-vers-modele/README.md](../23-phase-23-image-vers-modele/README.md) |
+| 24 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
+| 25+ | Backend généré | OG3 | P5 | à venir |
