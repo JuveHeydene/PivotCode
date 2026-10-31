@@ -17,6 +17,8 @@ export { DESSINS_FORMES, dessinDeForme } from './formes';
 export {
   actionsJs,
   AIDES_LOGIQUE_JS,
+  APPELS_JS,
+  requetesJs,
   DUREE_NOTIFICATION,
   etatDeDepartJs,
   expressionJs,

@@ -155,3 +155,4 @@ Captures :
 |---|---|---|
 | Actions seulement sur un Bouton ; textes seulement | Phase 19 (**D171 à D175**) : champs reliés, « visible si » commun, actions sur des sous-éléments (« ✕ », onglets), styles conditionnels | [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md) |
 | **D164** : un langage sans objets ni opérations sur les listes | Phase 20 (**D180, D181**) : objets `{nom: …}`, `ajouter`, `sans` ; `element` et `index` dans les répétitions | [phase 20](../20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |
+| **D166** : deux actions (définir, notifier), au clic seulement | Phase 21 (**D185, D186**) : action « appeler » une requête (API), enchaînement asynchrone ; actions « au chargement » d'une page | [phase 21](../21-phase-21-api/00-objectifs-et-bilan.md) |

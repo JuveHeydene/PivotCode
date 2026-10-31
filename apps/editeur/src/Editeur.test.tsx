@@ -1240,3 +1240,57 @@ describe('Phase 20 — listes répétées et données', () => {
   });
 });
 
+
+describe('Phase 21 — requêtes (API)', () => {
+  /** Un petit site : une requête appelée « au chargement » de la page, et par un bouton (POST). */
+  const documentApi = (): DocumentPivot =>
+    ({
+      versionMetamodele: 3,
+      racineId: 'app',
+      noeuds: {
+        app: { id: 'app', composant: 'Application', proprietes: { nom: 'Météo' }, parentId: null, enfants: ['p', 'v-temps', 'v-charge', 'r-meteo', 'r-avis'] },
+        'v-temps': { id: 'v-temps', composant: 'Variable', proprietes: { nom: 'temps', type: 'nombre', valeur: '0' }, parentId: 'app', enfants: [] },
+        'v-charge': { id: 'v-charge', composant: 'Variable', proprietes: { nom: 'charge', type: 'booléen', valeur: 'faux' }, parentId: 'app', enfants: [] },
+        'r-meteo': {
+          id: 'r-meteo',
+          composant: 'Requete',
+          proprietes: { nom: 'meteo', adresse: 'https://api.test/meteo', extraire: 'reponse.temp', resultat: 'temps', chargement: 'charge' },
+          parentId: 'app',
+          enfants: [],
+        },
+        'r-avis': { id: 'r-avis', composant: 'Requete', proprietes: { nom: 'avis', methode: 'POST', adresse: 'https://api.test/avis', corps: '{note: temps}' }, parentId: 'app', enfants: [] },
+        p: { id: 'p', composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/', auChargement: 'appeler meteo' }, parentId: 'app', enfants: ['t', 'b'] },
+        t: { id: 't', composant: 'Texte', proprietes: { contenu: '{{ charge ? "…" : temps + " °C" }}' }, parentId: 'p', enfants: [] },
+        b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'Envoyer', actions: 'appeler avis\nnotifier "Envoyé : " + temps' }, parentId: 'p', enfants: [] },
+      },
+    }) as unknown as DocumentPivot;
+
+  it('en aperçu : « au chargement » appelle l’API, la réponse extraite s’affiche ; un bouton envoie un POST puis notifie', async () => {
+    const appels: [string, unknown][] = [];
+    const recuperer = vi.fn(async (adresse: string, options: unknown) => {
+      appels.push([adresse, options]);
+      return { ok: true, status: 200, text: async () => (adresse.endsWith('meteo') ? '{"temp": 31}' : '') };
+    });
+    const service = new EditeurApplicatif(catalogue, new GenerateurSequentiel(), new DepotMemoire(documentApi()));
+    const utilisateur = userEvent.setup();
+    render(<Editeur service={service} recuperer={recuperer} />);
+    expect(elementCanevas('t').textContent).toBe('0 °C'); // en édition : aucune requête
+    expect(recuperer).not.toHaveBeenCalled();
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    await vi.waitFor(() => expect(elementCanevas('t').textContent).toBe('31 °C'));
+    await utilisateur.click(elementCanevas('b'));
+    await screen.findByText('Envoyé : 31');
+    expect(appels).toEqual([
+      ['https://api.test/meteo', { method: 'GET' }],
+      ['https://api.test/avis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"note":31}' }],
+    ]);
+  });
+
+  it('l’éditeur d’actions propose « Appeler une requête » avec la liste des requêtes ; « + Requête » en crée une', async () => {
+    const { utilisateur, service } = monter(documentApi());
+    await utilisateur.click(elementCanevas('b'));
+    expect((screen.getByLabelText('Requête de l’action 1') as HTMLSelectElement).value).toBe('avis');
+    await utilisateur.click(screen.getByRole('button', { name: '+ Requête' }));
+    expect(Object.values(service.lireDocument().noeuds).filter((n) => n.composant === 'Requete').map((n) => n.proprietes['nom'])).toEqual(['meteo', 'avis', 'requete1']);
+  });
+});

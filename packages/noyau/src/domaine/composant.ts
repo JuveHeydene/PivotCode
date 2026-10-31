@@ -55,6 +55,11 @@ export type DefinitionPropriete =
        * l'affichage par leur valeur (« Bonjour {{ nom }} »). Validées par R11.
        */
       readonly liaison?: boolean;
+      /**
+       * Phase 21 : des noms LOCAUX permis dans cette expression, en plus des variables
+       * (« reponse » : la réponse d'une requête, dans « extraire »).
+       */
+      readonly locaux?: readonly string[];
     })
   | (BasePropriete & {
       readonly type: 'nombre';

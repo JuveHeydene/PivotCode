@@ -1,9 +1,12 @@
 // Générateur Vue : modèle pivot (PIM) → projet Vite + Vue 3 complet.
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
-import { pagesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
+import { pagesDuDocument, requetesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
 import {
   AIDES_LOGIQUE_JS,
+  actionsJs,
+  APPELS_JS,
+  requetesJs,
   arbreWeb,
   arbreWebPage,
   CSS_DE_BASE,
@@ -141,7 +144,7 @@ export function naviguer(vers) {
 
 /** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */
 function documentALogique(document: DocumentPivot, catalogue: Catalogue): boolean {
-  if (variablesDuDocument(document).size > 0) return true;
+  if (variablesDuDocument(document).size > 0 || requetesDuDocument(document).size > 0) return true;
   return pagesDuDocument(document).some((p) => utiliseLogique(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' })));
 }
 
@@ -181,6 +184,10 @@ export function notifier(message) {
   }, ${DUREE_NOTIFICATION});
 }
 
+// ----- Les requêtes (phase 21) : les API de l'application -----
+${requetesJs([...requetesDuDocument(document).values()].map((r) => r.proprietes))}
+
+${APPELS_JS}
 // ----- Les aides du langage d'expressions (même sens que dans l'éditeur) -----
 ${AIDES_LOGIQUE_JS}`;
 }
@@ -218,8 +225,11 @@ export function genererFichiersPages(document: DocumentPivot, catalogue: Catalog
           ...ENTETE_VUE,
           ...scriptSetup([
             ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';"] : []),
+            ...(arbre.auChargement === undefined ? [] : ["import { onMounted } from 'vue';"]),
             ...(utiliseLogique(arbre) ? ["import * as L from '../logique.js';"] : []),
             ...importsImages(images, '../assets'),
+            // Phase 21 : « au chargement » : une fois, quand la page s'affiche.
+            ...(arbre.auChargement === undefined ? [] : ['', 'onMounted(() => {', ...actionsJs(arbre.auChargement, 'L.etat').map((i) => `  ${i}`), '});']),
           ]),
           `<!-- Page « ${p.titre} » (${p.chemin}). -->`,
           '<template>',

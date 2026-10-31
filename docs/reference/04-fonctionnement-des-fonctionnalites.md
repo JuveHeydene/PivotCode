@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**.
+> Dernière mise à jour : **31/10/2026, état à la fin de la phase 21**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -48,6 +48,7 @@
 | [F29](#f29--la-logique--variables-liaisons-actions) | La logique : variables, liaisons, actions *(phase 18)* | éditeur → modèle → code |
 | [F30](#f30--formulaires-reliés-affichage-conditionnel-modale-onglets) | Formulaires reliés, affichage conditionnel, modale, onglets *(phase 19)* | éditeur → modèle → code |
 | [F31](#f31--listes-répétées-et-données) | Listes répétées et données *(phase 20)* | éditeur → modèle → code |
+| [F32](#f32--appeler-une-api) | Appeler une API *(phase 21)* | éditeur → modèle → code → réseau |
 
 ---
 
@@ -828,3 +829,13 @@ Détails : [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objec
 **Le code** : `repeterPour`, `donnees`, objets et fonctions de liste (noyau, R11 avec noms locaux) ; `repeter` dans la représentation intermédiaire ; React `.map` + Fragment, Vue `<template v-for>` ; canevas : un contexte par élément.
 
 Détails : [phase 20](../20-phase-20-listes-repetees/00-objectifs-et-bilan.md).
+
+---
+
+## F32 — Appeler une API
+
+**Ce que voit l'utilisateur** : « + Requête » (méthode, adresse avec `{{ … }}`, corps, variable de la réponse, « extraire », variables « en cours » et « erreur ») ; l'action « Appeler une requête » ; la section « Au chargement de la page ». En aperçu, les requêtes partent vraiment.
+
+**Le code** : `Requete`, action `appeler`, `auChargement` (noyau, R11) ; `requetesJs`, `APPELS_JS`, `L.suite` (rendu-web) ; `useEffect` / `onMounted` (générateurs) ; interprète asynchrone et `appelerRequete` avec réseau injecté (éditeur).
+
+Détails : [phase 21](../21-phase-21-api/00-objectifs-et-bilan.md).

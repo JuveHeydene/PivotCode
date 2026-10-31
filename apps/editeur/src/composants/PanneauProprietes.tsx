@@ -27,6 +27,8 @@ type Props = {
   onModifier: (nom: string, valeur: ValeurPropriete) => void;
   /** Phase 18 : les noms des variables de l'application (actions, liaisons). */
   variables?: readonly string[];
+  /** Phase 21 : les noms des requêtes de l'application (action « appeler »). */
+  requetes?: readonly string[];
   /** Phase 12 : plusieurs propriétés en une commande (l'éditeur de tableau). */
   onModifierPlusieurs?: (valeurs: Record<string, ValeurPropriete>) => void;
   onSupprimer: () => void;
@@ -43,6 +45,7 @@ export function PanneauProprietes({
   supprimable = true,
   cibles,
   variables = [],
+  requetes = [],
   onModifier,
   onModifierPlusieurs,
   onSupprimer,
@@ -84,6 +87,7 @@ export function PanneauProprietes({
                 valeurs={noeud.proprietes}
                 cibles={cibles}
                 variables={variables}
+                requetes={requetes}
                 onModifier={(v) => onModifier(p.nom, v)}
               />
             ),
@@ -162,10 +166,11 @@ type PropsChamp = {
   valeurs?: Readonly<Record<string, ValeurPropriete>>;
   cibles?: ((composant: string) => readonly { id: string; libelle: string }[]) | undefined;
   variables?: readonly string[];
+  requetes?: readonly string[];
   onModifier: (valeur: ValeurPropriete) => void;
 };
 
-function Champ({ definition, valeur, valeurs, cibles, variables = [], onModifier }: PropsChamp) {
+function Champ({ definition, valeur, valeurs, cibles, variables = [], requetes = [], onModifier }: PropsChamp) {
   const id = useId();
   let champ;
   switch (definition.type) {
@@ -194,7 +199,7 @@ function Champ({ definition, valeur, valeurs, cibles, variables = [], onModifier
             ))}
           </select>
         ) : definition.presentation === 'actions' ? (
-          <EditeurActions id={id} valeur={typeof valeur === 'string' ? valeur : ''} variables={variables} onModifier={onModifier} />
+          <EditeurActions id={id} valeur={typeof valeur === 'string' ? valeur : ''} variables={variables} requetes={requetes} onModifier={onModifier} />
         ) : definition.presentation === 'texte-riche' ? (
           <ChampTexteRiche id={id} valeur={typeof valeur === 'string' ? valeur : ''} onModifier={onModifier} />
         ) : definition.presentation === 'image' ? (

@@ -2,7 +2,7 @@
 // l'interprète du noyau. On exécute les aides et le code produit, et l'on compare.
 import { describe, expect, it } from 'vitest';
 import { analyserExpression, evaluer } from '@plateforme/noyau';
-import { actionsJs, AIDES_LOGIQUE_JS, etatDeDepartJs, versJs } from '../src/logique-js';
+import { actionsJs, AIDES_LOGIQUE_JS, APPELS_JS, etatDeDepartJs, requetesJs, versJs } from '../src/logique-js';
 
 /** Le module d'aides, chargé comme le ferait le projet (sans les « export »). */
 const L = new Function(`${AIDES_LOGIQUE_JS.replaceAll('export ', '')}\nreturn { afficher, plus, lire, nb, fn, liste };`)() as Record<string, unknown>;
@@ -89,3 +89,49 @@ describe('phase 18 : la logique traduite en JavaScript', () => {
     expect(etatDeDepartJs({ compteur: 0, nom: 'Awa' })).toBe('{\n  compteur: 0,\n  nom: "Awa",\n}');
   });
 });
+
+describe('phase 21 : requêtes et enchaînement', () => {
+  it('un appel : les actions s’enchaînent dans L.suite, chacune lit l’état au moment de s’exécuter', () => {
+    expect(actionsJs([{ type: 'appeler', requete: 'meteo' }, { type: 'notifier', expression: 'temps' }], 'L.etatActuel()')).toEqual([
+      'L.suite([() => L.appeler("meteo"), () => L.notifier(L.etatActuel().temps)]);',
+    ]);
+  });
+
+  it('la table des requêtes : adresse avec liaisons, corps, extraire avec « reponse », variables', () => {
+    const js = requetesJs([{ nom: 'meteo', methode: 'POST', adresse: 'https://api/{{ ville }}?u=1', corps: '{ville: ville}', extraire: 'reponse.temp', resultat: 'temps', chargement: '', erreur: 'erreur' }]);
+    expect(js).toContain('preparer: () => ({ adresse: "https://api/" + afficher(etat.ville) + "?u=1", corps: { "ville": etat.ville } }),');
+    expect(js).toContain('extraire: (reponse) => lire(reponse, "temp"),');
+    expect(js).toContain('resultat: "temps",\n    chargement: null,\n    erreur: "erreur",');
+  });
+
+  it('les aides d’appel s’exécutent : réponse extraite dans la variable, « en cours », erreur HTTP', async () => {
+    const etat: Record<string, unknown> = { ville: 'Dakar' };
+    const notifications: string[] = [];
+    const fabriquer = (reponse: { ok: boolean; status: number; corps: string }) =>
+      new Function(
+        'fetch',
+        'definir',
+        'notifier',
+        'etat',
+        `${AIDES_LOGIQUE_JS.replaceAll('export ', '')}\n${requetesJs([{ nom: 'meteo', methode: 'GET', adresse: 'https://api/{{ ville }}', extraire: 'reponse.temp', resultat: 'temps', chargement: 'charge', erreur: 'erreur' }])}\n${APPELS_JS.replaceAll('export ', '')}\nreturn appeler;`,
+      )(
+        async (adresse: string) => {
+          etat['adresseVue'] = adresse;
+          return { ok: reponse.ok, status: reponse.status, text: async () => reponse.corps };
+        },
+        (n: string, v: unknown) => {
+          etat[n] = v;
+          (etat['historique'] as unknown[] | undefined)?.push([n, v]);
+        },
+        (m: string) => notifications.push(m),
+        etat,
+      ) as (nom: string) => Promise<void>;
+    etat['historique'] = [];
+    await fabriquer({ ok: true, status: 200, corps: '{"temp": 31}' })('meteo');
+    expect(etat).toMatchObject({ adresseVue: 'https://api/Dakar', temps: 31, charge: false, erreur: '' });
+    expect(etat['historique']).toEqual([['charge', true], ['erreur', ''], ['temps', 31], ['charge', false]]);
+    await fabriquer({ ok: false, status: 404, corps: '' })('meteo');
+    expect(etat['erreur']).toBe('Erreur HTTP 404');
+  });
+});
+

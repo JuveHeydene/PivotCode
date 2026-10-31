@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **31/10/2026, état à la fin de la phase 21**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -189,3 +189,10 @@
 | D181 | `element` et `index` : permis dans une répétition, réservés ailleurs ; calcul linéaire | ✅ En vigueur | idem |
 | D182 | Répétition générée : `.map` + Fragment (React), `<template v-for>` (Vue) | ✅ En vigueur | idem |
 | D183 | Répétition dans le canevas (modèle visible si la liste est vide) | ✅ En vigueur | idem |
+| D184 | Une requête est un nœud non visuel de l'application | ✅ En vigueur | [phase 21](../21-phase-21-api/00-objectifs-et-bilan.md) |
+| D185 | Action « appeler » ; enchaînement (`L.suite`) | ✅ En vigueur | idem |
+| D186 | « Au chargement de la page » (`useEffect`, `onMounted`) | ✅ En vigueur | idem |
+| D187 | Le déroulé d'un appel, le même partout ; réseau injecté dans l'éditeur | ✅ En vigueur | idem |
+| D188 | Noms locaux par propriété (`reponse`) ; R11 pour les requêtes | ✅ En vigueur | idem |
+| D189 | Fausse API locale pour la recette ; adresse `data:` pour l'éditeur | ✅ En vigueur | idem |
+| D190 | Limites : clés visibles, CORS, pas d'authentification (proxy à venir, lot P6) | ✅ En vigueur | idem |

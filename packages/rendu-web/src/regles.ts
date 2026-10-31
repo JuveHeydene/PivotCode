@@ -98,8 +98,8 @@ function lie(l: Lecteur, sorte: NonNullable<ElementWeb['champLie']>['sorte'], va
  * Phase 18 : les actions « au clic » d'un nœud (propriété `actions`). Un texte incorrect
  * n'arrive pas ici (R11 le refuse) ; par prudence, il ne produit aucune action.
  */
-function actionsDe(l: Lecteur): { actions?: ElementWeb['actions'] } {
-  const source = l.texte('actions');
+function actionsDe(l: Lecteur, propriete = 'actions'): { actions?: ElementWeb['actions'] } {
+  const source = l.texte(propriete);
   if (source.trim() === '') return {};
   try {
     const actions = analyserActions(source);
@@ -216,10 +216,15 @@ const regles: Readonly<Record<string, Regle>> = {
   Application: () => ({ balise: 'div', style: { display: 'flex', flexDirection: 'column', gap: '24px' } }),
 
   // Une page place ses enfants librement, comme une Zone libre.
-  Page: (l) => ({
-    balise: 'div',
-    style: { position: 'relative', ...decor(l) }, // hauteur : propriété commune (hauteur minimale)
-  }),
+  Page: (l) => {
+    // Phase 21 : « au chargement » : les actions exécutées quand la page s'affiche.
+    const { actions } = actionsDe(l, 'auChargement');
+    return {
+      balise: 'div',
+      style: { position: 'relative', ...decor(l) }, // hauteur : propriété commune (hauteur minimale)
+      ...(actions === undefined ? {} : { auChargement: actions }),
+    };
+  },
 
   ZoneLibre: (l) => ({
     balise: 'div',

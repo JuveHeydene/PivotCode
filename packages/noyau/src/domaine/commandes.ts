@@ -14,7 +14,7 @@ import type { DocumentPivot, Noeud, NoeudId, ValeurPropriete } from './noeud';
 import { estDansSousArbre, trouverNoeud } from './noeud';
 import { migrerDocument } from './migration';
 import { copierDocumentValide, validerDocument } from './validation';
-import { variablesDuDocument, verifierLogique } from './logique';
+import { requetesDuDocument, variablesDuDocument, verifierLogique } from './logique';
 
 export type Commande =
   | {
@@ -74,15 +74,17 @@ export function appliquerCommande(
   // qu'un AUTRE nœud a changé (une variable renommée ou supprimée) : on vérifie tout.
   const erreurs = verifierLogique(resultat.document, catalogue);
   if (erreurs.length === 0) return resultat;
-  const avant = variablesDuDocument(document);
-  const apres = variablesDuDocument(resultat.document);
+  // Une variable ou une requête qui DISPARAÎT (supprimée, renommée) alors qu'on l'utilise : refus.
+  const avant = new Map([...variablesDuDocument(document), ...requetesDuDocument(document)]);
+  const apres = new Map([...variablesDuDocument(resultat.document), ...requetesDuDocument(resultat.document)]);
   const disparues = [...avant.keys()].filter((nom) => !apres.has(nom));
   if (disparues.length > 0) {
-    const usages = [...new Set(erreurs.filter((e) => e.code === 'VARIABLE_INCONNUE').map((e) => e.noeudId))].join(', ');
+    const usages = [...new Set(erreurs.filter((e) => e.code === 'VARIABLE_INCONNUE' || e.code === 'REQUETE_INCONNUE').map((e) => e.noeudId))].join(', ');
+    const genre = requetesDuDocument(document).has(disparues[0] ?? '') ? 'La requête' : 'La variable';
     return echec(
       erreur(
         'VARIABLE_UTILISEE',
-        `La variable « ${disparues.join(', ')} » est encore utilisée (par ${usages}) : modifiez d'abord ces liaisons ou ces actions.`,
+        `${genre} « ${disparues.join(', ')} » est encore utilisée (par ${usages}) : modifiez d'abord ces liaisons ou ces actions.`,
         avant.get(disparues[0] ?? '')?.id,
       ),
     );

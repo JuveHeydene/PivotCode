@@ -13,9 +13,11 @@ type Props = {
   onTheme: () => void;
   /** Phase 18 : ajouter une variable à l'application. */
   onAjouterVariable?: () => void;
+  /** Phase 21 : ajouter une requête (API) à l'application. */
+  onAjouterRequete?: () => void;
 };
 
-export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme, onAjouterVariable }: Props) {
+export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme, onAjouterVariable, onAjouterRequete }: Props) {
   return (
     <div className="barre-pages" role="tablist" aria-label="Pages de l’application">
       {pages.map((page) => (
@@ -41,6 +43,11 @@ export function BarrePages({ pages, pageCourante, onChoisir, onAjouter, onTheme,
       {onAjouterVariable !== undefined && (
         <button type="button" className="ajout-variable" onClick={onAjouterVariable} title="Ajouter une variable : une donnée de l’application, affichée par {{ nom }} et modifiée par les actions">
           + Variable
+        </button>
+      )}
+      {onAjouterRequete !== undefined && (
+        <button type="button" className="ajout-variable" onClick={onAjouterRequete} title="Ajouter une requête : appeler une API (adresse, méthode) et ranger sa réponse dans une variable">
+          + Requête
         </button>
       )}
     </div>

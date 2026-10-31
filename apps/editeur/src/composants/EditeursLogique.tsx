@@ -9,9 +9,22 @@ import type { LigneAction } from '../outils-logique';
 const TYPES: readonly { readonly type: LigneAction['type']; readonly libelle: string }[] = [
   { type: 'definir', libelle: 'Modifier une variable' },
   { type: 'notifier', libelle: 'Afficher une notification' },
+  { type: 'appeler', libelle: 'Appeler une requête (API)' },
 ];
 
-export function EditeurActions({ id, valeur, variables, onModifier }: { id: string; valeur: string; variables: readonly string[]; onModifier: (v: string) => void }) {
+export function EditeurActions({
+  id,
+  valeur,
+  variables,
+  requetes = [],
+  onModifier,
+}: {
+  id: string;
+  valeur: string;
+  variables: readonly string[];
+  requetes?: readonly string[];
+  onModifier: (v: string) => void;
+}) {
   // Brouillon : une expression en cours de frappe (« compteur + ») est refusée par le
   // noyau (R11) ; la ligne reste affichée avec le message, au lieu de s'effacer.
   const [lignes, setLignes] = useState<LigneAction[]>(() => lignesActions(valeur));
@@ -39,7 +52,15 @@ export function EditeurActions({ id, valeur, variables, onModifier }: { id: stri
       {lignes.map((l, i) => (
         <div key={i} className="ligne-action">
           <span className="numero-action">{i + 1}.</span>
-          <select aria-label={`Action ${i + 1}`} value={l.type} onChange={(e) => modifier(i, { type: e.target.value as LigneAction['type'] })}>
+          <select
+            aria-label={`Action ${i + 1}`}
+            value={l.type}
+            onChange={(e) => {
+              const type = e.target.value as LigneAction['type'];
+              // Changer de sorte d'action : le nom choisi n'a plus le même sens (variable / requête).
+              modifier(i, type === 'appeler' ? { type, variable: requetes[0] ?? '' } : type === 'definir' && l.type === 'appeler' ? { type, variable: variables[0] ?? '' } : { type });
+            }}
+          >
             {TYPES.map((t) => (
               <option key={t.type} value={t.type}>
                 {t.libelle}
@@ -59,13 +80,24 @@ export function EditeurActions({ id, valeur, variables, onModifier }: { id: stri
               <span aria-hidden="true">=</span>
             </span>
           )}
-          <input
-            type="text"
-            aria-label={l.type === 'definir' ? `Nouvelle valeur de l’action ${i + 1}` : `Message de l’action ${i + 1}`}
-            placeholder={l.type === 'definir' ? `${l.variable || 'x'} + 1` : '"Merci !"'}
-            value={l.expression}
-            onChange={(e) => modifier(i, { expression: e.target.value })}
-          />
+          {l.type === 'appeler' ? (
+            <select aria-label={`Requête de l’action ${i + 1}`} value={l.variable} onChange={(e) => modifier(i, { variable: e.target.value })}>
+              {!requetes.includes(l.variable) && <option value={l.variable}>{l.variable === '' ? '(choisir)' : l.variable}</option>}
+              {requetes.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              type="text"
+              aria-label={l.type === 'definir' ? `Nouvelle valeur de l’action ${i + 1}` : `Message de l’action ${i + 1}`}
+              placeholder={l.type === 'definir' ? `${l.variable || 'x'} + 1` : '"Merci !"'}
+              value={l.expression}
+              onChange={(e) => modifier(i, { expression: e.target.value })}
+            />
+          )}
           <span className="boutons-action">
             <button type="button" aria-label={`Monter l’action ${i + 1}`} disabled={i === 0} onClick={() => deplacer(i, -1)}>
               ↑

@@ -411,13 +411,18 @@ export function decouperLiaisons(texte: string): PartieTexte[] {
 /** Vrai si le texte contient au moins une liaison `{{ … }}`. */
 export const aDesLiaisons = (texte: string) => decouperLiaisons(texte).some((p) => 'expression' in p);
 
+/** Phase 21 : les expressions d'une action (aucune pour « appeler »). */
+export const expressionsDe = (a: Action): string[] => (a.type === 'appeler' ? [] : [a.expression]);
+
 // ---------------------------------------------------------------------------
 // Les ACTIONS : une par ligne.
 // ---------------------------------------------------------------------------
 
 export type Action =
   | { readonly type: 'definir'; readonly variable: string; readonly expression: string }
-  | { readonly type: 'notifier'; readonly expression: string };
+  | { readonly type: 'notifier'; readonly expression: string }
+  // Phase 21 : appeler une REQUÊTE (une API) ; les actions suivantes attendent sa réponse.
+  | { readonly type: 'appeler'; readonly requete: string };
 
 /** Analyse les lignes d'actions ; lève ErreurExpression en citant la ligne fautive. */
 export function analyserActions(source: string): Action[] {
@@ -437,7 +442,9 @@ export function analyserActions(source: string): Action[] {
           analyserExpression(notifier[1] ?? '');
           return { type: 'notifier', expression: (notifier[1] ?? '').trim() } as const;
         }
-        throw new ErreurExpression('action inconnue (connues : « définir variable = expression », « notifier expression »)');
+        const appeler = /^appeler\s+([\p{L}_][\p{L}\p{N}_]*)\s*$/u.exec(ligne);
+        if (appeler !== null) return { type: 'appeler', requete: appeler[1] ?? '' } as const;
+        throw new ErreurExpression('action inconnue (connues : « définir variable = expression », « notifier expression », « appeler requête »)');
       } catch (e) {
         throw new ErreurExpression(`ligne ${i + 1} : ${e instanceof Error ? e.message : String(e)}`);
       }

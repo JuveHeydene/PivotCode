@@ -119,6 +119,8 @@ export type ElementWeb = {
    * React écrit `{L.liste(…).map((element, index) => …)}`, Vue `<template v-for>`.
    */
   readonly repeter?: string;
+  /** Phase 21 : les actions à exécuter quand la page s'AFFICHE (une page seulement). */
+  readonly auChargement?: readonly Action[];
 };
 
 export type NoeudWeb = ElementWeb & {

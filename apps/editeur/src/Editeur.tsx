@@ -1,10 +1,23 @@
 // Adaptateur entrant : l'interface graphique. Elle LIT le document (useDocument)
 // et ÉCRIT uniquement en envoyant des commandes au service (décision D2).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Catalogue, COMPOSANT_PAGE, COMPOSANT_RACINE, COMPOSANT_VARIABLE, pageDuNoeud, pagesDuDocument, trouverNoeud, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
+import {
+  analyserActions,
+  Catalogue,
+  COMPOSANT_PAGE,
+  COMPOSANT_RACINE,
+  COMPOSANT_REQUETE,
+  COMPOSANT_VARIABLE,
+  pageDuNoeud,
+  pagesDuDocument,
+  requetesDuDocument,
+  trouverNoeud,
+  valeursInitiales,
+  variablesDuDocument,
+} from '@plateforme/noyau';
 import type { Action, Commande, ErreurModele, NoeudId, ServiceEditeur, ValeurPropriete } from '@plateforme/noyau';
-import { executerActions } from './logique-canevas';
-import type { Notification } from './logique-canevas';
+import { appelerRequete, executerActions } from './logique-canevas';
+import type { AccesLogique, Notification, Recuperer } from './logique-canevas';
 import { nomDeVariableLibre } from './outils-logique';
 import { genererProjetReact } from '@plateforme/generateur-react';
 import { genererProjetVue } from '@plateforme/generateur-vue';
@@ -40,6 +53,8 @@ type Props = {
    * navigateur (stockage plein, à cause d'images trop nombreuses). Renvoie le désabonnement.
    */
   surveillerStockage?: (ecouteur: (plein: boolean) => void) => () => void;
+  /** Phase 21 : le réseau, pour les requêtes de l'aperçu (le fetch du navigateur ; une doublure en test). */
+  recuperer?: Recuperer;
 };
 
 /** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
@@ -54,6 +69,7 @@ export function Editeur({
   telecharger = telechargerZip,
   telechargerUnFichier = telechargerFichier,
   surveillerStockage,
+  recuperer = (adresse, options) => fetch(adresse, options),
 }: Props) {
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
@@ -67,20 +83,43 @@ export function Editeur({
   const [etatApercu, setEtatApercu] = useState<Record<string, unknown> | null>(null);
   const [notifications, setNotifications] = useState<readonly Notification[]>([]);
   const suivante = useRef(1);
+  // Phase 21 : l'état LE PLUS RÉCENT, lu par les actions (une réponse d'API arrive plus tard,
+  // et doit voir l'état de ce moment-là, pas celui du clic).
+  const etatCourant = useRef<Record<string, unknown>>(depart);
   function setApercu(actif: boolean) {
     setApercuBrut(actif);
     setEtatApercu(null);
     setNotifications([]);
+    etatCourant.current = depart;
   }
+  // Un AUTRE document (chargé pendant l'aperçu) : l'état repart de SES valeurs de départ,
+  // sinon les actions liraient les variables de l'ancien document (P21-01).
+  useEffect(() => {
+    etatCourant.current = depart;
+    // oxlint-disable-next-line react/set-state-in-effect
+    setEtatApercu(null);
+  }, [depart]);
   const valeursAffichees = apercu && etatApercu !== null ? etatApercu : depart;
+  function definirApercu(variable: string, valeur: unknown) {
+    etatCourant.current = { ...etatCourant.current, [variable]: valeur };
+    setEtatApercu(etatCourant.current);
+  }
+  function notifierApercu(message: string) {
+    const id = suivante.current++;
+    setNotifications((n) => [...n, { id, message }]);
+    setTimeout(() => setNotifications((n) => n.filter((x) => x.id !== id)), DUREE_NOTIFICATION);
+  }
+  const accesApercu: AccesLogique = {
+    lire: () => etatCourant.current,
+    definir: definirApercu,
+    notifier: notifierApercu,
+    appeler: async (nom) => {
+      const requete = requetesDuDocument(document).get(nom);
+      if (requete !== undefined) await appelerRequete(nom, requete.proprietes, accesApercu, recuperer);
+    },
+  };
   function executerApercu(actions: readonly Action[]) {
-    const r = executerActions(actions, valeursAffichees);
-    setEtatApercu(r.valeurs);
-    for (const message of r.messages) {
-      const id = suivante.current++;
-      setNotifications((n) => [...n, { id, message }]);
-      setTimeout(() => setNotifications((n) => n.filter((x) => x.id !== id)), DUREE_NOTIFICATION);
-    }
+    void executerActions(actions, accesApercu);
   }
   const nomsVariables = useMemo(() => [...variablesDuDocument(document).keys()], [document]);
   // Phase 12 : la largeur des panneaux et la hauteur du JSON, réglables et retenues.
@@ -128,6 +167,31 @@ export function Editeur({
     pages.length === 0
       ? undefined
       : (pageDeLaSelection ?? (pages.some((p) => p.id === pageChoisie) ? (pageChoisie as NoeudId) : pages[0]?.id));
+
+  // Phase 21 : en aperçu, les actions « au chargement » de la page qui s'affiche (une fois par
+  // affichage : en entrant en aperçu, puis à chaque changement de page).
+  useEffect(() => {
+    if (!apercu || pageCourante === undefined) return;
+    const source = trouverNoeud(document, pageCourante)?.proprietes['auChargement'];
+    if (typeof source !== 'string' || source.trim() === '') return;
+    try {
+      executerApercu(analyserActions(source));
+    } catch {
+      // une action incorrecte est refusée par le noyau (R11) : elle ne peut pas arriver ici
+    }
+    // Seulement quand la page affichée ou le mode changent (pas à chaque frappe dans le modèle).
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [apercu, pageCourante]);
+
+  /** Phase 21 : une nouvelle requête (API) de l'application, sélectionnée pour la régler. */
+  function ajouterRequete() {
+    const pris = [...requetesDuDocument(document).keys()];
+    let i = 1;
+    while (pris.includes(`requete${i}`)) i++;
+    const r = executer({ type: 'ajouter-noeud', parentId: document.racineId, composant: COMPOSANT_REQUETE, proprietes: { nom: `requete${i}` } });
+    const ajout = r.succes ? r.evenements.find((e) => e.type === 'noeud-ajoute') : undefined;
+    if (ajout !== undefined) setSelection(ajout.id);
+  }
 
   function choisirPage(id: NoeudId) {
     setPageChoisie(id);
@@ -412,6 +476,7 @@ export function Editeur({
             onAjouter={ajouterPage}
             onTheme={() => setSelection(document.racineId)}
             onAjouterVariable={trouverNoeud(document, document.racineId)?.composant === COMPOSANT_RACINE ? ajouterVariable : undefined}
+            onAjouterRequete={trouverNoeud(document, document.racineId)?.composant === COMPOSANT_RACINE ? ajouterRequete : undefined}
           />
         )}
         <Canevas
@@ -427,7 +492,7 @@ export function Editeur({
           onNaviguer={naviguer}
           logique={
             apercu
-              ? { valeurs: valeursAffichees, executer: executerApercu, definir: (nom, valeur) => setEtatApercu({ ...valeursAffichees, [nom]: valeur }) }
+              ? { valeurs: valeursAffichees, executer: executerApercu, definir: definirApercu }
               : { valeurs: valeursAffichees }
           }
           notifications={notifications}
@@ -454,6 +519,7 @@ export function Editeur({
               supprimable={!(selection.composant === COMPOSANT_PAGE && pages.length <= 1)}
               cibles={cibles}
               variables={nomsVariables}
+              requetes={[...requetesDuDocument(document).keys()]}
               onModifier={(nom, valeur) => executer({ type: 'modifier-propriete', id: selection.id, nom, valeur })}
               onModifierPlusieurs={(valeurs) => executer({ type: 'modifier-proprietes', id: selection.id, valeurs })}
               onSupprimer={() => executer({ type: 'supprimer-noeud', id: selection.id })}

@@ -63,6 +63,7 @@
             "BarreProgression",
             "Application",
             "Variable",
+            "Requete",
             "Page"
           ]
         }
@@ -402,6 +403,18 @@
           },
           "then": {
             "$ref": "#/$defs/Variable"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "composant": {
+                "const": "Requete"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/Requete"
           }
         },
         {
@@ -4975,6 +4988,112 @@
         }
       }
     },
+    "Requete": {
+      "type": "object",
+      "title": "Requête (API)",
+      "description": "Un nœud de type Requete.",
+      "required": [
+        "id",
+        "composant",
+        "proprietes",
+        "parentId",
+        "enfants"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identifiant du nœud (égal à sa clé dans « noeuds »)."
+        },
+        "composant": {
+          "const": "Requete"
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Identifiant du parent ; null uniquement pour la racine."
+        },
+        "enfants": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Un Requete n’accepte pas d’enfants."
+        },
+        "proprietes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nom",
+            "adresse"
+          ],
+          "properties": {
+            "nom": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+              "title": "Nom",
+              "default": "requete"
+            },
+            "methode": {
+              "type": "string",
+              "enum": [
+                "GET",
+                "POST",
+                "PUT",
+                "PATCH",
+                "DELETE"
+              ],
+              "title": "Méthode",
+              "default": "GET"
+            },
+            "adresse": {
+              "type": "string",
+              "title": "Adresse (URL)",
+              "default": "https://"
+            },
+            "corps": {
+              "type": "string",
+              "title": "Corps envoyé (JSON ; vide = aucun)",
+              "default": ""
+            },
+            "resultat": {
+              "type": "string",
+              "title": "Ranger la réponse dans",
+              "default": ""
+            },
+            "extraire": {
+              "type": "string",
+              "title": "Extraire de la réponse (vide = tout)",
+              "default": ""
+            },
+            "chargement": {
+              "type": "string",
+              "title": "Variable « en cours » (booléen)",
+              "default": ""
+            },
+            "erreur": {
+              "type": "string",
+              "title": "Variable « erreur » (texte)",
+              "default": ""
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position X (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            },
+            "y": {
+              "type": "number",
+              "minimum": 0,
+              "title": "Position Y (px)",
+              "default": 0,
+              "description": "Propriété attachée : fournie par le parent."
+            }
+          }
+        }
+      }
+    },
     "Page": {
       "type": "object",
       "title": "Page",
@@ -5021,6 +5140,11 @@
               "type": "string",
               "title": "Titre de la page",
               "default": "Accueil"
+            },
+            "auChargement": {
+              "type": "string",
+              "title": "Au chargement de la page",
+              "default": ""
             },
             "chemin": {
               "type": "string",

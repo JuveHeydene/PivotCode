@@ -23,6 +23,7 @@ export {
   decouperLiaisons,
   ErreurExpression,
   evaluer,
+  expressionsDe,
   FONCTIONS,
   NOMS_LOCAUX,
   lire,
@@ -30,7 +31,7 @@ export {
   variablesCitees,
 } from './domaine/expressions';
 export type { Action, Expression, OperateurBinaire, PartieTexte, Valeur } from './domaine/expressions';
-export { COMPOSANT_VARIABLE, valeurInitiale, valeursInitiales, variablesDuDocument } from './domaine/logique';
+export { COMPOSANT_REQUETE, COMPOSANT_VARIABLE, requetesDuDocument, valeurInitiale, valeursInitiales, variablesDuDocument } from './domaine/logique';
 
 export type { ServiceEditeur, ResultatExecution, Ecouteur } from './application/ports/service-editeur';
 export type { GenerateurIdentifiants } from './application/ports/generateur-identifiants';

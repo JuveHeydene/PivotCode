@@ -57,7 +57,7 @@ describe('conteneurs', () => {
     expect(decrire('Image').style['transform']).toBeUndefined();
     expect(decrire('Forme', { rotation: 30 }).style['transform']).toBe('rotate(30deg)'); // la rotation des formes (phase 16), devenue commune
     const sans = composantsDeBase.filter((d) => !d.proprietes.some((p) => p.nom === 'rotation')).map((d) => d.nom);
-    expect(sans.sort()).toEqual(['Application', 'Modale', 'Page', 'Variable']); // phase 19 : la modale est centrée par translate
+    expect(sans.sort()).toEqual(['Application', 'Modale', 'Page', 'Requete', 'Variable']); // phase 19 : la modale est centrée par translate
   });
 
   it('phase 10 : largeur, hauteur et fond COMMUNS, dans n’importe quel parent', () => {

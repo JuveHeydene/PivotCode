@@ -9,6 +9,7 @@
 //
 // Usage : pnpm recette:export   (depuis la racine du monodépôt)
 import { execFileSync, spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -153,6 +154,71 @@ const ok = (nom) => resultats.push(['✅', nom]);
 const ko = (nom, detail) => resultats.push(['❌', `${nom} — ${detail}`]);
 
 const serveur = await preview({ preview: { port: 4174, strictPort: true }, logLevel: 'silent' });
+
+// Phase 21 : une FAUSSE API locale (CORS ouvert), pour éprouver les requêtes dans le canevas
+// et dans les applications générées, sans dépendre d'Internet.
+const PRODUITS = [{ nom: 'pain', prix: 1 }, { nom: 'lait', prix: 2 }];
+const api = createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  if (req.method === 'OPTIONS') return res.end();
+  const url = new URL(req.url, 'http://127.0.0.1');
+  res.setHeader('Content-Type', 'application/json');
+  if (req.method === 'GET' && url.pathname === '/produits') {
+    const q = url.searchParams.get('q') ?? '';
+    // Un petit délai : le texte « Chargement… » existe vraiment pendant la requête.
+    return setTimeout(() => res.end(JSON.stringify({ produits: PRODUITS.filter((p) => p.nom.includes(q)) })), 150);
+  }
+  if (req.method === 'POST' && url.pathname === '/commandes') {
+    let corps = '';
+    req.on('data', (morceau) => (corps += morceau));
+    return req.on('end', () => res.end(JSON.stringify({ message: `Commande reçue : ${JSON.parse(corps || '{}').nom ?? '?'}` })));
+  }
+  res.statusCode = 404;
+  res.end('{}');
+});
+await new Promise((pret) => api.listen(4190, '127.0.0.1', pret));
+
+/** Phase 21 : le document « api » : une requête au chargement, une recherche, une commande (POST). */
+const DOCUMENT_API = {
+  versionMetamodele: 3,
+  racineId: 'app',
+  noeuds: {
+    app: { id: 'app', composant: 'Application', proprietes: { nom: 'Épicerie' }, parentId: null, enfants: ['p-api', 'v-produits', 'v-charge', 'v-erreur', 'v-recherche', 'v-confirmation', 'r-produits', 'r-commander'] },
+    'v-produits': { id: 'v-produits', composant: 'Variable', proprietes: { nom: 'produits', type: 'liste', valeur: '' }, parentId: 'app', enfants: [] },
+    'v-charge': { id: 'v-charge', composant: 'Variable', proprietes: { nom: 'charge', type: 'booléen', valeur: 'faux' }, parentId: 'app', enfants: [] },
+    'v-erreur': { id: 'v-erreur', composant: 'Variable', proprietes: { nom: 'erreur', type: 'texte', valeur: '' }, parentId: 'app', enfants: [] },
+    'v-recherche': { id: 'v-recherche', composant: 'Variable', proprietes: { nom: 'recherche', type: 'texte', valeur: '' }, parentId: 'app', enfants: [] },
+    'v-confirmation': { id: 'v-confirmation', composant: 'Variable', proprietes: { nom: 'confirmation', type: 'texte', valeur: '' }, parentId: 'app', enfants: [] },
+    'r-produits': {
+      id: 'r-produits',
+      composant: 'Requete',
+      proprietes: { nom: 'catalogue', methode: 'GET', adresse: 'http://127.0.0.1:4190/produits?q={{ recherche }}', extraire: 'reponse.produits', resultat: 'produits', chargement: 'charge', erreur: 'erreur' },
+      parentId: 'app',
+      enfants: [],
+    },
+    'r-commander': {
+      id: 'r-commander',
+      composant: 'Requete',
+      proprietes: { nom: 'commander', methode: 'POST', adresse: 'http://127.0.0.1:4190/commandes', corps: '{nom: recherche}', extraire: 'reponse.message', resultat: 'confirmation' },
+      parentId: 'app',
+      enfants: [],
+    },
+    'p-api': {
+      id: 'p-api',
+      composant: 'Page',
+      proprietes: { titre: 'Épicerie', chemin: '/', auChargement: 'appeler catalogue', hauteur: 420 },
+      parentId: 'app',
+      enfants: ['t-etat', 't-tableau', 't-recherche', 't-chercher', 't-commander'],
+    },
+    't-etat': { id: 't-etat', composant: 'Texte', proprietes: { contenu: '{{ charge ? "Chargement…" : longueur(produits) + " produit(s)" }}', x: 24, y: 16 }, parentId: 'p-api', enfants: [] },
+    't-tableau': { id: 't-tableau', composant: 'Tableau', proprietes: { entetes: 'nom;prix', lignes: '', donnees: 'produits', pleineLargeur: false, largeur: 320, x: 24, y: 56 }, parentId: 'p-api', enfants: [] },
+    't-recherche': { id: 't-recherche', composant: 'ChampTexte', proprietes: { libelle: 'Recherche', lieA: 'recherche', pleineLargeur: false, x: 380, y: 56 }, parentId: 'p-api', enfants: [] },
+    't-chercher': { id: 't-chercher', composant: 'Bouton', proprietes: { libelle: 'Chercher', actions: 'appeler catalogue', x: 380, y: 130 }, parentId: 'p-api', enfants: [] },
+    't-commander': { id: 't-commander', composant: 'Bouton', proprietes: { libelle: 'Commander', variante: 'secondaire', actions: 'appeler commander\nnotifier confirmation', x: 480, y: 130 }, parentId: 'p-api', enfants: [] },
+  },
+};
 const navigateur = await chromium.launch({ executablePath: CHROME, headless: true });
 
 try {
@@ -207,6 +273,33 @@ try {
       parcours: [
         { role: 'button', nom: 'Découvrir nos services', racine: 'p-services', chemin: '/services' },
         { role: 'link', nom: 'Contact', racine: 'p-contact', chemin: '/contact' },
+      ],
+    },
+    // Phase 21 : des REQUÊTES vers une API (la fausse API locale) : au chargement de la page,
+    // à la recherche, et en POST ; le document est collé dans le panneau JSON de l'éditeur.
+    {
+      nom: 'api',
+      preparer: async () => {
+        await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+        await page.getByRole('button', { name: 'Modifier' }).click();
+        await page.getByLabel('Modèle pivot (JSON) en édition').fill(JSON.stringify(DOCUMENT_API));
+        await page.getByRole('button', { name: 'Appliquer' }).click();
+        await page.getByRole('button', { name: '👁 Aperçu' }).click();
+        await page.locator('.canevas').getByText('2 produit(s)').waitFor();
+      },
+      racine: 'p-api',
+      captures: ['50-p21-api-canevas', null, '51-p21-api-react', '52-p21-api-vue'],
+      ports: [4183, 4184],
+      // « au chargement » a déjà rempli le tableau : on attend la réponse avant de comparer.
+      attendreAvant: '2 produit(s)',
+      scenario: [
+        { saisir: 'Recherche', valeur: 'pain' },
+        { clic: 'Chercher' },
+        { attendre: '1 produit(s)' },
+        { comparer: 'après une recherche (GET)' },
+        { clic: 'Commander' },
+        { attendre: 'Commande reçue : pain' },
+        { comparer: 'après une commande (POST)' },
       ],
     },
     // Phase 13 : un document construit DANS l'éditeur : une photo téléversée (réduite),
@@ -323,6 +416,7 @@ try {
     await pageProjet.goto(url);
     const racine = pageProjet.locator(cible.racine).first();
     await racine.waitFor();
+    if (doc.attendreAvant !== undefined) await pageProjet.getByText(doc.attendreAvant).first().waitFor(); // phase 21 : la réponse « au chargement »
     await imagesChargees(pageProjet);
     const obtenu = await racine.evaluate(signature, PROPRIETES);
     const ecarts = comparer(reference, obtenu);
@@ -373,6 +467,7 @@ try {
 } finally {
   await navigateur.close();
   await new Promise((fin) => serveur.httpServer.close(fin));
+  await new Promise((fin) => api.close(fin));
   for (const n of nettoyages.reverse()) {
     try {
       if (typeof n === 'function') n();

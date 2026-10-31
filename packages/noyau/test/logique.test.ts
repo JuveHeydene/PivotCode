@@ -219,3 +219,37 @@ describe('phase 20 : listes répétées, objets, ajouter / sans', () => {
   });
 });
 
+describe('phase 21 : requêtes et « appeler »', () => {
+  const avecRequete = (requete: Record<string, string>, actions = 'appeler meteo') => {
+    const d = site();
+    const app = d.noeuds['app' as NoeudId]!;
+    const b = d.noeuds['b' as NoeudId]!;
+    return {
+      ...d,
+      noeuds: {
+        ...d.noeuds,
+        app: { ...app, enfants: [...app.enfants, 'r' as NoeudId] },
+        r: { id: 'r' as NoeudId, composant: 'Requete', proprietes: { nom: 'meteo', adresse: 'https://api/{{ nom }}', ...requete }, parentId: 'app' as NoeudId, enfants: [] },
+        b: { ...b, proprietes: { ...b.proprietes, actions } },
+      },
+    } as DocumentPivot;
+  };
+  it('analyse de « appeler »', () => {
+    expect(analyserActions('appeler meteo\nnotifier "ok"')).toEqual([{ type: 'appeler', requete: 'meteo' }, { type: 'notifier', expression: '"ok"' }]);
+    expect(() => analyserActions('appeler')).toThrow(/action inconnue/);
+  });
+  it('une requête correcte, appelée par un bouton : valide ; « reponse » permis dans « extraire » seulement', () => {
+    expect(validerDocument(avecRequete({ resultat: 'nom', extraire: 'reponse.ville', chargement: 'compteur' }), catalogue)).toEqual([]);
+    expect(validerDocument(avecRequete({ corps: 'reponse' }), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+  });
+  it('requête inconnue, variable de résultat inconnue, adresse avec une liaison fausse : refusées', () => {
+    expect(validerDocument(avecRequete({}, 'appeler meteo2'), catalogue).map((e) => e.code)).toEqual(['REQUETE_INCONNUE']);
+    expect(validerDocument(avecRequete({ resultat: 'temps' }), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+    expect(validerDocument(avecRequete({ adresse: 'https://{{ 1 + }}' }), catalogue).map((e) => e.code)).toEqual(['EXPRESSION_INVALIDE']);
+  });
+  it('supprimer une requête appelée est refusé', () => {
+    const r = appliquerCommande(avecRequete({}), { type: 'supprimer-noeud', id: 'r' as NoeudId }, catalogue, () => 'x' as NoeudId);
+    expect(r.succes ? '' : r.erreurs[0]?.message).toMatch(/La requête « meteo » est encore utilisée \(par b\)/);
+  });
+});
+

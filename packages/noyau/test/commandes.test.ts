@@ -53,7 +53,7 @@ describe('creerDocumentInitial', () => {
         n2: {
           id: 'n2',
           composant: 'Page',
-          proprietes: { titre: 'Accueil', chemin: '/', largeur: 0, hauteur: 480, fond: 'aucun' },
+          proprietes: { titre: 'Accueil', auChargement: '', chemin: '/', largeur: 0, hauteur: 480, fond: 'aucun' }, // phase 21 : « au chargement »
           parentId: 'n1',
           enfants: [],
         },

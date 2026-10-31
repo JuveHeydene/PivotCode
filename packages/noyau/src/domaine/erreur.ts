@@ -24,6 +24,8 @@ export type CodeErreur =
   | 'EXPRESSION_INVALIDE'
   | 'VARIABLE_INCONNUE'
   | 'VARIABLE_UTILISEE'
+  // Phase 21 : les requêtes
+  | 'REQUETE_INCONNUE'
   // Commandes
   | 'NOEUD_INTROUVABLE'
   | 'SUPPRESSION_RACINE'

@@ -818,6 +818,33 @@ try {
     await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
   });
 
+  // --- Phase 21 : requêtes (API) ---
+  await scenario('P21-1 Une requête construite à la souris (adresse data: JSON), appelée par un bouton : la réponse s’affiche', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Variable' }).click();
+    await page.getByLabel(/^Nom/).fill('temps');
+    await page.getByRole('button', { name: '+ Requête' }).click();
+    // Une adresse « data: » : une vraie réponse JSON, sans serveur (le navigateur la sert lui-même).
+    await page.getByLabel(/^Adresse/).fill('data:application/json,{"meteo": {"temp": 31}}');
+    await page.getByLabel('Ranger la réponse dans').selectOption('temps');
+    await page.getByLabel(/^Extraire/).fill('reponse.meteo.temp');
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await page.getByRole('button', { name: '+ Texte', exact: true }).click();
+    await page.getByLabel(/^Contenu/).fill('Il fait {{ temps }} °C');
+    await page.getByRole('button', { name: '+ Bouton', exact: true }).click();
+    await page.getByLabel(/^Libellé/).fill('Météo');
+    await page.getByRole('button', { name: '+ Ajouter une action' }).click();
+    await page.getByLabel('Action 1', { exact: true }).selectOption('appeler');
+    const doc = await json();
+    const bouton = Object.values(doc.noeuds).find((n) => n.composant === 'Bouton');
+    verifier(bouton.proprietes.actions === 'appeler requete1', `actions : ${bouton.proprietes.actions}`);
+    await capture('53-p21-requete');
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    await page.locator('.canevas').getByRole('button', { name: 'Météo' }).click();
+    await page.locator('.canevas').getByText('Il fait 31 °C').waitFor();
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 

@@ -269,3 +269,28 @@ describe('phase 20 : répétitions en Vue', () => {
   });
 });
 
+describe('phase 21 : requêtes (vue)', () => {
+  const document = {
+    versionMetamodele: 3,
+    racineId: 'app',
+    noeuds: {
+      app: { id: 'app', composant: 'Application', proprietes: { nom: 'Météo' }, parentId: null, enfants: ['p', 'v', 'r'] },
+      v: { id: 'v', composant: 'Variable', proprietes: { nom: 'temps', type: 'nombre', valeur: '0' }, parentId: 'app', enfants: [] },
+      r: { id: 'r', composant: 'Requete', proprietes: { nom: 'meteo', adresse: 'https://api/{{ temps }}', extraire: 'reponse.t', resultat: 'temps' }, parentId: 'app', enfants: [] },
+      p: { id: 'p', composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/', auChargement: 'appeler meteo' }, parentId: 'app', enfants: ['t'] },
+      t: { id: 't', composant: 'Texte', proprietes: { contenu: '{{ temps }} °C' }, parentId: 'p', enfants: [] },
+    },
+  } as unknown as DocumentPivot;
+  const fichiers = genererProjetVue(document, catalogue);
+  const contenu = (c: string) => String(fichiers.find((f) => f.chemin === c)?.contenu ?? '');
+  it('logique.js : la table des requêtes et appeler()', () => {
+    expect(contenu('src/logique.js')).toContain('preparer: () => ({ adresse: "https://api/" + afficher(etat.temps), corps: undefined }),');
+    expect(contenu('src/logique.js')).toContain('export async function appeler(nom) {');
+  });
+  it('« au chargement » : la page appelle la requête quand elle s’affiche', () => {
+    const page = contenu('src/pages/Accueil.vue');
+    expect(page).toContain("import { onMounted } from 'vue';");
+    expect(page).toContain("onMounted(() => {\n  L.appeler(\"meteo\");\n});");
+  });
+});
+

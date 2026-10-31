@@ -3,7 +3,7 @@
 // ICI une seule fois (`AIDES_LOGIQUE_JS`) et rangées dans le module `src/logique.js` du
 // projet. Elles reproduisent la sémantique de l'interprète du noyau (`evaluer`) : un test
 // exécute ce code et compare ses résultats à ceux du noyau, expression par expression.
-import { analyserExpression, NOMS_LOCAUX } from '@plateforme/noyau';
+import { analyserExpression, decouperLiaisons, NOMS_LOCAUX } from '@plateforme/noyau';
 import type { Action, Expression, PartieTexte } from '@plateforme/noyau';
 import type { NoeudWeb } from './element-web';
 
@@ -65,36 +65,38 @@ const IDENTIFIANT_JS = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
  * (« etat » dans un composant React, « L.etat » en Vue, « L.etatActuel() » dans un
  * gestionnaire de clic React) ; `aides` : le nom du module importé (« L »).
  */
-export function versJs(e: Expression, etat: string, aides = 'L'): string {
-  const js = (x: Expression): string => versJs(x, etat, aides);
+export function versJs(e: Expression, etat: string, aides = 'L', locaux: readonly string[] = []): string {
+  const js = (x: Expression): string => versJs(x, etat, aides, locaux);
+  // Phase 21 : dans le module logique.js lui-même, les aides sont locales : pas de préfixe.
+  const a = aides === '' ? '' : `${aides}.`;
   switch (e.type) {
     case 'litteral':
       return JSON.stringify(e.valeur);
     case 'variable':
       // Phase 20 : `element` et `index` sont des noms LOCAUX (le .map de React, le v-for de Vue).
-      if (NOMS_LOCAUX.includes(e.nom)) return e.nom;
+      if (NOMS_LOCAUX.includes(e.nom) || locaux.includes(e.nom)) return e.nom;
       return IDENTIFIANT_JS.test(e.nom) ? `${etat}.${e.nom}` : `${etat}[${JSON.stringify(e.nom)}]`;
     case 'membre':
-      return `${aides}.lire(${js(e.objet)}, ${js(e.propriete)})`;
+      return `${a}lire(${js(e.objet)}, ${js(e.propriete)})`;
     case 'appel':
-      return `${aides}.fn.${e.fonction}(${e.arguments.map(js).join(', ')})`;
+      return `${a}fn.${e.fonction}(${e.arguments.map(js).join(', ')})`;
     case 'liste':
       return `[${e.elements.map(js).join(', ')}]`;
     case 'objet':
       return `{ ${e.champs.map(([cle, v]) => `${JSON.stringify(cle)}: ${js(v)}`).join(', ')} }`;
     case 'unaire':
-      return e.operateur === '!' ? `!${js(e.operande)}` : `-${aides}.nb(${js(e.operande)})`;
+      return e.operateur === '!' ? `!${js(e.operande)}` : `-${a}nb(${js(e.operande)})`;
     case 'condition':
       return `(${js(e.test)} ? ${js(e.alors)} : ${js(e.sinon)})`;
     case 'binaire':
       switch (e.operateur) {
         case '+':
-          return `${aides}.plus(${js(e.gauche)}, ${js(e.droite)})`;
+          return `${a}plus(${js(e.gauche)}, ${js(e.droite)})`;
         case '-':
         case '*':
         case '/':
         case '%':
-          return `(${aides}.nb(${js(e.gauche)}) ${e.operateur} ${aides}.nb(${js(e.droite)}))`;
+          return `(${a}nb(${js(e.gauche)}) ${e.operateur} ${a}nb(${js(e.droite)}))`;
         case '==':
           return `(${js(e.gauche)} === ${js(e.droite)})`;
         case '!=':
@@ -106,26 +108,94 @@ export function versJs(e: Expression, etat: string, aides = 'L'): string {
 }
 
 /** Le source d'une expression (du modèle) en JavaScript. */
-export const expressionJs = (source: string, etat: string, aides = 'L') => versJs(analyserExpression(source), etat, aides);
+export const expressionJs = (source: string, etat: string, aides = 'L', locaux: readonly string[] = []) => versJs(analyserExpression(source), etat, aides, locaux);
 
 /** Les actions d'un clic, en instructions JavaScript (une par action). */
 export function actionsJs(actions: readonly Action[], etat: string, aides = 'L'): string[] {
-  return actions.map((a) =>
+  const une = (a: Action) =>
     a.type === 'definir'
-      ? `${aides}.definir(${JSON.stringify(a.variable)}, ${expressionJs(a.expression, etat, aides)});`
-      : `${aides}.notifier(${expressionJs(a.expression, etat, aides)});`,
-  );
+      ? `${aides}.definir(${JSON.stringify(a.variable)}, ${expressionJs(a.expression, etat, aides)})`
+      : a.type === 'notifier'
+        ? `${aides}.notifier(${expressionJs(a.expression, etat, aides)})`
+        : `${aides}.appeler(${JSON.stringify(a.requete)})`;
+  // Phase 21 : s'il y a un APPEL, les actions s'enchaînent dans L.suite : chacune attend la
+  // précédente (une requête prend du temps) et lit l'état le plus récent au moment de s'exécuter.
+  // (Une seule action n'a rien à attendre : elle reste simple.)
+  if (actions.length > 1 && actions.some((a) => a.type === 'appeler')) return [`${aides}.suite([${actions.map((a) => `() => ${une(a)}`).join(', ')}]);`];
+  return actions.map((a) => `${une(a)};`);
 }
+
+/**
+ * Phase 21 : la table des REQUÊTES, en JavaScript, pour le module logique.js. Chaque requête
+ * prépare son adresse et son corps AU MOMENT de l'appel (avec l'état de ce moment).
+ */
+export function requetesJs(requetes: readonly Readonly<Record<string, unknown>>[]): string {
+  if (requetes.length === 0) return 'const requetes = {};';
+  const texte = (v: unknown) => (typeof v === 'string' ? v : '');
+  const lignes = requetes.map((r) => {
+    const adresse = decouperLiaisons(texte(r['adresse']));
+    const adresseJs = adresse.length === 0 ? '""' : adresse.map((p) => ('expression' in p ? `afficher(${expressionJs(p.expression, 'etat', '')})` : JSON.stringify(p.texte))).join(' + ');
+    const corps = texte(r['corps']).trim();
+    const extraire = texte(r['extraire']).trim();
+    const variable = (nom: string) => (texte(r[nom]) === '' ? 'null' : JSON.stringify(texte(r[nom])));
+    return [
+      `  ${JSON.stringify(texte(r['nom']))}: {`,
+      `    methode: ${JSON.stringify(texte(r['methode']) || 'GET')},`,
+      `    preparer: () => ({ adresse: ${adresseJs}, corps: ${corps === '' ? 'undefined' : expressionJs(corps, 'etat', '')} }),`,
+      `    extraire: (reponse) => ${extraire === '' ? 'reponse' : expressionJs(extraire, 'etat', '', ['reponse'])},`,
+      `    resultat: ${variable('resultat')},`,
+      `    chargement: ${variable('chargement')},`,
+      `    erreur: ${variable('erreur')},`,
+      '  },',
+    ].join('\n');
+  });
+  return `const requetes = {\n${lignes.join('\n')}\n};`;
+}
+
+/**
+ * Phase 21 : appeler une requête et enchaîner des actions, dans le module logique.js (React et
+ * Vue). Même déroulé que l'éditeur : « en cours » vrai, erreur vidée ; la réponse JSON, extraite,
+ * va dans sa variable ; une erreur (réseau, statut HTTP) va dans la variable d'erreur, sinon
+ * elle est notifiée ; « en cours » revient à faux.
+ */
+export const APPELS_JS = `/** Des actions l'une après l'autre : une requête est attendue avant la suivante. */
+export async function suite(etapes) {
+  for (const etape of etapes) await etape();
+}
+
+/** Appeler une requête (une API) : sa réponse JSON va dans sa variable. */
+export async function appeler(nom) {
+  const r = requetes[nom];
+  if (r === undefined) return;
+  const { adresse, corps } = r.preparer();
+  if (r.chargement) definir(r.chargement, true);
+  if (r.erreur) definir(r.erreur, '');
+  try {
+    const options = corps === undefined ? { method: r.methode } : { method: r.methode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) };
+    const reponse = await fetch(adresse, options);
+    if (!reponse.ok) throw new Error(\`Erreur HTTP \${reponse.status}\`);
+    const texte = await reponse.text();
+    const donnees = texte === '' ? null : JSON.parse(texte);
+    if (r.resultat) definir(r.resultat, r.extraire(donnees));
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    if (r.erreur) definir(r.erreur, message);
+    else notifier(\`La requête « \${nom} » a échoué : \${message}\`);
+  } finally {
+    if (r.chargement) definir(r.chargement, false);
+  }
+}
+`;
 
 /** Une partie de texte lié, en JavaScript à AFFICHER. */
 export const partieJs = (p: PartieTexte & { expression: string }, etat: string, aides = 'L') => `${aides}.afficher(${expressionJs(p.expression, etat, aides)})`;
 
 /** Phase 18 : cet arbre (une page) utilise-t-il la logique (liaisons ou actions) ? */
 export function utiliseLogique(arbre: NoeudWeb): boolean {
-  const pile: { texteLie?: unknown; actions?: unknown; visibleSi?: unknown; styleSi?: unknown; champLie?: unknown; repeter?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
+  const pile: { texteLie?: unknown; actions?: unknown; visibleSi?: unknown; styleSi?: unknown; champLie?: unknown; repeter?: unknown; auChargement?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
   while (pile.length > 0) {
     const n = pile.pop()!;
-    if (n.texteLie !== undefined || n.actions !== undefined || n.visibleSi !== undefined || n.styleSi !== undefined || n.champLie !== undefined || n.repeter !== undefined) return true;
+    if (n.texteLie !== undefined || n.actions !== undefined || n.visibleSi !== undefined || n.styleSi !== undefined || n.champLie !== undefined || n.repeter !== undefined || n.auChargement !== undefined) return true;
     pile.push(...((n.interne ?? []) as typeof pile), ...((n.enfants ?? []) as typeof pile));
   }
   return false;

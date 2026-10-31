@@ -8,7 +8,7 @@ const catalogue = new Catalogue(composantsDeBase);
 describe('complétude des règles', () => {
   it('chaque composant du catalogue a une règle de rendu web', () => {
     const sansRegle = catalogue.lister().filter((d) => !aUneRegle(d.nom)).map((d) => d.nom);
-    expect(sansRegle).toEqual(['Variable']); // phase 18 : non visuelle, ignorée par le rendu
+    expect(sansRegle).toEqual(['Variable', 'Requete']); // phases 18, 21 : non visuels, ignorés par le rendu
   });
 
   it('chaque couleur du catalogue existe dans la palette', () => {

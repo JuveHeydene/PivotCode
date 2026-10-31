@@ -118,7 +118,7 @@ Une **phase** correspond à une **tranche verticale** : elle traverse toutes les
 | **18** | **Logique (1)** : variables, expressions, liaisons, actions au clic, notifications ; métamodèle v3 | OG1, OG2 | P3, P4 | [18-phase-18-logique-variables-actions/](../18-phase-18-logique-variables-actions/) ✅ |
 | **19** | **Logique (2)** : formulaires reliés aux variables, affichage conditionnel, Modale, Onglets | OG1, OG2 | P3 | [19-phase-19-logique-formulaires-modale-onglets/](../19-phase-19-logique-formulaires-modale-onglets/) ✅ |
 | **20** | **Logique (3)** : listes répétées à partir de données | OG1, OG2 | P3 | [20-phase-20-listes-repetees/](../20-phase-20-listes-repetees/) ✅ |
-| 21 | Connexion aux API : requêtes, au chargement ou au clic, résultat dans une variable | OG1, OG2 ; prépare **OG4** | P6 | à venir |
-| 22 | **Agent IA** (OG4) : modèles à choisir avec l'auteur | **OG4** | P7 | à venir |
+| **21** | **Connexion aux API** : requêtes, au chargement ou au clic, résultat dans une variable | OG1, OG2 ; prépare **OG4** | P6 | [21-phase-21-api/](../21-phase-21-api/) ✅ |
+| 22 | **Agent IA** (OG4) : modèles à choisir **avec l'auteur** (en attente de sa décision) | **OG4** | P7 | à venir |
 | 23 | Ajouter un composant **par un plugin**, sans modifier le noyau | OG6, OQ4 | P1, P2 | à venir |
 | 24+ | Backend généré, connexion aux API, agent IA | OG3, **OG4**, OG5 | P5, P6, P7 | à venir |

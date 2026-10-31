@@ -746,7 +746,8 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     accepteEnfants: true,
     proprietes: [{ nom: 'nom', libelle: 'Nom de l’application', type: 'texte', defaut: 'Mon application', obligatoire: true }, ...theme],
     // Phase 8 : des pages ; phase 18 : des variables (l'état de l'application, partagé par ses pages).
-    enfantsPermis: ['Page', 'Variable'],
+    // Phase 21 : et des requêtes (les API qu'elle appelle).
+    enfantsPermis: ['Page', 'Variable', 'Requete'],
     parentsPermis: [], // racine seulement
   },
   {
@@ -765,12 +766,34 @@ const definitionsPropres: readonly DefinitionComposant[] = [
     ],
   },
   {
+    // Phase 21 : une REQUÊTE vers une API (HTTP). Un nœud non visuel de l'application, comme
+    // une variable : « appeler nom » l'exécute ; sa réponse (JSON) va dans une variable.
+    nom: 'Requete',
+    libelle: 'Requête (API)',
+    categorie: 'application',
+    accepteEnfants: false,
+    nonVisuel: true,
+    parentsPermis: ['Application'],
+    proprietes: [
+      { nom: 'nom', libelle: 'Nom', type: 'texte', motif: '^[A-Za-z_][A-Za-z0-9_]*$', unique: true, defaut: 'requete', obligatoire: true },
+      { nom: 'methode', libelle: 'Méthode', type: 'choix', choix: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], defaut: 'GET', obligatoire: false },
+      { nom: 'adresse', libelle: 'Adresse (URL)', type: 'texte', liaison: true, defaut: 'https://', obligatoire: true },
+      { nom: 'corps', libelle: 'Corps envoyé (JSON ; vide = aucun)', type: 'texte', presentation: 'expression', defaut: '', obligatoire: false },
+      { nom: 'resultat', libelle: 'Ranger la réponse dans', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false },
+      { nom: 'extraire', libelle: 'Extraire de la réponse (vide = tout)', type: 'texte', presentation: 'expression', locaux: ['reponse'], defaut: '', obligatoire: false },
+      { nom: 'chargement', libelle: 'Variable « en cours » (booléen)', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false },
+      { nom: 'erreur', libelle: 'Variable « erreur » (texte)', type: 'texte', presentation: 'variable', defaut: '', obligatoire: false },
+    ],
+  },
+  {
     nom: 'Page',
     libelle: 'Page',
     categorie: 'application',
     accepteEnfants: true,
     proprietes: [
       { nom: 'titre', libelle: 'Titre de la page', type: 'texte', defaut: 'Accueil', obligatoire: true },
+      // Phase 21 : les actions exécutées quand la page s'AFFICHE (par exemple « appeler produits »).
+      { nom: 'auChargement', libelle: 'Au chargement de la page', type: 'texte', multiligne: true, presentation: 'actions', defaut: '', obligatoire: false },
       {
         nom: 'chemin',
         libelle: 'Chemin (adresse)',

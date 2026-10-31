@@ -1,9 +1,12 @@
 // Générateur React : modèle pivot (PIM) → projet Vite + React complet.
 // Transformation DÉTERMINISTE : même document ⇒ exactement les mêmes fichiers.
-import { pagesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
+import { pagesDuDocument, requetesDuDocument, valeursInitiales, variablesDuDocument } from '@plateforme/noyau';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
 import {
   AIDES_LOGIQUE_JS,
+  actionsJs,
+  APPELS_JS,
+  requetesJs,
   arbreWeb,
   arbreWebPage,
   CSS_DE_BASE,
@@ -146,9 +149,14 @@ function aDesRepetitions(e: NoeudWeb | ElementWeb): boolean {
   return e.repeter !== undefined || [...(e.interne ?? []), ...('enfants' in e ? e.enfants : [])].some(aDesRepetitions);
 }
 
+/** Les noms importés de React par une page. */
+function importsReact(arbre: NoeudWeb): string[] {
+  return [...(aDesRepetitions(arbre) ? ['Fragment'] : []), ...(arbre.auChargement === undefined ? [] : ['useEffect'])];
+}
+
 /** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */
 function documentALogique(document: DocumentPivot, catalogue: Catalogue): boolean {
-  if (variablesDuDocument(document).size > 0) return true;
+  if (variablesDuDocument(document).size > 0 || requetesDuDocument(document).size > 0) return true;
   return pagesDuDocument(document).some((p) => utiliseLogique(arbreWebPage(document, catalogue, p.id, { inconnu: 'erreur' })));
 }
 
@@ -211,6 +219,10 @@ export function useNotifications() {
   }, () => notifications);
 }
 
+// ----- Les requêtes (phase 21) : les API de l'application -----
+${requetesJs([...requetesDuDocument(document).values()].map((r) => r.proprietes))}
+
+${APPELS_JS}
 // ----- Les aides du langage d'expressions (même sens que dans l'éditeur) -----
 ${AIDES_LOGIQUE_JS}`;
 }
@@ -252,13 +264,16 @@ export function genererFichiersPages(document: DocumentPivot, catalogue: Catalog
         contenu: [
           ENTETE,
           ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ...(images.length === 0 && !utiliseLogique(arbre) ? [''] : [])] : []),
-          ...(aDesRepetitions(arbre) ? ["import { Fragment } from 'react';"] : []),
+          // Phase 20 : Fragment (répétitions) ; phase 21 : useEffect (« au chargement »).
+          ...(importsReact(arbre).length > 0 ? [`import { ${importsReact(arbre).join(', ')} } from 'react';`] : []),
           ...(utiliseLogique(arbre) ? ["import * as L from '../logique.js';", ...(images.length === 0 ? [''] : [])] : []),
           ...importsImages(images, '../assets'),
           `/** Page « ${p.titre} » (${p.chemin}). */`,
           `export default function ${p.nom}() {`,
           // Phase 18 : la page se réaffiche quand une variable qu'elle montre change.
           ...(aDesLiaisons(arbre) ? ['  const etat = L.useEtat();'] : []),
+          // Phase 21 : « au chargement » : une fois, quand la page s'affiche.
+          ...(arbre.auChargement === undefined ? [] : ['  useEffect(() => {', ...actionsJs(arbre.auChargement, 'L.etatActuel()').map((i) => `    ${i}`), '  }, []);']),
           '  return (',
           ...lignesJsx(arbre, 2),
           '  );',

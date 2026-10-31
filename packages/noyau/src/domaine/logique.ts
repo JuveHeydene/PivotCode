@@ -4,11 +4,21 @@
 import type { Catalogue } from './composant';
 import { erreur } from './erreur';
 import type { ErreurModele } from './erreur';
-import { analyserActions, analyserExpression, decouperLiaisons, ErreurExpression, FONCTIONS, NOMS_LOCAUX, variablesCitees } from './expressions';
+import { analyserActions, analyserExpression, decouperLiaisons, ErreurExpression, expressionsDe, FONCTIONS, NOMS_LOCAUX, variablesCitees } from './expressions';
 import type { Valeur } from './expressions';
 import type { DocumentPivot, Noeud } from './noeud';
 
 export const COMPOSANT_VARIABLE = 'Variable';
+export const COMPOSANT_REQUETE = 'Requete';
+
+/** Phase 21 : les requêtes du document, par nom. O(n). */
+export function requetesDuDocument(document: DocumentPivot): Map<string, Noeud> {
+  const requetes = new Map<string, Noeud>();
+  for (const n of Object.values(document.noeuds)) {
+    if (n.composant === COMPOSANT_REQUETE && typeof n.proprietes['nom'] === 'string') requetes.set(n.proprietes['nom'], n);
+  }
+  return requetes;
+}
 
 /** Les variables du document, par nom. O(n). */
 export function variablesDuDocument(document: DocumentPivot): Map<string, Noeud> {
@@ -67,7 +77,7 @@ export function valeursInitiales(document: DocumentPivot): Record<string, Valeur
   return valeurs;
 }
 
-const RESERVES = new Set(['vrai', 'faux', 'nul', 'true', 'false', 'null', ...Object.keys(FONCTIONS), ...NOMS_LOCAUX]);
+const RESERVES = new Set(['vrai', 'faux', 'nul', 'true', 'false', 'null', 'reponse', ...Object.keys(FONCTIONS), ...NOMS_LOCAUX]);
 
 /** Phase 20 : la propriété d'un conteneur qui le RÉPÈTE (ses enfants sont un modèle, un par élément). */
 export const PROPRIETE_REPETITION = 'repeterPour';
@@ -121,9 +131,11 @@ export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): 
   const erreurs: ErreurModele[] = [];
   const variables = variablesDuDocument(document);
   const dansUneRepetition = noeudsRepetes(document);
-  const citer = (noeud: Noeud, ou: string, noms: Iterable<string>, locaux = false) => {
+  const requetes = requetesDuDocument(document);
+  const citer = (noeud: Noeud, ou: string, noms: Iterable<string>, locaux = false, autres: readonly string[] = []) => {
     for (const nom of noms) {
       if (locaux && NOMS_LOCAUX.includes(nom)) continue; // phase 20 : l'élément courant d'une répétition
+      if (autres.includes(nom)) continue; // phase 21 : « reponse » dans « extraire »
       if (!variables.has(nom)) {
         const message = NOMS_LOCAUX.includes(nom)
           ? `${noeud.composant}.${ou} : « ${nom} » n'existe que dans un conteneur répété (« Répéter pour »).`
@@ -150,7 +162,7 @@ export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): 
       if (typeof valeur !== 'string') continue;
       const def = catalogue.trouverPropriete(noeud.composant, nom);
       if (def?.type !== 'texte') continue;
-      const citerIci = (noms: Iterable<string>) => citer(noeud, nom, noms, locaux);
+      const citerIci = (noms: Iterable<string>) => citer(noeud, nom, noms, locaux, def.locaux ?? []);
       try {
         if (def.liaison === true) {
           for (const p of decouperLiaisons(valeur)) if ('expression' in p) citerIci(variablesCitees(analyserExpression(p.expression)));
@@ -162,8 +174,11 @@ export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): 
           citer(noeud, nom, [valeur]);
         } else if (def.presentation === 'actions') {
           for (const a of analyserActions(valeur)) {
-            citerIci(variablesCitees(analyserExpression(a.expression)));
+            for (const e of expressionsDe(a)) citerIci(variablesCitees(analyserExpression(e)));
             if (a.type === 'definir') citer(noeud, nom, [a.variable]); // on ne « définit » qu'une VARIABLE
+            if (a.type === 'appeler' && !requetes.has(a.requete)) {
+              erreurs.push(erreur('REQUETE_INCONNUE', `${noeud.composant}.${nom} : la requête « ${a.requete} » n'existe pas.`, noeud.id));
+            }
           }
         }
       } catch (e) {
