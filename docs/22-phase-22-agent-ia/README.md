@@ -1,5 +1,7 @@
 # Phase 22 — Guide pratique : l'agent IA (OG4)
 
+> ⚠️ **31/10/2026 : l'auteur choisit le 100 % gratuit, avec des modèles locaux (Ollama).** Les parties « Claude » de ce guide (clé, SDK, prix, choix du modèle) sont remplacées par [01-version-100-pourcent-gratuite.md](01-version-100-pourcent-gratuite.md). Le reste (architecture, manuel, validation, évaluation, prompts) reste valable.
+
 > **But de la phase** : l'utilisateur sélectionne un composant et écrit, par exemple, « affiche la météo de Douala dans ce texte ». L'IA ajoute les variables et la requête, puis relie le composant. Le résultat est un **modèle pivot valide**, qu'un seul « Annuler » efface.
 >
 > Ce guide est écrit **avant** la phase (il en est le `01-guide-de-la-phase.md`). Il dit quoi installer, quoi apprendre, quoi coder et dans quel ordre. La première décision de la phase sera **D191**.

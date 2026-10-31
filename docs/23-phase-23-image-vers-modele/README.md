@@ -1,5 +1,7 @@
 # Phase 23 — Guide pratique : d'une image d'interface au modèle pivot
 
+> ⚠️ **31/10/2026 : l'auteur choisit le 100 % gratuit, avec des modèles locaux (Ollama).** Lire d'abord [la version gratuite](../22-phase-22-agent-ia/01-version-100-pourcent-gratuite.md) : modèle `qwen3-vl:8b`, appel en TypeScript, et affinage QLoRA sur le GPU de 16 Go (la partie C devient le levier principal).
+
 > **But** : l'utilisateur dépose une capture d'écran, une maquette Figma exportée ou une photo d'un croquis. L'IA l'examine et produit un **document pivot valide** qui reproduit l'interface, modifiable ensuite à la souris et exportable en React ou en Vue.
 >
 > **Prérequis** : la phase 22 (le service `apps/service-ia`, la clé, le manuel compact, la boucle de validation). Cette phase **réutilise** tout cela : elle ajoute une route, une image en entrée et une évaluation visuelle.
