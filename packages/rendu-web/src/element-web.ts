@@ -113,6 +113,12 @@ export type ElementWeb = {
    * modèle, dans l'ordre (les Onglets : l'enfant n° i n'est visible que sur l'onglet n° i).
    */
   readonly visibiliteEnfants?: readonly string[];
+  /**
+   * Phase 20 : RÉPÉTER le contenu (sous-éléments, puis enfants) pour chaque élément de cette
+   * liste (une expression). Dans le contenu, `element` et `index` désignent l'élément courant.
+   * React écrit `{L.liste(…).map((element, index) => …)}`, Vue `<template v-for>`.
+   */
+  readonly repeter?: string;
 };
 
 export type NoeudWeb = ElementWeb & {

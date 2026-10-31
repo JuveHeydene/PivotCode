@@ -148,7 +148,8 @@ describe('propriété 2 : sur des documents imbriqués CORROMPUS, le schéma et 
 
   /** Le seul défaut que le schéma ne sait pas voir. */
   // Phase 8 : références et unicité ne sont pas exprimables, même en imbriqué.
-  const INEXPRIMABLES = new Set(['IDENTIFIANT_DEJA_UTILISE', 'REFERENCE_INVALIDE', 'VALEUR_EN_DOUBLE']);
+  // Phase 18 : R11 non plus (analyser un langage, relier une expression aux variables) : P20-02.
+  const INEXPRIMABLES = new Set(['IDENTIFIANT_DEJA_UTILISE', 'REFERENCE_INVALIDE', 'VALEUR_EN_DOUBLE', 'EXPRESSION_INVALIDE', 'VARIABLE_INCONNUE']);
 
   it('schéma accepte ⇒ import accepte (sauf identifiant en double) ; import refuse ⇒ schéma refuse (idem)', () => {
     const compte = { lesDeuxRefusent: 0, lesDeuxAcceptent: 0, seulementIdDouble: 0, migreParImport: 0, contradiction: 0 };

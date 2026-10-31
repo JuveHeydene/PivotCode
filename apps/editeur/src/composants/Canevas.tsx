@@ -19,7 +19,7 @@ import type { ElementWeb, NoeudWeb } from '@plateforme/rendu-web';
 import type { GestionGlisser } from '../glisser-deposer/use-glisser-deposer';
 import { CadreRedimensionnement } from './CadreRedimensionnement';
 import { STYLE_NOTIFICATION, STYLE_ZONE_NOTIFICATIONS } from '@plateforme/rendu-web';
-import { ContexteLogique, estVrai, texteLieAffiche } from '../logique-canevas';
+import { ContexteLogique, estVrai, texteLieAffiche, valeurDe } from '../logique-canevas';
 import type { LogiqueCanevas, Notification } from '../logique-canevas';
 
 type Props = {
@@ -138,6 +138,24 @@ type PropsRendu = {
   estRacine?: boolean;
 };
 
+/**
+ * Phase 20 : le contenu d'un élément RÉPÉTÉ, une fois par élément de sa liste, chacun avec
+ * `element` et `index` dans les valeurs (même sens que le .map du code généré). En édition,
+ * une liste vide montre quand même le modèle une fois (avec des valeurs vides) : sinon on ne
+ * pourrait pas le sélectionner ni le modifier.
+ */
+function repeter(e: ElementWeb, logique: LogiqueCanevas, apercu: boolean, rendre: (cle: string) => ReactNode[]): ReactNode[] {
+  if (e.repeter === undefined) return rendre('');
+  const source = valeurDe(e.repeter, logique.valeurs);
+  const liste = Array.isArray(source) ? source : [];
+  if (liste.length === 0 && !apercu) return rendre('vide');
+  return liste.map((element, index) => (
+    <ContexteLogique.Provider key={`r${index}`} value={{ ...logique, valeurs: { ...logique.valeurs, element, index } }}>
+      {rendre(`r${index}-`)}
+    </ContexteLogique.Provider>
+  ));
+}
+
 /** Phase 19 : ce nœud est-il, ou contient-il, le nœud `id` ? */
 function contient(noeud: NoeudWeb, id: NoeudId): boolean {
   return noeud.id === id || noeud.enfants.some((e) => contient(e, id));
@@ -207,7 +225,7 @@ function RenduInterne({ element, apercu }: { element: ElementWeb; apercu: boolea
       logique.executer?.(actions);
     };
   }
-  const contenu = (element.interne ?? []).map((i, rang) => <RenduInterne key={rang} element={i} apercu={apercu} />);
+  const contenu = repeter(element, logique, apercu, (cle) => (element.interne ?? []).map((i, rang) => <RenduInterne key={`${cle}${rang}`} element={i} apercu={apercu} />));
   return creer(element, props, contenu, valeurs);
 }
 
@@ -284,11 +302,16 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
     }
   }
 
-  const internes = (noeud.interne ?? []).map((i, rang) => <RenduInterne key={`i${rang}`} element={i} apercu={apercu} />);
-  const enfants = noeud.enfants.map((enfant) => {
+  // Phase 20 : un contenu RÉPÉTÉ est rendu une fois par élément de la liste (voir `repeter`).
+  const contenus = repeter(noeud, logique, apercu, (cle) => [
+    ...(noeud.interne ?? []).map((i, rang) => <RenduInterne key={`${cle}i${rang}`} element={i} apercu={apercu} />),
+    ...enfantsRendus(cle),
+  ]);
+  function enfantsRendus(cle: string) {
+    return noeud.enfants.map((enfant) => {
     const rendu = (
       <RenduWeb
-        key={enfant.id}
+        key={`${cle}${enfant.id}`}
         noeud={enfant}
         selectionId={selectionId}
         onSelectionner={onSelectionner}
@@ -300,8 +323,9 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
       />
     );
     // Enveloppe (les <li> d'une Liste) : la même que dans le code généré.
-    return noeud.enveloppe === undefined ? rendu : createElement(noeud.enveloppe.balise, { key: enfant.id, style: noeud.enveloppe.style }, rendu);
-  });
+    return noeud.enveloppe === undefined ? rendu : createElement(noeud.enveloppe.balise, { key: `${cle}${enfant.id}`, style: noeud.enveloppe.style }, rendu);
+    });
+  }
   // Zone libre survolée : un repère montre où l'élément va être posé.
   const repere = glisser?.marqueur(noeud.id);
   const marqueur =
@@ -317,5 +341,5 @@ function RenduWeb({ noeud, selectionId, onSelectionner, apercu, glisser, catalog
         </span>
       </div>
     );
-  return creer(noeud, attributs, [...internes, ...enfants, marqueur], logique.valeurs);
+  return creer(noeud, attributs, [...contenus, marqueur], logique.valeurs);
 }

@@ -50,3 +50,16 @@ describe('phase 19 : la logique dans l’interface', () => {
     expect(onglets.enfants.map((e) => e.visibleSi)).toEqual(['onglet == "Couture"', 'onglet == "Retouches"']);
   });
 });
+
+describe('phase 20 : répétitions', () => {
+  it('« répéter pour » d’un conteneur ; un tableau avec des données : une ligne modèle, cellules liées, rayures par l’index', () => {
+    expect(decrire('Conteneur', { repeterPour: 'clients' }).repeter).toBe('clients');
+    expect(decrire('Conteneur').repeter).toBeUndefined();
+    const t = decrire('Tableau', { entetes: 'nom;prix', lignes: '', donnees: 'tarifs' });
+    const corps = t.interne?.[1];
+    expect(corps?.repeter).toBe('tarifs');
+    expect(corps?.interne?.[0]?.interne?.map((td) => td.texteLie)).toEqual([[{ expression: 'element["nom"]' }], [{ expression: 'element["prix"]' }]]);
+    expect(corps?.interne?.[0]?.styleSi?.[0]?.condition).toBe('index % 2 == 1');
+  });
+});
+

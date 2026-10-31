@@ -17,7 +17,7 @@
 //   unaire     := ('!' | '-') unaire | suffixe
 //   suffixe    := primaire ( '.' nom | '[' expression ']' )*
 //   primaire   := nombre | "texte" | 'texte' | vrai | faux | nul | nom | nom '(' arguments ')'
-//                 | '(' expression ')' | '[' éléments ']'
+//                 | '(' expression ')' | '[' éléments ']' | '{' clé ':' expression, … '}'   (phase 20)
 
 export type Expression =
   | { readonly type: 'litteral'; readonly valeur: Valeur }
@@ -25,6 +25,7 @@ export type Expression =
   | { readonly type: 'membre'; readonly objet: Expression; readonly propriete: Expression }
   | { readonly type: 'appel'; readonly fonction: string; readonly arguments: readonly Expression[] }
   | { readonly type: 'liste'; readonly elements: readonly Expression[] }
+  | { readonly type: 'objet'; readonly champs: readonly (readonly [string, Expression])[] }
   | { readonly type: 'unaire'; readonly operateur: '!' | '-'; readonly operande: Expression }
   | { readonly type: 'binaire'; readonly operateur: OperateurBinaire; readonly gauche: Expression; readonly droite: Expression }
   | { readonly type: 'condition'; readonly test: Expression; readonly alors: Expression; readonly sinon: Expression };
@@ -47,13 +48,19 @@ export const FONCTIONS: Readonly<Record<string, readonly [number, number]>> = {
   contient: [2, 2],
   joindre: [1, 2],
   somme: [1, 1],
+  // Phase 20 : construire une liste (sans la modifier : une NOUVELLE liste est rendue).
+  ajouter: [2, 2],
+  sans: [2, 2],
 };
+
+/** Phase 20 : les noms donnés à l'élément courant et à son rang, dans un conteneur répété. */
+export const NOMS_LOCAUX: readonly string[] = ['element', 'index'];
 
 const MOTS: Readonly<Record<string, Valeur>> = { vrai: true, faux: false, nul: null, true: true, false: false, null: null };
 
 type Jeton = { readonly sorte: 'nombre' | 'texte' | 'nom' | 'symbole'; readonly valeur: string; readonly position: number };
 
-const SYMBOLES = ['==', '!=', '<=', '>=', '&&', '||', '+', '-', '*', '/', '%', '<', '>', '!', '(', ')', '[', ']', ',', '.', '?', ':'];
+const SYMBOLES = ['==', '!=', '<=', '>=', '&&', '||', '+', '-', '*', '/', '%', '<', '>', '!', '(', ')', '[', ']', '{', '}', ',', '.', '?', ':'];
 
 function jetons(source: string): Jeton[] {
   const resultat: Jeton[] = [];
@@ -160,6 +167,22 @@ export function analyserExpression(source: string): Expression {
       attendre(']');
       return { type: 'liste', elements };
     }
+    if (j.valeur === '{') {
+      // Phase 20 : un objet : { nom: "Pain", prix: 2 } (clé : un nom ou un texte).
+      const champs: (readonly [string, Expression])[] = [];
+      if (!est('}')) {
+        do {
+          if (est(',')) k++;
+          const cle = voir();
+          if (cle === undefined || (cle.sorte !== 'nom' && cle.sorte !== 'texte')) throw new ErreurExpression('une clé est attendue dans un objet');
+          k++;
+          attendre(':');
+          champs.push([cle.valeur, expression()]);
+        } while (est(','));
+      }
+      attendre('}');
+      return { type: 'objet', champs };
+    }
     throw new ErreurExpression(`« ${j.valeur} » inattendu`);
   };
   const suffixe = (): Expression => {
@@ -225,6 +248,9 @@ export function variablesCitees(e: Expression): Set<string> {
       case 'liste':
         x.elements.forEach(parcourir);
         return;
+      case 'objet':
+        x.champs.forEach(([, v]) => parcourir(v));
+        return;
       case 'unaire':
         parcourir(x.operande);
         return;
@@ -286,6 +312,8 @@ export const BIBLIOTHEQUE: Readonly<Record<string, (...args: unknown[]) => unkno
   contient: (a, b) => (Array.isArray(a) ? a.includes(b) : afficher(a).includes(afficher(b))),
   joindre: (l, s) => (Array.isArray(l) ? l.map(afficher).join(s === undefined ? ', ' : afficher(s)) : afficher(l)),
   somme: (l) => (Array.isArray(l) ? l.reduce((t: number, x) => t + nombreDe(x), 0) : nombreDe(l)),
+  ajouter: (l, v) => [...(Array.isArray(l) ? l : []), v],
+  sans: (l, i) => (Array.isArray(l) ? l.filter((_, j) => j !== nombreDe(i)) : []),
 };
 
 /** Évalue une expression avec les valeurs des variables. Une variable absente vaut nul. */
@@ -301,6 +329,8 @@ export function evaluer(e: Expression, valeurs: Readonly<Record<string, unknown>
       return BIBLIOTHEQUE[e.fonction]?.(...e.arguments.map((a) => evaluer(a, valeurs))) ?? null;
     case 'liste':
       return e.elements.map((x) => evaluer(x, valeurs));
+    case 'objet':
+      return Object.fromEntries(e.champs.map(([cle, v]) => [cle, evaluer(v, valeurs)]));
     case 'unaire': {
       const v = evaluer(e.operande, valeurs);
       return e.operateur === '!' ? !v : -nombreDe(v);

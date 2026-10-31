@@ -1,7 +1,7 @@
 # Fonctionnement des fonctionnalités, de l'écran jusqu'au code
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**.
+> Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**.
 >
 > Pour **chaque fonctionnalité** :
 > 1. **ce que voit l'utilisateur** ;
@@ -47,6 +47,7 @@
 | [F28](#f28--les-formes) | Les formes *(phase 16)* | éditeur → modèle → code |
 | [F29](#f29--la-logique--variables-liaisons-actions) | La logique : variables, liaisons, actions *(phase 18)* | éditeur → modèle → code |
 | [F30](#f30--formulaires-reliés-affichage-conditionnel-modale-onglets) | Formulaires reliés, affichage conditionnel, modale, onglets *(phase 19)* | éditeur → modèle → code |
+| [F31](#f31--listes-répétées-et-données) | Listes répétées et données *(phase 20)* | éditeur → modèle → code |
 
 ---
 
@@ -817,3 +818,13 @@ Détails : [phase 18](../18-phase-18-logique-variables-actions/00-objectifs-et-b
 **Le code** : `lieA`, `visibleSi`, Modale, Onglets (noyau) ; `champLie`, `visibleSi`, `styleSi`, `visibiliteEnfants` (représentation intermédiaire) ; React : champs contrôlés, `cond ? (…) : null`, styles étalés ; Vue : `v-model`, `v-if`, `:style` (en dernier).
 
 Détails : [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md).
+
+---
+
+## F31 — Listes répétées et données
+
+**Ce que voit l'utilisateur** : une variable de type liste ; un conteneur avec « Répéter pour » (ses enfants sont un modèle, où `element` et `index` désignent l'élément courant) ; un tableau avec « Données ». Des actions modifient la liste : `ajouter(…)`, `sans(liste, index)`.
+
+**Le code** : `repeterPour`, `donnees`, objets et fonctions de liste (noyau, R11 avec noms locaux) ; `repeter` dans la représentation intermédiaire ; React `.map` + Fragment, Vue `<template v-for>` ; canevas : un contexte par élément.
+
+Détails : [phase 20](../20-phase-20-listes-repetees/00-objectifs-et-bilan.md).

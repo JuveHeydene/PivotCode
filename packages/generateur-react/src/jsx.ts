@@ -185,7 +185,14 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
 
   // 3. Contenu : texte, sous-éléments, puis enfants du modèle, un niveau plus loin.
   if (contenu !== null) lignes.push(`${ind}${INDENTATION}${contenu}`);
-  for (const c of sousElements) lignes.push(...lignesElement(c.element, c.enfants, niveau + 1));
+  if (e.repeter !== undefined) {
+    // Phase 20 : le contenu, une fois par élément de la liste ; `element` et `index` sont les
+    // paramètres de la fonction ; un Fragment porte la clé (le contenu peut avoir plusieurs éléments).
+    const i1 = ind + INDENTATION;
+    lignes.push(`${i1}{L.liste(${expressionJs(e.repeter, 'etat')}).map((element, index) => (`, `${i1}${INDENTATION}<Fragment key={index}>`);
+    for (const c of sousElements) lignes.push(...lignesElement(c.element, c.enfants, niveau + 3));
+    lignes.push(`${i1}${INDENTATION}</Fragment>`, `${i1}))}`);
+  } else for (const c of sousElements) lignes.push(...lignesElement(c.element, c.enfants, niveau + 1));
   lignes.push(`${ind}${fermeture}`);
   return lignes;
 }

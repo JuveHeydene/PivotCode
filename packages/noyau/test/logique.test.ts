@@ -181,3 +181,41 @@ describe('phase 19 : champs reliés, « visible si », modale, onglets (R11)', (
   });
 });
 
+describe('phase 20 : listes répétées, objets, ajouter / sans', () => {
+  it('objets et fonctions de liste', () => {
+    expect(val('{nom: "Pain", "prix TTC": 2 + 1}')).toEqual({ nom: 'Pain', 'prix TTC': 3 });
+    expect(val('{}')).toEqual({});
+    expect(val('ajouter(l, {n: 3})', { l: [{ n: 1 }] })).toEqual([{ n: 1 }, { n: 3 }]);
+    expect(val('sans(l, 1)', { l: ['a', 'b', 'c'] })).toEqual(['a', 'c']);
+    expect(() => analyserExpression('{1: 2}')).toThrow(/clé/);
+  });
+
+  const avecRepetition = (texte: string, repeter = 'liste') => {
+    const d = site();
+    const p = d.noeuds['p' as NoeudId]!;
+    const app = d.noeuds['app' as NoeudId]!;
+    return {
+      ...d,
+      noeuds: {
+        ...d.noeuds,
+        app: { ...app, enfants: [...app.enfants, 'v3' as NoeudId] },
+        v3: { id: 'v3' as NoeudId, composant: 'Variable', proprietes: { nom: 'liste', type: 'liste', valeur: '[{"nom": "Awa"}]' }, parentId: 'app' as NoeudId, enfants: [] },
+        p: { ...p, enfants: [...p.enfants, 'c' as NoeudId] },
+        c: { id: 'c' as NoeudId, composant: 'Conteneur', proprietes: { repeterPour: repeter }, parentId: 'p' as NoeudId, enfants: ['e' as NoeudId] },
+        e: { id: 'e' as NoeudId, composant: 'Texte', proprietes: { contenu: texte }, parentId: 'c' as NoeudId, enfants: [] },
+      },
+    } as DocumentPivot;
+  };
+  it('R11 : « element » et « index » existent DANS un conteneur répété, pas ailleurs', () => {
+    expect(validerDocument(avecRepetition('{{ index + 1 }}. {{ element.nom }}'), catalogue)).toEqual([]);
+    const hors = validerDocument(avecRepetition('{{ element.nom }}', ''), catalogue);
+    expect(hors[0]?.message).toMatch(/« element » n'existe que dans un conteneur répété/);
+    // La source de la répétition, elle, est HORS de la répétition : « element » n'y est pas permis.
+    expect(validerDocument(avecRepetition('x', 'element'), catalogue).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+    // « element » et « index » sont réservés : pas de variable de ce nom.
+    const d = site();
+    const v = d.noeuds['v1' as NoeudId]!;
+    expect(validerDocument({ ...d, noeuds: { ...d.noeuds, v1: { ...v, proprietes: { ...v.proprietes, nom: 'index' } } } }, catalogue).map((e) => e.code)).toContain('EXPRESSION_INVALIDE');
+  });
+});
+

@@ -1212,8 +1212,31 @@ describe('Phase 19 — formulaire relié, affichage conditionnel, modale, onglet
     expect(elementCanevas('a-modale')).not.toBeNull();
     expect(elementCanevas('a-modale').style.position).toBe('absolute'); // dans le canevas, en édition
     const lie = screen.getByLabelText('Relié à la variable') as HTMLSelectElement;
-    expect([...lie.options].map((o) => o.value)).toEqual(['', 'prenom', 'visites', 'rdv', 'rappel', 'onglet']);
+    expect([...lie.options].map((o) => o.value)).toEqual(['', 'prenom', 'visites', 'rdv', 'rappel', 'onglet', 'prestations', 'nouvelle']);
     await utilisateur.selectOptions(lie, '');
     expect(service.lireDocument().noeuds['a-m-prenom']?.proprietes['lieA']).toBe('');
   });
 });
+
+describe('Phase 20 — listes répétées et données', () => {
+  it('en aperçu : le tableau et la liste suivent les données ; « Ajouter » et « Retirer » changent la liste', async () => {
+    const { utilisateur } = monter(JSON.parse(JSON.stringify(documentSite)));
+    const lignes = () => elementCanevas('a-tarifs').querySelectorAll('tbody tr');
+    expect(lignes()).toHaveLength(2);
+    expect(lignes()[1]?.textContent).toBe('Robe sur mesure120');
+    expect(elementCanevas('a-puces').querySelectorAll(':scope > li')).toHaveLength(2);
+    await utilisateur.click(screen.getByRole('button', { name: '👁 Aperçu' }));
+    await utilisateur.type(screen.getByLabelText('Nouvelle prestation'), 'Broderie');
+    await utilisateur.click(screen.getByRole('button', { name: 'Ajouter' }));
+    expect(lignes()).toHaveLength(3);
+    expect(screen.getByRole('heading', { name: 'Nos tarifs (3)' })).toBeTruthy();
+    expect((screen.getByLabelText('Nouvelle prestation') as HTMLInputElement).value).toBe(''); // remis à vide par l'action
+    const puces = () => [...elementCanevas('a-puces').querySelectorAll(':scope > li')].map((li) => li.textContent);
+    expect(puces()).toEqual(['1. Ourlet : 15 €Retirer', '2. Robe sur mesure : 120 €Retirer', '3. Broderie : 0 €Retirer']);
+    // « Retirer » sur la PREMIÈRE puce : index = 0.
+    await utilisateur.click(screen.getAllByRole('button', { name: 'Retirer' })[0]!);
+    expect(puces()).toEqual(['1. Robe sur mesure : 120 €Retirer', '2. Broderie : 0 €Retirer']);
+    expect(lignes()).toHaveLength(2);
+  });
+});
+

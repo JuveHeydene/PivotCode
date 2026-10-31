@@ -4,7 +4,7 @@
 import type { Catalogue } from './composant';
 import { erreur } from './erreur';
 import type { ErreurModele } from './erreur';
-import { analyserActions, analyserExpression, decouperLiaisons, ErreurExpression, FONCTIONS, variablesCitees } from './expressions';
+import { analyserActions, analyserExpression, decouperLiaisons, ErreurExpression, FONCTIONS, NOMS_LOCAUX, variablesCitees } from './expressions';
 import type { Valeur } from './expressions';
 import type { DocumentPivot, Noeud } from './noeud';
 
@@ -67,7 +67,48 @@ export function valeursInitiales(document: DocumentPivot): Record<string, Valeur
   return valeurs;
 }
 
-const RESERVES = new Set(['vrai', 'faux', 'nul', 'true', 'false', 'null', ...Object.keys(FONCTIONS)]);
+const RESERVES = new Set(['vrai', 'faux', 'nul', 'true', 'false', 'null', ...Object.keys(FONCTIONS), ...NOMS_LOCAUX]);
+
+/** Phase 20 : la propriété d'un conteneur qui le RÉPÈTE (ses enfants sont un modèle, un par élément). */
+export const PROPRIETE_REPETITION = 'repeterPour';
+
+/**
+ * Phase 20 : pour chaque nœud, est-il DANS un conteneur répété (un ancêtre strict qui a
+ * « répéter pour ») ? Alors `element` et `index` y existent. Calculé UNE fois pour tout le
+ * document, en mémorisant chaque réponse : O(n) au total, même pour un arbre très profond
+ * (remonter les ancêtres de chaque nœud coûterait O(n × profondeur), P20-01).
+ */
+function noeudsRepetes(document: DocumentPivot): (id: Noeud['id']) => boolean {
+  const memo = new Map<string, boolean>();
+  const repete = (n: Noeud) => {
+    const r = n.proprietes[PROPRIETE_REPETITION];
+    return typeof r === 'string' && r.trim() !== '';
+  };
+  return (id) => {
+    // On remonte jusqu'à un ancêtre déjà connu (ou la racine), puis on redescend en notant.
+    const chemin: string[] = [];
+    let courant: string | null = id;
+    let reponse = false;
+    const vus = new Set<string>();
+    while (courant !== null && !memo.has(courant) && !vus.has(courant)) {
+      vus.add(courant);
+      chemin.push(courant);
+      courant = document.noeuds[courant]?.parentId ?? null;
+    }
+    if (courant !== null) reponse = memo.get(courant) ?? false;
+    // `reponse` vaut pour `courant` : « est-il DANS une répétition ? ». Pour son enfant, il faut
+    // aussi savoir si `courant` lui-même répète ses enfants.
+    for (let i = chemin.length - 1; i >= 0; i--) {
+      const ici = chemin[i] ?? '';
+      const parentId = document.noeuds[ici]?.parentId ?? null;
+      const parent = parentId === null ? undefined : document.noeuds[parentId];
+      const dedans = parent !== undefined && (repete(parent) || (memo.get(parentId ?? '') ?? false));
+      memo.set(ici, dedans);
+      reponse = dedans;
+    }
+    return memo.get(id) ?? reponse;
+  };
+}
 
 /**
  * R11 : la logique du document est correcte. Pour chaque texte à liaisons, chaque
@@ -79,9 +120,16 @@ const RESERVES = new Set(['vrai', 'faux', 'nul', 'true', 'false', 'null', ...Obj
 export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): ErreurModele[] {
   const erreurs: ErreurModele[] = [];
   const variables = variablesDuDocument(document);
-  const citer = (noeud: Noeud, ou: string, noms: Iterable<string>) => {
+  const dansUneRepetition = noeudsRepetes(document);
+  const citer = (noeud: Noeud, ou: string, noms: Iterable<string>, locaux = false) => {
     for (const nom of noms) {
-      if (!variables.has(nom)) erreurs.push(erreur('VARIABLE_INCONNUE', `${noeud.composant}.${ou} : la variable « ${nom} » n'existe pas.`, noeud.id));
+      if (locaux && NOMS_LOCAUX.includes(nom)) continue; // phase 20 : l'élément courant d'une répétition
+      if (!variables.has(nom)) {
+        const message = NOMS_LOCAUX.includes(nom)
+          ? `${noeud.composant}.${ou} : « ${nom} » n'existe que dans un conteneur répété (« Répéter pour »).`
+          : `${noeud.composant}.${ou} : la variable « ${nom} » n'existe pas.`;
+        erreurs.push(erreur('VARIABLE_INCONNUE', message, noeud.id));
+      }
     }
   };
   for (const noeud of Object.values(document.noeuds)) {
@@ -95,23 +143,27 @@ export function verifierLogique(document: DocumentPivot, catalogue: Catalogue): 
       }
       continue;
     }
+    // Phase 20 : dans un conteneur répété, `element` et `index` sont permis. La source de la
+    // répétition elle-même est évaluée HORS de la répétition (elle donne la liste).
+    const locaux = dansUneRepetition(noeud.id);
     for (const [nom, valeur] of Object.entries(noeud.proprietes)) {
       if (typeof valeur !== 'string') continue;
       const def = catalogue.trouverPropriete(noeud.composant, nom);
       if (def?.type !== 'texte') continue;
+      const citerIci = (noms: Iterable<string>) => citer(noeud, nom, noms, locaux);
       try {
         if (def.liaison === true) {
-          for (const p of decouperLiaisons(valeur)) if ('expression' in p) citer(noeud, nom, variablesCitees(analyserExpression(p.expression)));
+          for (const p of decouperLiaisons(valeur)) if ('expression' in p) citerIci(variablesCitees(analyserExpression(p.expression)));
         } else if (def.presentation === 'expression' && valeur.trim() !== '') {
-          // Phase 19 : une expression ENTIÈRE (« visible si »).
-          citer(noeud, nom, variablesCitees(analyserExpression(valeur)));
+          // Phase 19 : une expression ENTIÈRE (« visible si » ; phase 20 : « répéter pour », « données »).
+          citerIci(variablesCitees(analyserExpression(valeur)));
         } else if (def.presentation === 'variable' && valeur !== '') {
           // Phase 19 : le NOM d'une variable (champ relié, modale, onglets).
           citer(noeud, nom, [valeur]);
         } else if (def.presentation === 'actions') {
           for (const a of analyserActions(valeur)) {
-            citer(noeud, nom, variablesCitees(analyserExpression(a.expression)));
-            if (a.type === 'definir') citer(noeud, nom, [a.variable]);
+            citerIci(variablesCitees(analyserExpression(a.expression)));
+            if (a.type === 'definir') citer(noeud, nom, [a.variable]); // on ne « définit » qu'une VARIABLE
           }
         }
       } catch (e) {

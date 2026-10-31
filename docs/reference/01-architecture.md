@@ -1,7 +1,7 @@
 # Architecture actuelle du système
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**. Il est mis à jour à la fin de chaque phase.
 > Versions figées : [phase 1 › 03](../01-phase-1-modele-pivot-et-editeur/03-conception-architecture.md), [phase 2 › 02](../02-phase-2-generateurs-react-vue/02-conception-architecture.md), [phase 3 › 02](../03-phase-3-deplacement-et-json-schema/02-conception-architecture.md) ; comparer montre l'évolution.
 
 > Ce document décrit **comment le système est construit**, avec des diagrammes UML.

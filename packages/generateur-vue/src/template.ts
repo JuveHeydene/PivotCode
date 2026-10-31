@@ -88,13 +88,23 @@ function lignesElement(e: ElementWeb, enfantsModele: readonly NoeudWeb[], niveau
         ? ''
         : texteVue(e.texte, e.balise);
   const fermeture = `</${e.balise}>`;
-  const internes = (e.interne ?? []).map((i) => lignesElement(i, [], niveau + 1));
+  // Phase 20 : un contenu RÉPÉTÉ est un niveau plus loin, dans un <template v-for>.
+  const n = e.repeter === undefined ? niveau + 1 : niveau + 2;
+  const internes = (e.interne ?? []).map((i) => lignesElement(i, [], n));
   const modele = enfantsModele.map((enfant) =>
     e.enveloppe === undefined
-      ? lignesElement(enfant, enfant.enfants, niveau + 1)
-      : lignesElement({ balise: e.enveloppe.balise, style: e.enveloppe.style }, [enfant], niveau + 1),
+      ? lignesElement(enfant, enfant.enfants, n)
+      : lignesElement({ balise: e.enveloppe.balise, style: e.enveloppe.style }, [enfant], n),
   );
-  const sousElements = [...internes, ...modele];
+  const contenus = [...internes, ...modele];
+  const sousElements =
+    e.repeter === undefined || contenus.length === 0
+      ? contenus
+      : [
+          [`${ind}${INDENTATION}<template v-for="(element, index) in ${echapperHtml(`L.liste(${expressionJs(e.repeter, 'L.etat')})`)}" :key="index">`],
+          ...contenus,
+          [`${ind}${INDENTATION}</template>`],
+        ];
   const surUneLigne = `${ind}${ouvrante}>`;
 
   if (sousElements.length === 0) {

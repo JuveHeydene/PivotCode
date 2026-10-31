@@ -154,3 +154,4 @@ Captures :
 | Élément de la phase 18 | Révisé en | Lien |
 |---|---|---|
 | Actions seulement sur un Bouton ; textes seulement | Phase 19 (**D171 à D175**) : champs reliés, « visible si » commun, actions sur des sous-éléments (« ✕ », onglets), styles conditionnels | [phase 19](../19-phase-19-logique-formulaires-modale-onglets/00-objectifs-et-bilan.md) |
+| **D164** : un langage sans objets ni opérations sur les listes | Phase 20 (**D180, D181**) : objets `{nom: …}`, `ajouter`, `sans` ; `element` et `index` dans les répétitions | [phase 20](../20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |

@@ -260,3 +260,12 @@ describe('phase 19 : conditions, champs reliés, onglets en Vue', () => {
     expect(accueil).toContain(':style="(L.etat.onglet === &quot;Retouches&quot;) ? {&quot;color&quot;:&quot;#9d174d&quot;');
   });
 });
+
+describe('phase 20 : répétitions en Vue', () => {
+  const accueil = String(genererProjetVue(documentSite, catalogue).find((f) => f.chemin === 'src/pages/Accueil.vue')?.contenu);
+  it('<template v-for="(element, index) in L.liste(…)" :key="index">', () => {
+    expect(accueil).toContain('<template v-for="(element, index) in L.liste(L.etat.prestations)" :key="index">');
+    expect(accueil).toContain('{{ L.afficher(L.lire(element, &quot;nom&quot;)) }}'.replaceAll('&quot;', '"'));
+  });
+});
+

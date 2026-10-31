@@ -316,3 +316,14 @@ describe('phase 19 : conditions, champs reliés, onglets en React', () => {
     expect(accueil).toMatch(/\.\.\.\(\(etat\.onglet === "Retouches"\) \? \{ color: '#9d174d'/);
   });
 });
+
+describe('phase 20 : répétitions en React', () => {
+  const accueil = String(genererProjetReact(documentSite, catalogue).find((f) => f.chemin === 'src/pages/Accueil.jsx')?.contenu);
+  it('.map((element, index) => <Fragment key={index}>…) ; Fragment importé', () => {
+    expect(accueil).toContain("import { Fragment } from 'react';");
+    expect(accueil).toContain('{L.liste(etat.prestations).map((element, index) => (');
+    expect(accueil).toContain('<Fragment key={index}>');
+    expect(accueil).toContain('onClick={() => L.definir("prestations", L.fn.sans(L.etatActuel().prestations, index))}');
+  });
+});
+

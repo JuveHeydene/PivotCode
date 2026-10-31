@@ -46,7 +46,7 @@ export const documentSite: DocumentPivot = {
       composant: 'Application',
       proprietes: { nom: 'Atelier Awa', couleurPrimaire: '#9d174d', couleurClair: '#fdf2f8' },
       parentId: null,
-      enfants: ['p-accueil', 'p-services', 'p-contact', 'v-prenom', 'v-visites', 'v-rdv', 'v-rappel', 'v-onglet'],
+      enfants: ['p-accueil', 'p-services', 'p-contact', 'v-prenom', 'v-visites', 'v-rdv', 'v-rappel', 'v-onglet', 'v-prestations', 'v-nouvelle'],
     },
     // Phase 18 : la LOGIQUE : deux variables, un texte qui les montre, un bouton qui compte.
     'v-prenom': { id: 'v-prenom', composant: 'Variable', proprietes: { nom: 'prenom', type: 'texte', valeur: 'Awa' }, parentId: 'site', enfants: [] },
@@ -55,14 +55,23 @@ export const documentSite: DocumentPivot = {
     'v-rdv': { id: 'v-rdv', composant: 'Variable', proprietes: { nom: 'rdv', type: 'booléen', valeur: 'faux' }, parentId: 'site', enfants: [] },
     'v-rappel': { id: 'v-rappel', composant: 'Variable', proprietes: { nom: 'rappel', type: 'booléen', valeur: 'faux' }, parentId: 'site', enfants: [] },
     'v-onglet': { id: 'v-onglet', composant: 'Variable', proprietes: { nom: 'onglet', type: 'texte', valeur: 'Couture' }, parentId: 'site', enfants: [] },
+    // Phase 20 : des DONNÉES (une liste d'objets), affichées par un tableau et par une liste répétée.
+    'v-prestations': {
+      id: 'v-prestations',
+      composant: 'Variable',
+      proprietes: { nom: 'prestations', type: 'liste', valeur: '[{"nom": "Ourlet", "prix": 15}, {"nom": "Robe sur mesure", "prix": 120}]' },
+      parentId: 'site',
+      enfants: [],
+    },
+    'v-nouvelle': { id: 'v-nouvelle', composant: 'Variable', proprietes: { nom: 'nouvelle', type: 'texte', valeur: '' }, parentId: 'site', enfants: [] },
 
     // ---- Accueil -------------------------------------------------------------
     'p-accueil': {
       id: 'p-accueil',
       composant: 'Page',
-      proprietes: { titre: 'Accueil', chemin: '/', hauteur: 520, fond: 'clair' },
+      proprietes: { titre: 'Accueil', chemin: '/', hauteur: 880, fond: 'clair' },
       parentId: 'site',
-      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton', 'a-compter', 'a-compteur', 'a-fidele', 'a-rdv', 'a-onglets', 'a-modale'],
+      enfants: ['p-accueil-nav', 'a-titre', 'a-texte', 'a-bouton', 'a-compter', 'a-compteur', 'a-fidele', 'a-rdv', 'a-onglets', 'a-modale', 'a-tarifs-titre', 'a-tarifs', 'a-nouvelle', 'a-ajouter', 'a-puces'],
     },
     ...bandeau('p-accueil', 'p-accueil'),
     'a-titre': { id: 'a-titre', composant: 'Titre', proprietes: { contenu: 'Bienvenue à l’atelier', niveau: '1', x: 24, y: 88 }, parentId: 'p-accueil', enfants: [] },
@@ -112,6 +121,33 @@ export const documentSite: DocumentPivot = {
     },
     'a-o1': { id: 'a-o1', composant: 'Texte', proprietes: { contenu: 'Robes et costumes sur mesure, en deux semaines.' }, parentId: 'a-onglets', enfants: [] },
     'a-o2': { id: 'a-o2', composant: 'Texte', proprietes: { contenu: 'Ourlets et ajustements en 48 h.' }, parentId: 'a-onglets', enfants: [] },
+    // Phase 20 : le tableau lit la liste ; « Ajouter » y ajoute un objet ; chaque puce peut se retirer.
+    'a-tarifs-titre': { id: 'a-tarifs-titre', composant: 'Titre', proprietes: { contenu: 'Nos tarifs ({{ longueur(prestations) }})', niveau: '3', x: 24, y: 480 }, parentId: 'p-accueil', enfants: [] },
+    'a-tarifs': {
+      id: 'a-tarifs',
+      composant: 'Tableau',
+      proprietes: { entetes: 'nom;prix', lignes: '', donnees: 'prestations', pleineLargeur: false, largeur: 420, x: 24, y: 524 },
+      parentId: 'p-accueil',
+      enfants: [],
+    },
+    'a-nouvelle': { id: 'a-nouvelle', composant: 'ChampTexte', proprietes: { libelle: 'Nouvelle prestation', lieA: 'nouvelle', pleineLargeur: false, x: 470, y: 524 }, parentId: 'p-accueil', enfants: [] },
+    'a-ajouter': {
+      id: 'a-ajouter',
+      composant: 'Bouton',
+      proprietes: { libelle: 'Ajouter', actions: 'définir prestations = ajouter(prestations, {nom: nouvelle, prix: 0})\ndéfinir nouvelle = ""', x: 470, y: 600 },
+      parentId: 'p-accueil',
+      enfants: [],
+    },
+    'a-puces': { id: 'a-puces', composant: 'Liste', proprietes: { repeterPour: 'prestations', x: 24, y: 700 }, parentId: 'p-accueil', enfants: ['a-puce'] },
+    'a-puce': { id: 'a-puce', composant: 'Conteneur', proprietes: { direction: 'ligne', alignement: 'centre', espacement: 12, margeInterne: 0 }, parentId: 'a-puces', enfants: ['a-puce-texte', 'a-puce-retirer'] },
+    'a-puce-texte': { id: 'a-puce-texte', composant: 'Texte', proprietes: { contenu: '{{ index + 1 }}. **{{ element.nom }}** : {{ element.prix }} €' }, parentId: 'a-puce', enfants: [] },
+    'a-puce-retirer': {
+      id: 'a-puce-retirer',
+      composant: 'Bouton',
+      proprietes: { libelle: 'Retirer', variante: 'secondaire', actions: 'définir prestations = sans(prestations, index)' },
+      parentId: 'a-puce',
+      enfants: [],
+    },
     'a-modale': {
       id: 'a-modale',
       composant: 'Modale',

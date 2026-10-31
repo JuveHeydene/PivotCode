@@ -196,6 +196,13 @@ try {
         { clic: /^Compter/ },
         { attendre: 'Cliente fidèle' },
         { comparer: 'modale fermée, onglet Retouches, badge à 3 visites' },
+        // Phase 20 : des données : ajouter une prestation, retirer la première.
+        { saisir: 'Nouvelle prestation', valeur: 'Broderie' },
+        { clic: 'Ajouter' },
+        { attendre: 'Broderie : 0 €' },
+        { clic: 'Retirer' },
+        { attendre: 'Nos tarifs (2)' },
+        { comparer: 'données : un ajout, un retrait' },
       ],
       parcours: [
         { role: 'button', nom: 'Découvrir nos services', racine: 'p-services', chemin: '/services' },

@@ -797,6 +797,27 @@ try {
     await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
   });
 
+  // --- Phase 20 : listes répétées et données ---
+  await scenario('P20-1 Une liste répétée construite à la souris : variable liste, « Répéter pour », element.nom ; ajout en aperçu', async () => {
+    await page.getByRole('button', { name: 'Nouveau document' }).click();
+    await page.getByRole('button', { name: '+ Variable' }).click();
+    await page.getByLabel(/^Nom/).fill('courses');
+    await page.getByLabel('Type').selectOption('liste');
+    await page.getByLabel('Valeur de départ').fill('[{"nom": "Pain"}, {"nom": "Lait"}]');
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await page.getByRole('button', { name: '+ Colonne', exact: true }).click();
+    await page.getByLabel(/^Répéter pour/).fill('courses');
+    await page.getByRole('button', { name: '+ Texte', exact: true }).click();
+    await page.getByLabel(/^Contenu/).fill('{{ index + 1 }}. {{ element.nom }}');
+    const doc = await json();
+    const texte = Object.values(doc.noeuds).find((n) => n.composant === 'Texte');
+    verifier((await page.locator(`.canevas [data-noeud-id="${texte.id}"]`).allTextContents()).join(' | ') === '1. Pain | 2. Lait', 'deux copies du modèle');
+    await capture('49-p20-liste-repetee');
+    await page.getByRole('button', { name: '👁 Aperçu' }).click();
+    verifier((await page.locator(`.canevas [data-noeud-id="${texte.id}"]`).count()) === 2, 'en aperçu aussi');
+    await page.getByRole('button', { name: '✎ Revenir à l’édition' }).click();
+  });
+
   // --- Phase 4 : format d'échange imbriqué ---
   const panneauJson = () => page.getByLabel('Modèle pivot (JSON)', { exact: true });
 

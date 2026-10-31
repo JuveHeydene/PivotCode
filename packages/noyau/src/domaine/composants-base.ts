@@ -195,6 +195,20 @@ export const NOMS_FORMES = [
   'éclair',
 ] as const;
 
+/**
+ * Phase 20 : RÉPÉTER un conteneur : ses enfants sont un MODÈLE, affiché une fois par élément
+ * de la liste ; dans ce modèle, `element` est l'élément courant et `index` son rang (0, 1…).
+ */
+const repeterPour: DefinitionPropriete = {
+  nom: 'repeterPour',
+  libelle: 'Répéter pour chaque élément de (une liste)',
+  type: 'texte',
+  presentation: 'expression',
+  defaut: '',
+  obligatoire: false,
+  groupe: 'Logique',
+};
+
 const options: DefinitionPropriete = {
   nom: 'options',
   libelle: 'Options',
@@ -280,6 +294,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       bordure,
       arrondi,
       marge,
+      repeterPour,
     ],
     // « Ligne » et « Colonne » ne sont pas des composants de plus : ce sont des
     // Conteneurs avec une direction déjà choisie (une seule notion dans le modèle).
@@ -310,6 +325,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       espacement(12),
       margeInterne(0),
       marge,
+      repeterPour,
     ],
   },
   {
@@ -546,6 +562,7 @@ const definitionsPropres: readonly DefinitionComposant[] = [
       { nom: 'numerotee', libelle: 'Numérotée', type: 'booleen', defaut: false, obligatoire: false },
       espacement(4),
       marge,
+      repeterPour,
     ],
   },
   {
@@ -572,6 +589,8 @@ const definitionsPropres: readonly DefinitionComposant[] = [
         obligatoire: true,
       },
       { nom: 'rayures', libelle: 'Lignes rayées', type: 'booleen', defaut: true, obligatoire: false },
+      // Phase 20 : les lignes viennent d'une LISTE d'objets ; chaque colonne lit le champ de son en-tête.
+      { nom: 'donnees', libelle: 'Données (une liste ; vide = les lignes ci-dessus)', type: 'texte', presentation: 'expression', defaut: '', obligatoire: false, groupe: 'Logique' },
       pleineLargeur(true),
       marge,
     ],

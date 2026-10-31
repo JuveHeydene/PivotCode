@@ -1,6 +1,6 @@
 # Décisions en vigueur
 
-> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**.
+> 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.** Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**.
 >
 > Ce tableau ne réécrit pas les décisions. Il dit seulement **si chacune est toujours en vigueur** et **où elle est argumentée**. Une décision révisée plus tard garde son numéro. Son statut passe alors à « révisée en phase N », avec un lien vers la phase concernée.
 
@@ -183,3 +183,9 @@
 | D175 | `styleSi` et `visibiliteEnfants` dans la représentation intermédiaire | ✅ En vigueur | idem |
 | D176 | Le CSS de l'éditeur n'atteint aucun bouton du canevas | ✅ En vigueur | idem |
 | D177 | La recette d'export joue un scénario | ✅ En vigueur | idem |
+| D178 | « Répéter pour » : les enfants d'un conteneur sont un modèle | ✅ En vigueur | [phase 20](../20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |
+| D179 | Un tableau alimenté par des données (en-tête = nom du champ) | ✅ En vigueur | idem |
+| D180 | Objets, `ajouter`, `sans` (nouvelles listes) | ✅ En vigueur | idem |
+| D181 | `element` et `index` : permis dans une répétition, réservés ailleurs ; calcul linéaire | ✅ En vigueur | idem |
+| D182 | Répétition générée : `.map` + Fragment (React), `<template v-for>` (Vue) | ✅ En vigueur | idem |
+| D183 | Répétition dans le canevas (modèle visible si la liste est vide) | ✅ En vigueur | idem |

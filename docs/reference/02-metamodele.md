@@ -1,7 +1,7 @@
 # Le métamodèle actuel : niveaux, conformité et subtilités
 
 > 🟢 **Document de RÉFÉRENCE : il décrit l'état ACTUEL du système.**
-> Dernière mise à jour : **30/10/2026, état à la fin de la phase 19**. Il est mis à jour à la fin de chaque phase.
+> Dernière mise à jour : **31/10/2026, état à la fin de la phase 20**. Il est mis à jour à la fin de chaque phase.
 > La version figée de la phase 1 se trouve dans [04-metamodele.md](../01-phase-1-modele-pivot-et-editeur/04-metamodele.md) ; comparer les deux montre l'évolution.
 
 > Ce document explique **ce qu'est un métamodèle**, **où il se trouve dans le code**, et toutes les subtilités qui apparaissent dès qu'on l'implémente. C'est probablement la partie la plus « théorique » de la soutenance : prends le temps de bien la comprendre.

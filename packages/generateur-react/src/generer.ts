@@ -137,8 +137,13 @@ export function useChemin() {
  * condition, style conditionnel, champ relié) ? La page déclare alors `const etat = L.useEtat()`.
  */
 function aDesLiaisons(e: NoeudWeb | ElementWeb): boolean {
-  if (e.texteLie !== undefined || e.visibleSi !== undefined || e.styleSi !== undefined || e.champLie !== undefined) return true;
+  if (e.texteLie !== undefined || e.visibleSi !== undefined || e.styleSi !== undefined || e.champLie !== undefined || e.repeter !== undefined) return true;
   return [...(e.interne ?? []), ...('enfants' in e ? e.enfants : [])].some(aDesLiaisons);
+}
+
+/** Phase 20 : un élément de cet arbre est-il RÉPÉTÉ (la page importe alors Fragment) ? */
+function aDesRepetitions(e: NoeudWeb | ElementWeb): boolean {
+  return e.repeter !== undefined || [...(e.interne ?? []), ...('enfants' in e ? e.enfants : [])].some(aDesRepetitions);
 }
 
 /** Phase 18 : le document a-t-il de la logique (des variables, ou des liaisons et actions dans ses pages) ? */
@@ -247,6 +252,7 @@ export function genererFichiersPages(document: DocumentPivot, catalogue: Catalog
         contenu: [
           ENTETE,
           ...(utiliseNavigation(arbre) ? ["import { naviguer } from '../navigation.js';", ...(images.length === 0 && !utiliseLogique(arbre) ? [''] : [])] : []),
+          ...(aDesRepetitions(arbre) ? ["import { Fragment } from 'react';"] : []),
           ...(utiliseLogique(arbre) ? ["import * as L from '../logique.js';", ...(images.length === 0 ? [''] : [])] : []),
           ...importsImages(images, '../assets'),
           `/** Page « ${p.titre} » (${p.chemin}). */`,

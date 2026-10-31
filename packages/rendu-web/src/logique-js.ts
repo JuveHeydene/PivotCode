@@ -3,7 +3,7 @@
 // ICI une seule fois (`AIDES_LOGIQUE_JS`) et rangées dans le module `src/logique.js` du
 // projet. Elles reproduisent la sémantique de l'interprète du noyau (`evaluer`) : un test
 // exécute ce code et compare ses résultats à ceux du noyau, expression par expression.
-import { analyserExpression } from '@plateforme/noyau';
+import { analyserExpression, NOMS_LOCAUX } from '@plateforme/noyau';
 import type { Action, Expression, PartieTexte } from '@plateforme/noyau';
 import type { NoeudWeb } from './element-web';
 
@@ -34,6 +34,11 @@ export function nb(v) {
   return typeof v === 'number' ? v : Number(afficher(v).replace(',', '.')) || 0;
 }
 
+/** Phase 20 : une valeur vue comme une liste (pour la répéter) : sinon, une liste vide. */
+export function liste(v) {
+  return Array.isArray(v) ? v : [];
+}
+
 /** Les fonctions du langage. */
 export const fn = {
   longueur: (v) => (Array.isArray(v) ? v.length : afficher(v).length),
@@ -48,6 +53,8 @@ export const fn = {
   contient: (a, b) => (Array.isArray(a) ? a.includes(b) : afficher(a).includes(afficher(b))),
   joindre: (l, s) => (Array.isArray(l) ? l.map(afficher).join(s === undefined ? ', ' : afficher(s)) : afficher(l)),
   somme: (l) => (Array.isArray(l) ? l.reduce((t, x) => t + nb(x), 0) : nb(l)),
+  ajouter: (l, v) => [...(Array.isArray(l) ? l : []), v],
+  sans: (l, i) => (Array.isArray(l) ? l.filter((_, j) => j !== nb(i)) : []),
 };
 `;
 
@@ -64,6 +71,8 @@ export function versJs(e: Expression, etat: string, aides = 'L'): string {
     case 'litteral':
       return JSON.stringify(e.valeur);
     case 'variable':
+      // Phase 20 : `element` et `index` sont des noms LOCAUX (le .map de React, le v-for de Vue).
+      if (NOMS_LOCAUX.includes(e.nom)) return e.nom;
       return IDENTIFIANT_JS.test(e.nom) ? `${etat}.${e.nom}` : `${etat}[${JSON.stringify(e.nom)}]`;
     case 'membre':
       return `${aides}.lire(${js(e.objet)}, ${js(e.propriete)})`;
@@ -71,6 +80,8 @@ export function versJs(e: Expression, etat: string, aides = 'L'): string {
       return `${aides}.fn.${e.fonction}(${e.arguments.map(js).join(', ')})`;
     case 'liste':
       return `[${e.elements.map(js).join(', ')}]`;
+    case 'objet':
+      return `{ ${e.champs.map(([cle, v]) => `${JSON.stringify(cle)}: ${js(v)}`).join(', ')} }`;
     case 'unaire':
       return e.operateur === '!' ? `!${js(e.operande)}` : `-${aides}.nb(${js(e.operande)})`;
     case 'condition':
@@ -111,10 +122,10 @@ export const partieJs = (p: PartieTexte & { expression: string }, etat: string, 
 
 /** Phase 18 : cet arbre (une page) utilise-t-il la logique (liaisons ou actions) ? */
 export function utiliseLogique(arbre: NoeudWeb): boolean {
-  const pile: { texteLie?: unknown; actions?: unknown; visibleSi?: unknown; styleSi?: unknown; champLie?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
+  const pile: { texteLie?: unknown; actions?: unknown; visibleSi?: unknown; styleSi?: unknown; champLie?: unknown; repeter?: unknown; interne?: readonly unknown[]; enfants?: readonly unknown[] }[] = [arbre];
   while (pile.length > 0) {
     const n = pile.pop()!;
-    if (n.texteLie !== undefined || n.actions !== undefined || n.visibleSi !== undefined || n.styleSi !== undefined || n.champLie !== undefined) return true;
+    if (n.texteLie !== undefined || n.actions !== undefined || n.visibleSi !== undefined || n.styleSi !== undefined || n.champLie !== undefined || n.repeter !== undefined) return true;
     pile.push(...((n.interne ?? []) as typeof pile), ...((n.enfants ?? []) as typeof pile));
   }
   return false;

@@ -537,7 +537,23 @@ const regles: Readonly<Record<string, Regle>> = {
             },
           ],
         },
-        {
+        // Phase 20 : avec des DONNÉES (une liste d'objets), le corps est UNE ligne modèle,
+        // répétée ; chaque cellule lit le champ de son en-tête, et la rayure suit l'index.
+        l.texte('donnees').trim() !== ''
+          ? {
+              balise: 'tbody',
+              style: {},
+              repeter: l.texte('donnees').trim(),
+              interne: [
+                {
+                  balise: 'tr',
+                  style: { backgroundColor: '#ffffff' },
+                  ...(l.booleen('rayures') ? { styleSi: [{ condition: 'index % 2 == 1', style: { backgroundColor: '#f9fafb' } }] } : {}),
+                  interne: entetes.map((t): ElementWeb => ({ balise: 'td', style: cellule, texteLie: [{ expression: `element[${JSON.stringify(t)}]` }] })),
+                },
+              ],
+            }
+          : {
           balise: 'tbody',
           style: {},
           interne: l.lignes('lignes').map((ligne, i): ElementWeb => {
@@ -915,7 +931,9 @@ export function decrireNoeud(noeud: Noeud, catalogue: Catalogue, composantParent
   const style = { ...element.style, ...typographie, ...styleCommun(lecteur, conteneur) };
   // Phase 19 : la condition COMMUNE « visible si », réunie à celle de la règle (une modale).
   const visibleSi = etConditions(element.visibleSi, lecteur.texte('visibleSi').trim() || undefined);
-  const avecCondition = visibleSi === undefined ? element : { ...element, visibleSi };
+  // Phase 20 : « répéter pour » (commun aux conteneurs qui le déclarent).
+  const repeter = lecteur.texte('repeterPour').trim();
+  const avecCondition = { ...element, ...(visibleSi === undefined ? {} : { visibleSi }), ...(repeter === '' ? {} : { repeter }) };
   // Un élément FIXE (une modale) n'est pas placé par son parent : il est au-dessus de tout.
   const place = placer === undefined || style['position'] === 'fixed' ? {} : placer(lecteur, style);
   return { ...avecCondition, style: { ...style, ...place } };

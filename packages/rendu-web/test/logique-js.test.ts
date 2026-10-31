@@ -5,7 +5,7 @@ import { analyserExpression, evaluer } from '@plateforme/noyau';
 import { actionsJs, AIDES_LOGIQUE_JS, etatDeDepartJs, versJs } from '../src/logique-js';
 
 /** Le module d'aides, chargé comme le ferait le projet (sans les « export »). */
-const L = new Function(`${AIDES_LOGIQUE_JS.replaceAll('export ', '')}\nreturn { afficher, plus, lire, nb, fn };`)() as Record<string, unknown>;
+const L = new Function(`${AIDES_LOGIQUE_JS.replaceAll('export ', '')}\nreturn { afficher, plus, lire, nb, fn, liste };`)() as Record<string, unknown>;
 const executer = (source: string, etat: Record<string, unknown>) =>
   new Function('L', 'etat', `return ${versJs(analyserExpression(source), 'etat')};`)(L, etat) as unknown;
 
@@ -35,6 +35,12 @@ const EXPRESSIONS = [
   'joindre(["a", "b", 3], " / ") + joindre(nom)',
   'somme([1, "2,5", prix])',
   '[1, [2, 3]][1][0]',
+  // Phase 20 : objets et listes construites.
+  '{nom: nom, "n + 1": compteur + 1}',
+  'ajouter(clients, {nom: "Fatou", age: 22})',
+  'sans(clients, 0)',
+  'sans([1, 2, 3], "1")',
+  'longueur(ajouter(clients, 1))',
 ];
 
 describe('phase 18 : la logique traduite en JavaScript', () => {
@@ -61,6 +67,12 @@ describe('phase 18 : la logique traduite en JavaScript', () => {
       },
     };
     expect(validerDocument(doc, new Catalogue(composantsDeBase)).map((e) => e.code)).toEqual(['VARIABLE_INCONNUE']);
+  });
+
+  it('phase 20 : « element » et « index » sont des noms LOCAUX (paramètres du .map / du v-for)', () => {
+    expect(versJs(analyserExpression('element.nom + index'), 'etat')).toBe('L.plus(L.lire(element, "nom"), index)');
+    const f = new Function('L', 'etat', 'element', 'index', `return ${versJs(analyserExpression('element.nom + " n°" + (index + 1)'), 'etat')};`);
+    expect(f(L, {}, { nom: 'Awa' }, 0)).toBe(evaluer(analyserExpression('element.nom + " n°" + (index + 1)'), { element: { nom: 'Awa' }, index: 0 }));
   });
 
   it('le code produit est lisible : variables en « etat.nom », aides préfixées', () => {

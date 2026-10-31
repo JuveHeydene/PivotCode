@@ -516,6 +516,11 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "repeterPour": {
+              "type": "string",
+              "title": "Répéter pour chaque élément de (une liste)",
+              "default": ""
+            },
             "largeur": {
               "type": "number",
               "minimum": 0,
@@ -763,6 +768,11 @@
               "minimum": 0,
               "title": "Marge externe (px)",
               "default": 0
+            },
+            "repeterPour": {
+              "type": "string",
+              "title": "Répéter pour chaque élément de (une liste)",
+              "default": ""
             },
             "largeur": {
               "type": "number",
@@ -3181,6 +3191,11 @@
               "title": "Marge externe (px)",
               "default": 0
             },
+            "repeterPour": {
+              "type": "string",
+              "title": "Répéter pour chaque élément de (une liste)",
+              "default": ""
+            },
             "largeur": {
               "type": "number",
               "minimum": 0,
@@ -3301,6 +3316,11 @@
               "type": "boolean",
               "title": "Lignes rayées",
               "default": true
+            },
+            "donnees": {
+              "type": "string",
+              "title": "Données (une liste ; vide = les lignes ci-dessus)",
+              "default": ""
             },
             "pleineLargeur": {
               "type": "boolean",

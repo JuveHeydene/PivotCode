@@ -24,6 +24,7 @@ export {
   ErreurExpression,
   evaluer,
   FONCTIONS,
+  NOMS_LOCAUX,
   lire,
   plus,
   variablesCitees,
