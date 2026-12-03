@@ -45,6 +45,7 @@ Chaque appel envoie **toujours** :
 | `dureeMs` | durée totale |
 | `chargementMs` | chargement du modèle sur le GPU (≈ 0 s'il est déjà chargé) |
 | `lectureMs` | temps de lecture de l'entrée : il grandira avec le manuel et le document |
+| `ecritureMs`, `autreMs`, `horlogeMs` | découpage complet du temps, ajouté après l'enquête de l'annexe A |
 | `jetonsParSeconde` | vitesse d'écriture |
 | `coupee` | `done_reason === 'length'` : réponse tronquée, donc **un échec** à compter |
 | `reflexionCaracteres` | longueur d'une éventuelle réflexion cachée (doit rester à 0) |
@@ -84,7 +85,63 @@ Vitesse d'écriture : **62 à 66 jetons par seconde**, à 100 % sur le GPU (10 G
 ## 4. Les blocages rencontrés
 
 1. **La réflexion cachée qu'on ne peut pas couper**, sur `qwen3-vl:8b`. Résolu par D22-2a : téléchargement de `qwen3-vl:8b-instruct` (6,2 Go, sur `/data`). J'ai vérifié avant que l'étiquette existe dans le registre d'Ollama (`8b-instruct`, `8b-thinking`).
-2. **Un appel de 41 s pour 21 jetons**, juste après le changement de modèle. Il n'a pas pu être reproduit : les 3 appels suivants ont pris 0,4 à 0,5 s. La cause la plus probable : l'ancien modèle « thinking » occupait encore la carte graphique au moment du changement. C'est à retenir pour l'évaluation : **ne pas mélanger deux modèles dans une même série de mesures**, et faire un appel « à vide » pour charger le modèle avant de mesurer.
+2. **Un appel de 41 s pour 21 jetons**, juste après le changement de modèle : **cause non trouvée, mais l'outil de diagnostic manquant a été ajouté.** L'enquête détaillée est dans l'annexe A, en bas du document.
+
+## Annexe A : enquête sur l'appel de 41 s (refaite le 03/12/2026 après-midi)
+
+Une première version de ce document disait : « la cause la plus probable : l'ancien modèle "thinking" occupait encore la carte graphique ». **C'était une supposition, pas une vérification.** Voici l'enquête refaite, méthodiquement.
+
+### A.1 Les faits (relus dans le journal de la session)
+
+| Mesure | Appel de 41 s | Appel normal |
+|---|---|---|
+| `dureeMs` (compté par Ollama) | **41 261** | ≈ 400 |
+| `chargementMs` | **1** | 1 |
+| `jetonsParSeconde` | 62 | 62 |
+| `lectureMs` | *(n'existait pas encore)* | ≈ 15 |
+
+Ce que ça prouve :
+- **Ce n'était pas un chargement** (1 ms) : le modèle était déjà sur le GPU, chargé par l'appel « Bonjour » juste avant.
+- **Ce n'était pas l'écriture** : 21 jetons à 62 jetons/s, ça fait environ 0,34 s.
+- Il reste **≈ 40,9 s** dans la lecture de l'entrée ou « ailleurs ». Impossible de trancher, **parce que la mesure qui l'aurait dit n'existait pas.**
+
+### A.2 Les hypothèses, testées une par une
+
+| # | Hypothèse | Expérience | Résultat |
+|---|---|---|---|
+| H1 | Le modèle n'était pas chaud | Modèle déchargé, puis « Bonjour », puis 3 appels JSON (comme le jour J) | 4,7 s (dont 4,4 s de chargement), puis **0,39 à 0,48 s**. **Non reproduit** |
+| H2 | L'ancien modèle « thinking » occupait encore le GPU | `qwen3-vl:8b` chargé et gardé (`keep_alive: 10m`), puis appels à `-instruct` | Ollama décharge l'un et charge l'autre proprement (un seul modèle dans `ollama ps`, 11 Go de VRAM). Le changement coûte **5,6 s, comptées dans `chargementMs`**, puis 0,44 s. **Réfutée** : un changement de modèle se voit dans `chargementMs`, pas ailleurs |
+| H3 | Le téléchargement (`ollama pull`) n'était pas fini et vérifiait l'empreinte SHA-256 des 6 Go | Un `pull` lancé en parallèle de 3 appels | Appels à 0,39–0,44 s. **Non reproduit**, mais l'expérience est imparfaite : un re-`pull` d'un modèle déjà présent finit en 2 s et ne refait pas toute la vérification |
+
+**Une erreur trouvée dans ma propre vérification.** Le jour J, la commande `pgrep -f "ollama pull"` avait répondu « pull encore actif ». Or `pgrep -f` cherche le texte dans la ligne de commande de **tous** les processus, y compris le terminal qui lance `pgrep`, dont la commande contient elle-même « ollama pull ». Elle se trouve donc **elle-même** : pendant H3, elle affiche encore « actif » alors que le pull est fini. Ce « pull encore actif » était donc très probablement un **faux positif**, et H3 perd son principal indice. (Une commande correcte : `pgrep -x ollama -a | grep pull`, ou `ps -C ollama -o args | grep pull`.)
+
+### A.3 Conclusion
+
+**Cause non déterminée**, et elle ne peut plus l'être : il manquait des mesures. Plutôt que de garder une supposition, **c'est l'instrument de mesure qui a été corrigé**, pour que la prochaine anomalie s'explique d'elle-même.
+
+### A.4 Ce qui a été implémenté : le temps de chaque appel, découpé
+
+`Modele.discuter` rend maintenant trois mesures de plus (dans `src/modele.ts`) :
+
+| Mesure | Calcul | Ce qu'elle révèle |
+|---|---|---|
+| `ecritureMs` | `eval_duration` | temps d'écriture de la réponse |
+| `autreMs` | `total − chargement − lecture − écriture` | le temps qu'Ollama compte mais **qu'aucune étape n'explique**. Normalement ≈ 0 |
+| `horlogeMs` | `performance.now()` avant et après l'appel, **côté service** | ce qu'Ollama ne compte **pas** : attente dans sa file (une autre requête en cours), réseau |
+
+Comment lire une anomalie la prochaine fois :
+- un gros `lectureMs` : le modèle a été lent à lire l'entrée (GPU ralenti, partagé, ou bridé) ;
+- un gros `autreMs` : le temps est perdu **dans Ollama**, hors des étapes connues ;
+- `horlogeMs` beaucoup plus grand que `dureeMs` : le temps est perdu **avant** qu'Ollama commence (file d'attente).
+
+Vérifié en réel : `1 + 27 + 353 + 3 = 384 ms` (= `dureeMs`), et `horlogeMs` = 388 ms. Tout le temps est expliqué. Le test unitaire vérifie le calcul avec le faux client : `2000 − 500 − 100 − 1000 = 400 ms` d'« autre ».
+
+### A.5 Ce qu'on retient pour l'évaluation (étape 8)
+
+- **Un appel de chauffe** avant chaque série de mesures, non compté.
+- Un seul modèle par série.
+- Répéter chaque mesure (par exemple 5 fois) et donner la **médiane** : elle n'est pas faussée par un appel aberrant comme celui de 41 s, alors que la moyenne le serait.
+- Garder les valeurs aberrantes dans le journal, avec leur découpage, au lieu de les effacer.
 
 ## 5. Ménage facultatif
 

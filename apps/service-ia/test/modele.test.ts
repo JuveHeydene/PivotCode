@@ -25,6 +25,7 @@ describe('Modele.discuter', () => {
   it('rend le texte et les mesures (durées en ms, vitesse en jetons/s)', async () => {
     const { client } = fauxOllama({ contenu: 'Bonjour !' });
     const r = await new Modele(client, 'm', 1024).discuter({ messages: [] });
+    expect(r.mesures.horlogeMs).toBeGreaterThanOrEqual(0); // mesurée en vrai : valeur imprévisible
     expect(r).toEqual({
       texte: 'Bonjour !',
       mesures: {
@@ -34,6 +35,9 @@ describe('Modele.discuter', () => {
         dureeMs: 2000,
         chargementMs: 500,
         lectureMs: 100,
+        ecritureMs: 1000,
+        autreMs: 400, // 2000 − 500 − 100 − 1000 : le temps que rien n'explique
+        horlogeMs: r.mesures.horlogeMs,
         jetonsParSeconde: 50,
         coupee: false,
         reflexionCaracteres: 0,

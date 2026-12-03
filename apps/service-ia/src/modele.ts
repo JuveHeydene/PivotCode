@@ -36,6 +36,20 @@ export type Mesures = {
   readonly chargementMs: number;
   /** Temps passé à LIRE l'entrée (manuel + document) : il grandit avec la taille de l'entrée. */
   readonly lectureMs: number;
+  /** Temps passé à ÉCRIRE la réponse. */
+  readonly ecritureMs: number;
+  /**
+   * Temps compté par Ollama mais expliqué par AUCUNE des trois étapes
+   * (dureeMs − chargementMs − lectureMs − ecritureMs). Normalement ≈ 0 : une
+   * grosse valeur signale une anomalie (voir l'appel de 41 s de l'étape 2).
+   */
+  readonly autreMs: number;
+  /**
+   * Durée mesurée par le SERVICE lui-même, de l'envoi à la réception. Elle
+   * inclut ce qu'Ollama ne compte pas (attente dans sa file, réseau) :
+   * horlogeMs ≫ dureeMs signale une attente AVANT qu'Ollama commence.
+   */
+  readonly horlogeMs: number;
   /** Vitesse d'écriture, en jetons par seconde. */
   readonly jetonsParSeconde: number;
   /** Vrai si la réponse a été coupée faute de place (contexte plein) : c'est un échec. */
@@ -68,6 +82,7 @@ export class Modele {
   }
 
   async discuter(appel: Appel): Promise<Reponse> {
+    const debut = performance.now();
     const r = await this.#client.chat({
       model: this.#nom,
       messages: [...appel.messages],
@@ -77,16 +92,21 @@ export class Modele {
       keep_alive: '10m', // le modèle reste sur le GPU 10 minutes après le dernier appel
       options: { num_ctx: this.#numCtx, temperature: appel.temperature ?? 0.2 },
     });
+    const horlogeMs = Math.round(performance.now() - debut);
     const secondesEcriture = r.eval_duration / 1e9;
+    const ms = (ns: number): number => Math.round(ns / NS_PAR_MS);
     return {
       texte: r.message.content,
       mesures: {
         modele: this.#nom,
         jetonsEntree: r.prompt_eval_count,
         jetonsSortie: r.eval_count,
-        dureeMs: Math.round(r.total_duration / NS_PAR_MS),
-        chargementMs: Math.round(r.load_duration / NS_PAR_MS),
-        lectureMs: Math.round(r.prompt_eval_duration / NS_PAR_MS),
+        dureeMs: ms(r.total_duration),
+        chargementMs: ms(r.load_duration),
+        lectureMs: ms(r.prompt_eval_duration),
+        ecritureMs: ms(r.eval_duration),
+        autreMs: ms(r.total_duration - r.load_duration - r.prompt_eval_duration - r.eval_duration),
+        horlogeMs,
         jetonsParSeconde: secondesEcriture > 0 ? Math.round(r.eval_count / secondesEcriture) : 0,
         coupee: r.done_reason === 'length',
         reflexionCaracteres: r.message.thinking?.length ?? 0,

@@ -1,0 +1,236 @@
+import { describe, expect, it } from 'vitest';
+import { Catalogue, composantsDeBase } from '@plateforme/noyau';
+import { depuisImbrique } from '@plateforme/format-imbrique';
+import { COULEURS_NOMMEES, nomValide, remplacerChemins, renommerDansExpression, reparer, traduireActions, traduireCouleur } from '../src/reparer';
+
+const catalogue = new Catalogue(composantsDeBase);
+
+const docAvec = (bouton: Record<string, unknown>, theme: Record<string, unknown> = {}) => ({
+  format: 'pivot-imbrique',
+  versionMetamodele: 3,
+  racine: {
+    composant: 'Application',
+    proprietes: { nom: 'A', ...theme },
+    enfants: [{ composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/', fond: 'grise' }, enfants: [{ composant: 'Bouton', proprietes: { libelle: 'Valider', ...bouton } }] }],
+  },
+});
+
+describe('traduireCouleur', () => {
+  it.each([
+    ['noir', '#000000'],
+    ['noire', '#000000'],
+    ['Rouge', '#e03131'],
+    ['  bleu   marine ', '#1c2a5a'],
+    ['vertes', '#2f9e44'],
+    ['grise', 'gris'],
+    ['blanche', 'blanc'],
+    ['Danger', 'danger'],
+    ['#ABCDEF', '#abcdef'],
+    ['#000', '#000000'],
+  ])('%s → %s', (avant, apres) => expect(traduireCouleur(avant)).toBe(apres));
+
+  it('ne touche pas une couleur déjà correcte, ni un mot inconnu (le noyau jugera)', () => {
+    for (const v of ['danger', 'gris', '#123456', 'aucun', 'fuchsia-fluo']) expect(traduireCouleur(v)).toBeNull();
+  });
+
+  it('chaque couleur nommée donne une forme acceptée par le noyau', () => {
+    for (const v of Object.values(COULEURS_NOMMEES)) expect(v).toMatch(/^(#[0-9a-f]{6}|gris|blanc)$/);
+  });
+});
+
+describe('traduireActions', () => {
+  it('le cas réel : des actions séparées par « ; » → une par ligne', () => {
+    expect(traduireActions('définir nom = "" ; définir prenom = ""')).toBe('définir nom = ""\ndéfinir prenom = ""');
+  });
+
+  it('un « ; » DANS un texte n’est pas un séparateur', () => {
+    expect(traduireActions('notifier "a ; b" ; appeler envoyer')).toBe('notifier "a ; b"\nappeler envoyer');
+    expect(traduireActions('notifier "a ; b"')).toBeNull(); // déjà correct
+  });
+
+  it('ne « répare » pas ce qu’il faudrait deviner : le noyau jugera', () => {
+    expect(traduireActions('faire quelque chose ; puis autre chose')).toBeNull();
+  });
+});
+
+describe('noms de variables', () => {
+  it.each([
+    ['prénom', 'prenom'],
+    ['âge', 'age'],
+    ['date de naissance', 'dateDeNaissance'],
+    ['niveau-étude', 'niveauEtude'],
+    ['2e choix', '_2eChoix'],
+  ])('%s → %s', (avant, apres) => expect(nomValide(avant)).toBe(apres));
+
+  it('un nom déjà valide, ou irréparable, n’est pas touché', () => {
+    expect(nomValide('prenom')).toBeNull();
+    expect(nomValide('???')).toBeNull();
+  });
+
+  it('renomme les variables, jamais un texte entre guillemets ni un champ d’objet', () => {
+    const noms = new Map([['prénom', 'prenom']]);
+    expect(renommerDansExpression('"Bonjour prénom " + prénom + personne.prénom', noms)).toBe('"Bonjour prénom " + prenom + personne.prénom');
+  });
+});
+
+describe('remplacerChemins', () => {
+  const chemins = new Map([['reponse[1][0].value', 'population']]);
+  it('remplace le chemin EXACT, et lui seul', () => {
+    expect(remplacerChemins('charge ? "…" : reponse[1][0].value', chemins)).toBe('charge ? "…" : population');
+    expect(remplacerChemins('reponse[1][0].value + reponse[1][0].value', chemins)).toBe('population + population');
+  });
+  it('ne touche pas un chemin plus long ou différent (il faudrait deviner)', () => {
+    expect(remplacerChemins('reponse[1][0].valueMax', chemins)).toBe('reponse[1][0].valueMax');
+    expect(remplacerChemins('reponse[1][0].value.x', chemins)).toBe('reponse[1][0].value.x');
+    expect(remplacerChemins('reponse[1][0].date', chemins)).toBe('reponse[1][0].date');
+  });
+});
+
+describe('reparer', () => {
+  it('le cas réel de l’étape 3 : « noir » et « grise » deviennent valides, et chaque réparation est signalée', () => {
+    const entree = docAvec({ couleur: 'noir' });
+    expect(depuisImbrique(entree, catalogue).succes).toBe(false);
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+    expect(reparations).toEqual([
+      { sorte: 'couleur', chemin: 'racine.enfants[0]', propriete: 'Page.fond', avant: 'grise', apres: 'gris' },
+      { sorte: 'couleur', chemin: 'racine.enfants[0].enfants[0]', propriete: 'Bouton.couleur', avant: 'noir', apres: '#000000' },
+    ]);
+  });
+
+  it('ne modifie jamais le document reçu (copie)', () => {
+    const entree = docAvec({ couleur: 'noir' });
+    const avant = JSON.stringify(entree);
+    reparer(entree, catalogue);
+    expect(JSON.stringify(entree)).toBe(avant);
+  });
+
+  it('ne touche que les propriétés de type couleur : un libellé « rouge » reste « rouge »', () => {
+    const { document } = reparer(docAvec({ libelle: 'rouge', couleur: 'rouge' }), catalogue);
+    expect(JSON.stringify(document)).toContain('"libelle":"rouge"');
+    expect(JSON.stringify(document)).toContain('"couleur":"#e03131"');
+  });
+
+  it('thème de l’Application : un nom devient #rrggbb, jamais un rôle (« grise » n’est pas traduit)', () => {
+    const { reparations } = reparer(docAvec({}, { couleurPrimaire: 'vert', couleurGris: 'grise' }), catalogue);
+    expect(reparations.map((r) => [r.propriete, r.apres])).toContainEqual(['Application.couleurPrimaire', '#2f9e44']);
+    expect(reparations.map((r) => r.propriete)).not.toContain('Application.couleurGris');
+  });
+
+  it('retire x / y d’un enfant de Conteneur (aucun effet), mais les garde sur un enfant de Page', () => {
+    const entree = {
+      format: 'pivot-imbrique',
+      versionMetamodele: 3,
+      racine: {
+        composant: 'Application',
+        proprietes: { nom: 'A' },
+        enfants: [
+          {
+            composant: 'Page',
+            proprietes: { titre: 'Accueil', chemin: '/' },
+            enfants: [{ composant: 'Conteneur', proprietes: { x: 24, y: 96 }, enfants: [{ composant: 'Texte', proprietes: { contenu: 'Bonjour', x: 0, y: 40 } }] }],
+          },
+        ],
+      },
+    };
+    expect(depuisImbrique(entree, catalogue).succes).toBe(false);
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+    expect(reparations.map((r) => `${r.sorte} ${r.chemin} ${r.propriete}`).sort()).toEqual([
+      'position racine.enfants[0].enfants[0].enfants[0] Texte.x',
+      'position racine.enfants[0].enfants[0].enfants[0] Texte.y',
+    ]);
+  });
+
+  it('le cas réel de l’étape 4 : « reponse » dans un texte → la variable résultat de la requête', () => {
+    const entree = {
+      format: 'pivot-imbrique',
+      versionMetamodele: 3,
+      racine: {
+        composant: 'Application',
+        proprietes: { nom: 'A' },
+        enfants: [
+          {
+            composant: 'Page',
+            proprietes: { titre: 'Accueil', chemin: '/', auChargement: 'appeler chargerPopulation' },
+            enfants: [{ composant: 'Texte', proprietes: { contenu: 'Population : {{ charge ? "…" : reponse[1][0].value }}', x: 24, y: 96 } }],
+          },
+          { composant: 'Variable', proprietes: { nom: 'populationCameroun', type: 'nombre', valeur: '0' } },
+          { composant: 'Variable', proprietes: { nom: 'charge', type: 'booléen', valeur: 'faux' } },
+          {
+            composant: 'Requete',
+            proprietes: { nom: 'chargerPopulation', adresse: 'https://x.test', extraire: 'reponse[1][0].value', resultat: 'populationCameroun', chargement: 'charge' },
+          },
+        ],
+      },
+    };
+    expect(depuisImbrique(entree, catalogue).succes).toBe(false);
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+    expect(reparations).toEqual([
+      {
+        sorte: 'reponse',
+        chemin: 'racine.enfants[0].enfants[0]',
+        propriete: 'Texte.contenu',
+        avant: 'Population : {{ charge ? "…" : reponse[1][0].value }}',
+        apres: 'Population : {{ charge ? "…" : populationCameroun }}',
+      },
+    ]);
+    // « extraire » lui-même n'est JAMAIS touché.
+    expect(JSON.stringify(document)).toContain('"extraire":"reponse[1][0].value"');
+  });
+
+  it('le cas réel : variables accentuées renommées PARTOUT (lieA, liaison, actions), avec cohérence', () => {
+    const entree = {
+      format: 'pivot-imbrique',
+      versionMetamodele: 3,
+      racine: {
+        composant: 'Application',
+        proprietes: { nom: 'A' },
+        enfants: [
+          {
+            composant: 'Page',
+            proprietes: { titre: 'Accueil', chemin: '/' },
+            enfants: [
+              { composant: 'ChampTexte', proprietes: { libelle: 'Prénom', lieA: 'prénom', x: 24, y: 24 } },
+              { composant: 'Texte', proprietes: { contenu: 'Votre prénom : {{ prénom }} ({{ âge }} ans)', x: 24, y: 100 } },
+              { composant: 'Bouton', proprietes: { libelle: 'Valider', actions: 'définir âge = âge + 1\nnotifier "Merci " + prénom', x: 24, y: 150 } },
+            ],
+          },
+          { composant: 'Variable', proprietes: { nom: 'prénom', type: 'texte', valeur: '' } },
+          { composant: 'Variable', proprietes: { nom: 'âge', type: 'nombre', valeur: '0' } },
+        ],
+      },
+    };
+    expect(depuisImbrique(entree, catalogue).succes).toBe(false);
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue)).toMatchObject({ succes: true });
+    const texte = JSON.stringify(document);
+    expect(texte).toContain('"lieA":"prenom"');
+    expect(texte).toContain('"contenu":"Votre prénom : {{ prenom }} ({{ age }} ans)"');
+    expect(texte).toContain('"actions":"définir age = age + 1\\nnotifier \\"Merci \\" + prenom"');
+    expect(texte).toContain('"libelle":"Prénom"');
+    expect(reparations.filter((r) => r.sorte === 'nom')).toHaveLength(5);
+  });
+
+  it('le cas réel : « requis » sur une ListeDeroulante est retiré (elle n’a pas cette propriété)', () => {
+    const entree = docAvec({});
+    const page = (entree.racine.enfants[0] as { enfants: unknown[] }).enfants;
+    page.push({ composant: 'ListeDeroulante', proprietes: { libelle: 'Niveau', options: 'Licence\nMaster', requis: true, x: 24, y: 80 } });
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+    expect(reparations).toContainEqual({ sorte: 'inconnue', chemin: 'racine.enfants[0].enfants[1]', propriete: 'ListeDeroulante.requis', avant: 'true', apres: null });
+  });
+
+  it('un composant INCONNU n’est pas « réparé » : le noyau le refusera', () => {
+    const entree = docAvec({});
+    (entree.racine.enfants[0] as { enfants: unknown[] }).enfants.push({ composant: 'Calendrier', proprietes: { mois: 3 } });
+    expect(reparer(entree, catalogue).reparations.filter((r) => r.sorte === 'inconnue')).toEqual([]);
+  });
+
+  it('accepte n’importe quoi sans lever d’exception (la réponse du modèle n’est pas fiable)', () => {
+    for (const x of [null, 42, 'texte', [], {}, { racine: 'x' }, { racine: { composant: 3, proprietes: [], enfants: {} } }]) {
+      expect(() => reparer(x, catalogue)).not.toThrow();
+    }
+  });
+});
