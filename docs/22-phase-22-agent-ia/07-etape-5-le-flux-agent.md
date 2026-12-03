@@ -141,10 +141,20 @@ Le cas du tableau, en détail :
 
 **Conclusion.** Le GPU tourne à environ un quart de sa vitesse parce que le portable le **bride en puissance et en température**. Le code n'est pas en cause, et **les résultats (15 / 15) restent valables** : seules les durées sont faussées.
 
-**Ce qui reste à faire (côté machine, par l'auteur) :**
-- passer le profil d'énergie en performance : `powerprofilesctl set performance` (il est sur `balanced`) ;
-- vérifier la ventilation et la température du portable ;
-- si la limite reste à 35 W, installer `nvidia-powerd` (paquet du pilote NVIDIA) et l'activer.
+**Correction (vérification refaite à 21 h 11, à la demande de l'auteur).** Deux affirmations d'une première version de ce paragraphe étaient fausses ou non vérifiées :
+- « `nvidia-powerd` n'est pas installé » : **faux**. Le programme `/usr/bin/nvidia-powerd` est installé, avec le pilote 595.99.02 ; seul son service systemd manque, donc il ne démarre jamais tout seul. Et comme il ne démarrait sans doute pas non plus le matin (62 jetons/s), son absence **n'explique pas** la différence entre le matin et l'après-midi.
+- « vérifier la ventilation » : c'était une **supposition**. Aucune vitesse de ventilateur n'est lisible : le pilote `hp` n'expose que `pwm1_enable`. Et la bride « SW Thermal Slowdown » est active alors que le GPU est à **59 °C**, très loin de ses propres seuils (87 °C visés, 95 °C pour ralentir). La bride ne vient donc pas de la chaleur du GPU : elle est imposée par la **plateforme** (le micrologiciel HP, via ACPI).
+
+**Ce qui est établi :** depuis le redémarrage, la plateforme plafonne le GPU à 35 W (au lieu de 80 W) avec une bride thermique logicielle. **Sa cause n'est pas encore trouvée.**
+
+**Fait rapporté ensuite par l'auteur :** l'arrêt de 16 h 50 était un **arrêt par surchauffe** (« la machine a beaucoup chauffé »). Cela rend la piste thermique **probable** : le micrologiciel protège un boîtier trop chaud en bridant le GPU, même si le GPU lui-même reste sous ses seuils. Ce n'est pas encore une preuve. Il manque une mesure de la température du boîtier, qui n'est pas lisible ici. En conséquence, l'évaluation de l'étape 8 lit la température du GPU avant chaque cas, et fait une pause tant qu'elle reste au-dessus d'un seuil.
+
+**Expériences proposées pour la trouver** (réversibles ; mesure = vitesse d'écriture, 62 jetons/s attendus, et limite appliquée par `nvidia-smi -q -d POWER`) :
+1. `powerprofilesctl set performance` (actuellement `balanced`), puis remesurer ; retour par `powerprofilesctl set balanced` ;
+2. lancer `nvidia-powerd` à la main (sudo), puis voir si la limite remonte au-dessus de 35 W ;
+3. laisser refroidir le portable 15 minutes, puis remesurer (cela teste si la chaleur du boîtier déclenche la bride).
+
+Remarque : une lecture instantanée au repos a affiché 752 W, ce qui est impossible pour cette carte. Les lectures `power.draw` ponctuelles ne sont donc pas fiables ; il faut des moyennes sur plusieurs secondes.
 
 **Conséquence pour l'étape 8.** Les durées ne sont comparables que si la machine est dans le même état. Il faudra noter, avec chaque série de mesures, la fréquence, la puissance et la température du GPU, et refaire un essai de vitesse de référence (≈ 62 jetons/s attendus) avant de mesurer.
 

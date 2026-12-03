@@ -1087,3 +1087,60 @@ code {
   opacity: 0.35;
   outline: 1px dashed var(--accent);
 }
+
+/* --- Phase 22 : l'assistant (IA locale) --- */
+
+.section-assistant {
+  flex: 0 0 auto;
+  max-height: 45%;
+  overflow: auto;
+  border-bottom: 1px solid var(--bordure);
+  padding-bottom: 8px;
+}
+
+.assistant {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.assistant textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.assistant-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.assistant-attente {
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+.assistant-resultat {
+  background: var(--accent-doux);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 0.85rem;
+}
+
+.assistant-resultat p {
+  margin: 4px 0;
+}
+
+.assistant-avertissements {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--danger);
+}

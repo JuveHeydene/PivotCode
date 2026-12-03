@@ -32,6 +32,9 @@ import { Arbre } from './composants/Arbre';
 import { BarrePages } from './composants/BarrePages';
 import { Canevas } from './composants/Canevas';
 import { PanneauProprietes } from './composants/PanneauProprietes';
+import { PanneauAssistant } from './composants/PanneauAssistant';
+import { SERVICE_IA } from './outils-assistant';
+import type { Recuperer as RecupererIa } from './outils-assistant';
 import { Separateur } from './composants/Separateur';
 import { lireDisposition, ecrireDisposition } from './adaptateurs/disposition';
 import type { Disposition } from './adaptateurs/disposition';
@@ -55,6 +58,10 @@ type Props = {
   surveillerStockage?: (ecouteur: (plein: boolean) => void) => () => void;
   /** Phase 21 : le réseau, pour les requêtes de l'aperçu (le fetch du navigateur ; une doublure en test). */
   recuperer?: Recuperer;
+  /** Phase 22 : le réseau vers le service IA local (fetch ; une doublure en test). */
+  recupererIa?: RecupererIa;
+  /** Phase 22 : l'adresse du service IA (VITE_SERVICE_IA, sinon http://127.0.0.1:4300). */
+  serviceIa?: string;
 };
 
 /** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
@@ -70,6 +77,8 @@ export function Editeur({
   telechargerUnFichier = telechargerFichier,
   surveillerStockage,
   recuperer = (adresse, options) => fetch(adresse, options),
+  recupererIa = (adresse, options) => fetch(adresse, options),
+  serviceIa = (import.meta.env['VITE_SERVICE_IA'] as string | undefined) ?? SERVICE_IA,
 }: Props) {
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
@@ -502,6 +511,22 @@ export function Editeur({
 
       <aside className="colonne droite">
         <Separateur orientation="vertical" valeur={disposition.droite} min={260} max={760} sens={-1} libelle="Largeur du panneau des propriétés" onChanger={(droite) => changerDisposition({ droite })} />
+        <section className="section-assistant">
+          <h2>Assistant (IA locale)</h2>
+          <PanneauAssistant
+            document={document}
+            selectionId={selectionId}
+            libelleSelection={selection === undefined ? null : (index.get(selection.composant)?.libelle ?? selection.composant)}
+            catalogue={catalogue}
+            recuperer={recupererIa}
+            service={serviceIa}
+            onAppliquer={(nouveau, nouvelleSelection) => {
+              const resultat = executer({ type: 'remplacer-document', document: nouveau });
+              if (resultat.succes) setSelection(nouvelleSelection);
+              return resultat.succes;
+            }}
+          />
+        </section>
         <section className="section-proprietes">
           <h2>Propriétés</h2>
           {selection === undefined ? (

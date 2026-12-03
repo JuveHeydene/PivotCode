@@ -7,6 +7,8 @@ import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import { executerAgent } from './agent';
 import type { Recuperer } from './api';
 import type { Config } from './config';
+import { JOURNAL_MUET, entreeJournal } from './journal';
+import type { Journal } from './journal';
 import type { Modele } from './modele';
 
 /** Le corps de POST /agent. Le document est vérifié ensuite, par le NOYAU (pas par zod). */
@@ -19,11 +21,14 @@ const schemaDemande = z.object({
 export type OptionsApp = {
   /** Le réseau pour les API (injecté : les tests passent un faux). Défaut : fetch. */
   readonly recuperer?: Recuperer;
+  /** Où écrire une ligne par demande à /agent. Défaut : nulle part (les tests). */
+  readonly journal?: Journal;
 };
 
 export function creerApp(config: Config, modele: Modele, options: OptionsApp = {}): Hono {
   const app = new Hono();
   const catalogue = new Catalogue(composantsDeBase);
+  const journal = options.journal ?? JOURNAL_MUET;
 
   // L'éditeur (Vite, port 5173) tourne sur une autre origine que le service :
   // sans CORS, le navigateur bloquerait ses requêtes.
@@ -49,12 +54,17 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
     const lu = schemaDemande.safeParse(corps);
     if (!lu.success) return c.json({ succes: false, erreurs: lu.error.issues.map((i) => `${i.path.join('.') || 'demande'} : ${i.message}`) }, 400);
     if (lu.data.document === undefined) return c.json({ succes: false, erreurs: ['document : obligatoire'] }, 400);
+    const demande = lu.data;
+    const date = new Date();
     try {
-      const resultat = await executerAgent(lu.data, { modele, catalogue, ...(options.recuperer === undefined ? {} : { recuperer: options.recuperer }) });
+      const resultat = await executerAgent(demande, { modele, catalogue, ...(options.recuperer === undefined ? {} : { recuperer: options.recuperer }) });
+      await journal.ecrire(entreeJournal(demande, resultat, { modele: modele.nom, statut: 200, date }));
       return c.json(resultat);
     } catch (e) {
       // Ollama arrêté, modèle absent… : le service, lui, reste en vie.
-      return c.json({ succes: false, erreurs: [`Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`] }, 503);
+      const panne = `Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`;
+      await journal.ecrire(entreeJournal(demande, { panne }, { modele: modele.nom, statut: 503, date }));
+      return c.json({ succes: false, erreurs: [panne] }, 503);
     }
   });
 

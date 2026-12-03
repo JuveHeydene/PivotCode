@@ -14,6 +14,8 @@ export type Config = {
   readonly modele: string;
   /** Taille du contexte, en jetons. 32 768 tient sur 16 Go de VRAM avec un modèle de 8B. */
   readonly numCtx: number;
+  /** Dossier du journal (une ligne JSON par demande à /agent), ou null pour ne rien journaliser. */
+  readonly journal: string | null;
 };
 
 export function lireConfig(env: Readonly<Record<string, string | undefined>> = process.env): Config {
@@ -24,5 +26,6 @@ export function lireConfig(env: Readonly<Record<string, string | undefined>> = p
     ollama: env['OLLAMA_URL'] ?? 'http://127.0.0.1:11434',
     modele: env['MODELE'] ?? 'qwen3-vl:8b-instruct',
     numCtx: Number(env['NUM_CTX'] ?? 32768),
+    journal: env['JOURNAL'] === 'non' ? null : (env['JOURNAL'] ?? 'journal'),
   };
 }
