@@ -190,7 +190,7 @@ export class Catalogue {
       // Phase 8 : les noms cités par les règles d'imbrication et les références existent.
       const cites = [
         ...(definition.enfantsPermis ?? []),
-        ...(definition.parentsPermis ?? []),
+        ...(definition.parentsPermis ?? []), 
         ...definition.proprietes.flatMap((p) => (p.type === 'reference' ? [p.cible] : [])),
       ];
       for (const nom of cites) {

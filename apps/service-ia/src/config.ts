@@ -1,0 +1,28 @@
+// Les réglages du service, lus une seule fois au démarrage.
+// Rien de secret : le modèle est local (Ollama), il n'y a pas de clé d'API.
+
+export type Config = {
+  /** Port HTTP du service. */
+  readonly port: number;
+  /** Adresse d'écoute : 127.0.0.1 = seulement cet ordinateur. */
+  readonly hote: string;
+  /** Origines autorisées à appeler le service depuis un navigateur (CORS). */
+  readonly origines: readonly string[];
+  /** Adresse du serveur Ollama. */
+  readonly ollama: string;
+  /** Modèle utilisé par défaut (variante « instruct » : sans réflexion cachée, voir l'étape 2). */
+  readonly modele: string;
+  /** Taille du contexte, en jetons. 32 768 tient sur 16 Go de VRAM avec un modèle de 8B. */
+  readonly numCtx: number;
+};
+
+export function lireConfig(env: Readonly<Record<string, string | undefined>> = process.env): Config {
+  return {
+    port: Number(env['PORT'] ?? 4300),
+    hote: env['HOTE'] ?? '127.0.0.1',
+    origines: (env['ORIGINES'] ?? 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((o) => o.trim()),
+    ollama: env['OLLAMA_URL'] ?? 'http://127.0.0.1:11434',
+    modele: env['MODELE'] ?? 'qwen3-vl:8b-instruct',
+    numCtx: Number(env['NUM_CTX'] ?? 32768),
+  };
+}

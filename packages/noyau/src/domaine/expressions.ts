@@ -381,7 +381,7 @@ export type PartieTexte = { readonly texte: string } | { readonly expression: st
  * reste du texte ; « \{{ » s'affiche « {{ » (échappement, utilisé par la migration v3).
  * Les parties fixes voisines sont réunies.
  */
-export function decouperLiaisons(texte: string): PartieTexte[] {
+export function decouperLiaisons(texte: string): PartieTexte[] { 
   const parties: PartieTexte[] = [];
   const fixe = (t: string) => {
     if (t === '') return;

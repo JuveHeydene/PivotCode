@@ -2,3 +2,16 @@ node_modules
 dist
 *.tsbuildinfo
 .vite
+
+# Secrets / IDE / OS
+.env
+.env.*
+!.env.example
+coverage/
+.vscode/
+.idea/
+.DS_Store
+*.log
+
+# Documents PDF (articles, rapports, exports) : jamais dans le dépôt
+*.pdf

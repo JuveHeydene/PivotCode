@@ -3,7 +3,7 @@
 ## 1. Avant d'entrer dans la salle (10 minutes)
 
 ```bash
-cd ~/Lectures_\&_projects/Projets/platforme_no_and_low_code
+cd ~/Lectures_\&_projects/Projets/Software_Engineering/PivotCode
 pnpm test        # doit afficher 82 passed puis 31 passed
 pnpm dev         # puis ouvrir http://localhost:5173
 ```

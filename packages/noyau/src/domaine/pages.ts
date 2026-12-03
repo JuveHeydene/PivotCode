@@ -20,4 +20,4 @@ export function pageDuNoeud(document: DocumentPivot, id: NoeudId): NoeudId | und
     courant = courant.parentId === null ? undefined : trouverNoeud(document, courant.parentId);
   }
   return undefined;
-}
+} 

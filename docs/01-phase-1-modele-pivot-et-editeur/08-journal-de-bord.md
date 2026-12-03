@@ -56,7 +56,7 @@
 - **Décision** : **je n'ai fait aucun commit**. Commiter sous un nom inventé aurait faussé l'historique de **ton** projet.
 - **À faire par toi** (2 minutes) :
   ```bash
-  cd ~/Lectures_\&_projects/Projets/platforme_no_and_low_code
+  cd ~/Lectures_\&_projects/Projets/Software_Engineering/PivotCode
   git config user.name "Ton Nom"
   git config user.email "adriel.salong@gmail.com"
   git branch -m master main          # facultatif : la branche principale attendue s'appelle « main »
