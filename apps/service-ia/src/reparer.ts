@@ -6,7 +6,7 @@
 // « rouge », puis « noir »). Plutôt qu'un aller-retour de correction (≈ 4 s), on
 // traduit ici, sans aucun doute possible, et on SIGNALE chaque traduction.
 //
-// Six réparations, toutes VÉRIFIÉES (essais réels des étapes 3 et 4) :
+// Sept réparations, toutes VÉRIFIÉES (essais réels des étapes 3 et 4) :
 // - noms : une Variable ou une Requete nommée « prénom » ou « date naissance » → « prenom »,
 //   « dateNaissance », renommée PARTOUT où elle est citée (jamais dans un texte entre guillemets) ;
 // - couleurs : « noir » → #000000 ;
@@ -14,6 +14,7 @@
 //   vrai analyseur du noyau accepte le résultat (un « ; » dans un texte reste intact) ;
 // - « reponse » hors d'extraire : "{{ reponse[1][0].value }}" → "{{ population }}", SEULEMENT
 //   si une Requete a EXACTEMENT ce chemin dans extraire, et range sa valeur dans population ;
+// - Tableau relié à des données (donnees) sans « lignes » : lignes = "" ;
 // - propriétés inconnues : retirées d'un composant CONNU qui ne les a pas (x / y d'un enfant
 //   de Conteneur, « requis » sur une ListeDeroulante) : elles n'auraient aucun effet.
 //
@@ -62,7 +63,7 @@ export const COULEURS_NOMMEES: Readonly<Record<string, string>> = (() => {
 })();
 
 export type Reparation = {
-  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom';
+  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau';
   readonly chemin: string;
   readonly propriete: string;
   readonly avant: string;
@@ -252,6 +253,11 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
     if (!estObjet(noeud)) continue;
     const { composant, proprietes, enfants } = noeud as NoeudLibre;
     if (typeof composant === 'string' && estObjet(proprietes)) {
+      // Un Tableau relié à des données (donnees) n'a pas de lignes écrites à la main : "" (essai réel de l'étape 5).
+      if (composant === 'Tableau' && typeof proprietes['donnees'] === 'string' && proprietes['donnees'].trim() !== '' && proprietes['lignes'] === undefined) {
+        proprietes['lignes'] = '';
+        reparations.push({ sorte: 'tableau', chemin, propriete: 'Tableau.lignes', avant: '(absente)', apres: '' });
+      }
       const fournies = new Set(parent === null ? [] : catalogue.proprietesAttachees(parent).map((p) => p.nom));
       for (const [nom, valeur] of Object.entries(proprietes)) {
         // Une propriété que ce composant n'a pas (et que son parent ne lui donne pas) ne peut

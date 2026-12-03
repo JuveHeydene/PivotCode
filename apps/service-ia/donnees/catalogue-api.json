@@ -56,7 +56,7 @@
       "id": "taux-de-change",
       "nom": "Taux de change (Frankfurter, Banque centrale européenne)",
       "description": "Taux de change du jour depuis une monnaie de base (EUR, USD, GBP…). Le franc CFA (XAF, XOF) n'y est PAS : il vaut toujours 655,957 pour 1 euro.",
-      "motsCles": ["change", "taux", "monnaie", "devise", "euro", "dollar", "conversion", "argent"],
+      "motsCles": ["taux", "monnaie", "devise", "euro", "dollar", "conversion", "argent"],
       "adresse": "https://api.frankfurter.dev/v1/latest?base={base}",
       "parametres": [{ "nom": "base", "description": "code de la monnaie de base, en 3 lettres", "exemple": "EUR" }],
       "essai": { "parametres": { "base": "EUR" }, "extraire": "reponse.rates.USD", "type": "nombre" }

@@ -222,6 +222,15 @@ describe('reparer', () => {
     expect(reparations).toContainEqual({ sorte: 'inconnue', chemin: 'racine.enfants[0].enfants[1]', propriete: 'ListeDeroulante.requis', avant: 'true', apres: null });
   });
 
+  it('le cas réel de l’étape 5 : un Tableau relié à des données reçoit lignes = ""', () => {
+    const entree = docAvec({});
+    (entree.racine.enfants[0] as { enfants: unknown[] }).enfants.push({ composant: 'Tableau', proprietes: { entetes: 'name', donnees: 'liste', x: 24, y: 80 } });
+    (entree.racine.enfants as unknown[]).push({ composant: 'Variable', proprietes: { nom: 'liste', type: 'liste', valeur: '[]' } });
+    const { document, reparations } = reparer(entree, catalogue);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+    expect(reparations).toContainEqual({ sorte: 'tableau', chemin: 'racine.enfants[0].enfants[1]', propriete: 'Tableau.lignes', avant: '(absente)', apres: '' });
+  });
+
   it('un composant INCONNU n’est pas « réparé » : le noyau le refusera', () => {
     const entree = docAvec({});
     (entree.racine.enfants[0] as { enfants: unknown[] }).enfants.push({ composant: 'Calendrier', proprietes: { mois: 3 } });

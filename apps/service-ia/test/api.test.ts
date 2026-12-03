@@ -55,6 +55,12 @@ describe('chercherApi', () => {
   it('rien ne correspond → aucune API (le modèle le dira à l’utilisateur)', () => {
     expect(chercherApi('réserver un billet de train')).toEqual([]);
   });
+
+  it('les demandes de MISE EN PAGE ne proposent aucune API (faux positifs trouvés à l’étape 5)', () => {
+    for (const besoin of ['Mets ce texte en gras.', 'Ne change rien.', 'Change la couleur du bouton en rouge.', 'Ajoute une page grise avec un formulaire.']) {
+      expect(chercherApi(besoin), besoin).toEqual([]);
+    }
+  });
 });
 
 describe('construireAdresse', () => {

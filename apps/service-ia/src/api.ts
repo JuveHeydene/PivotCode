@@ -71,7 +71,7 @@ const proches = (a: string, b: string) => a === b || (a.length >= 5 && b.length 
 /**
  * Les API qui correspondent à un besoin, de la plus pertinente à la moins pertinente.
  * Un score SIMPLE et explicable : un mot-clé vaut 3 points, un mot du nom ou de la
- * description vaut 1. Le choix FINAL est fait par le modèle, parmi ces candidates (étape 5).
+ * description vaut 1 ; il faut au moins un mot-clé pour être candidate. Le choix FINAL est fait par le modèle, parmi ces candidates (étape 5).
  */
 export function chercherApi(besoin: string, catalogue: readonly Api[] = CATALOGUE_API, combien = 3): readonly Api[] {
   const mots = normaliser(besoin)
@@ -80,11 +80,14 @@ export function chercherApi(besoin: string, catalogue: readonly Api[] = CATALOGU
   const scores = catalogue.map((api) => {
     const cles = api.motsCles.flatMap((c) => normaliser(c).split(' '));
     const texte = normaliser(`${api.nom} ${api.description}`).split(' ');
-    const score = mots.reduce((s, m) => s + (cles.some((c) => proches(c, m)) ? 3 : 0) + (texte.some((t) => proches(t, m)) ? 1 : 0), 0);
-    return { api, score };
+    const parCles = mots.filter((m) => cles.some((c) => proches(c, m))).length;
+    const parTexte = mots.filter((m) => texte.some((t) => proches(t, m))).length;
+    return { api, score: 3 * parCles + parTexte, parCles };
   });
+  // Une API n'est CANDIDATE que si un de ses MOTS-CLÉS correspond : la description ne sert
+  // qu'à départager. Sinon « Mets ce texte en gras » proposait les articles (« titre et texte »).
   return scores
-    .filter((s) => s.score > 0)
+    .filter((s) => s.parCles > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, combien)
     .map((s) => s.api);
