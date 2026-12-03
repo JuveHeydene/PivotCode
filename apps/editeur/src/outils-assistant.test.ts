@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { versImbrique } from '@plateforme/format-imbrique';
+import { depuisImbrique, versImbrique } from '@plateforme/format-imbrique';
 import type { DocumentImbrique } from '@plateforme/format-imbrique';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
-import { cheminDuNoeud, demanderAssistant, masquerImages, noeudAuChemin, restaurerImages } from './outils-assistant';
+import { cheminDuNoeud, demanderAssistant, documentPourLeModele, masquerImages, noeudAuChemin, restaurerImages } from './outils-assistant';
 import { documentExemple } from './outils-editeur';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -22,6 +22,28 @@ describe('cheminDuNoeud / noeudAuChemin', () => {
 
   it('pour chaque nœud, aller-retour exact', () => {
     for (const id of Object.keys(doc.noeuds)) expect(noeudAuChemin(doc, cheminDuNoeud(doc, id) as string)).toBe(id);
+  });
+});
+
+describe('documentPourLeModele', () => {
+  it('sans identifiants, SAUF ceux des Pages (versPage y renvoie) : le document reste valide', () => {
+    const avecPages: DocumentPivot = {
+      versionMetamodele: 3,
+      racineId: 'app',
+      noeuds: {
+        app: { id: 'app', composant: 'Application', proprietes: { nom: 'A' }, parentId: null, enfants: ['p1', 'p2'] },
+        p1: { id: 'p1', composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/' }, parentId: 'app', enfants: ['b'] },
+        b: { id: 'b', composant: 'Bouton', proprietes: { libelle: 'Suite', versPage: 'p2' }, parentId: 'p1', enfants: [] },
+        p2: { id: 'p2', composant: 'Page', proprietes: { titre: 'Suite', chemin: '/suite' }, parentId: 'app', enfants: [] },
+      },
+    };
+    const envoye = documentPourLeModele(avecPages);
+    expect(envoye.racine.id).toBeUndefined();
+    expect(envoye.racine.enfants?.map((p) => p.id)).toEqual(['p1', 'p2']);
+    expect(envoye.racine.enfants?.[0]?.enfants?.[0]?.id).toBeUndefined();
+    expect(depuisImbrique(envoye, catalogue).succes).toBe(true);
+    // Avec ids: false partout (la première version), la référence versPage était cassée :
+    expect(depuisImbrique(versImbrique(avecPages, { ids: false }), catalogue).succes).toBe(false);
   });
 });
 
@@ -63,7 +85,7 @@ describe('demanderAssistant', () => {
   };
   const repondre = (corps: unknown, status = 200) => vi.fn(async () => new Response(JSON.stringify(corps), { status }));
 
-  it('envoie le document SANS identifiants et le chemin de la sélection', async () => {
+  it('envoie le document sans identifiants (pas de Page ici) et le chemin de la sélection', async () => {
     const recuperer = repondre({ succes: true, document: imbriqueRendu('Salut'), resume: 'ok', tours: 1, dureeMs: 1200, reparations: [{}], avertissements: [] });
     const r = await demanderAssistant('Change le texte', doc, 't1', catalogue, recuperer, 'http://ia');
     const [adresse, options] = recuperer.mock.calls[0] as unknown as [string, RequestInit];

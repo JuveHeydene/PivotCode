@@ -11,7 +11,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "recette": "vite build && node recette/recette.mjs",
-    "recette:export": "vite build && node recette/export.mjs"
+    "recette:export": "vite build && node recette/export.mjs",
+    "recette:assistant": "vite build && node recette/assistant.mjs"
   },
   "dependencies": {
     "@plateforme/format-imbrique": "workspace:*",

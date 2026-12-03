@@ -10,7 +10,7 @@
 //
 // Le service est SANS ÉTAT (D195) : tout arrive dans la demande, tout repart dans la réponse.
 import { depuisImbrique } from '@plateforme/format-imbrique';
-import type { DocumentImbrique } from '@plateforme/format-imbrique';
+import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
 import { analyserExpression, evaluer } from '@plateforme/noyau';
 import type { Catalogue, ErreurModele } from '@plateforme/noyau';
 import type { Message } from 'ollama';
@@ -70,24 +70,37 @@ export type Dependances = {
   readonly catalogue: Catalogue;
   readonly recuperer?: Recuperer;
   readonly apis?: readonly Api[];
+  /** Le manuel envoyé au modèle. Défaut : MANUEL (l'évaluation le compare sans exemples). */
+  readonly manuel?: string;
+  /** Les réparations déterministes (étape 3). Défaut : oui (l'évaluation mesure ce qu'elles apportent). */
+  readonly reparations?: boolean;
 };
 
 // --- 1 et 2 : l'API ---------------------------------------------------------------------
 
 const PROMPT_CHOIX = `Tu aides un éditeur d'applications. On te donne une instruction et une liste d'API publiques.
 Choisis l'API qui fournit les DONNÉES dont l'instruction a besoin, avec ses paramètres. Si l'instruction n'a besoin d'aucune donnée venant d'Internet (mise en page, formulaire, couleurs, textes fixes…), choisis "aucune".
-Si l'API demande latitude et longitude, ne les invente pas : donne le nom de la ville dans "ville".
+Si l'API a besoin d'un lieu, donne le nom de la ville dans "ville" (sinon "ville": ""). Ne donne JAMAIS de latitude ni de longitude.
 Réponds uniquement en JSON.`;
-
-const decrireApi = (a: Api) =>
-  `- ${a.id} : ${a.description} Paramètres : ${a.parametres.length === 0 ? 'aucun' : a.parametres.map((p) => `${p.nom} (${p.description}, ex. ${p.exemple})`).join(', ')}.`;
 
 /** Les paramètres qu'on demande au modèle : latitude/longitude sont remplacées par « ville ». */
 const aDesCoordonnees = (a: Api) => a.parametres.some((p) => p.nom === 'latitude') && a.parametres.some((p) => p.nom === 'longitude');
 
-type ApiPrete = { readonly api: Api; readonly adresse: string; readonly forme: string; readonly cors: boolean; readonly json: unknown };
+/**
+ * Une API telle que le modèle la voit. Pour une API à coordonnées, on ne montre PAS latitude et
+ * longitude : les montrer invitait le modèle à les donner lui-même, sans « ville », et le
+ * géocodage n'avait plus rien à chercher (évaluation, cas 24).
+ */
+export const decrireApi = (a: Api): string => {
+  const parametres = aDesCoordonnees(a)
+    ? [...a.parametres.filter((p) => p.nom !== 'latitude' && p.nom !== 'longitude').map((p) => `${p.nom} (${p.description}, ex. ${p.exemple})`), 'ville : dans le champ "ville" (ex. Douala)']
+    : a.parametres.map((p) => `${p.nom} (${p.description}, ex. ${p.exemple})`);
+  return `- ${a.id} : ${a.description} Paramètres : ${parametres.length === 0 ? 'aucun' : parametres.join(', ')}.`;
+};
 
-async function preparerApi(demande: Demande, deps: Dependances, etapes: Etape[]): Promise<{ prete: ApiPrete | null; note: string }> {
+export type ApiPrete = { readonly api: Api; readonly adresse: string; readonly forme: string; readonly cors: boolean; readonly json: unknown };
+
+export async function preparerApi(demande: Demande, deps: Dependances, etapes: Etape[]): Promise<{ prete: ApiPrete | null; note: string }> {
   const candidates = chercherApi(demande.instruction, deps.apis ?? CATALOGUE_API);
   if (candidates.length === 0) return { prete: null, note: '' };
 
@@ -98,7 +111,7 @@ async function preparerApi(demande: Demande, deps: Dependances, etapes: Etape[])
       ville: { type: 'string' },
       parametres: { type: 'object', additionalProperties: { type: 'string' } },
     },
-    required: ['api', 'parametres'],
+    required: ['api', 'ville', 'parametres'],
   };
   const { texte, mesures } = await deps.modele.discuter({
     messages: [
@@ -151,10 +164,23 @@ async function preparerApi(demande: Demande, deps: Dependances, etapes: Etape[])
 
 // --- 3 à 6 : le document --------------------------------------------------------------
 
+/**
+ * La sélection, avec ce qu'elle CONTIENT : un chemin seul (« racine.enfants[0].enfants[1] ») ne
+ * suffisait pas, le modèle ajoutait parfois un nouveau nœud au lieu de modifier celui-ci
+ * (évaluation, cas 21).
+ */
+export function decrireSelection(document: DocumentImbrique, selection: string | null): string {
+  if (selection === null) return 'Composant sélectionné : aucun.';
+  let noeud: NoeudImbrique | undefined = /^racine(\.enfants\[\d+\])*$/.test(selection) ? document.racine : undefined;
+  for (const m of selection.matchAll(/\[(\d+)\]/g)) noeud = noeud?.enfants?.[Number(m[1])];
+  if (noeud === undefined) return `Composant sélectionné : ${selection}.`;
+  return `Composant sélectionné : ${selection}, le ${noeud.composant} ${JSON.stringify(noeud.proprietes)}. L'instruction parle de CE nœud (« ce texte », « ce bouton ») : MODIFIE-LE à sa place, ne crée pas un autre nœud pour le remplacer.`;
+}
+
 export function messageUtilisateur(demande: Demande, document: DocumentImbrique, api: ApiPrete | null, note: string): string {
   return [
     `Instruction : « ${demande.instruction} »`,
-    `Composant sélectionné : ${demande.selection ?? 'aucun'}`,
+    decrireSelection(document, demande.selection ?? null),
     ...(api === null
       ? []
       : [
@@ -286,7 +312,7 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
 
   // 3 à 6.
   const messages: Message[] = [
-    { role: 'system', content: MANUEL },
+    { role: 'system', content: deps.manuel ?? MANUEL },
     { role: 'user', content: messageUtilisateur(demande, document, prete, note) },
   ];
   let dernieres: string[] = [];
@@ -299,7 +325,7 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
     } catch {
       reponse = null;
     }
-    const { document: repare, reparations } = reparer(reponse?.document, deps.catalogue);
+    const { document: repare, reparations } = deps.reparations === false ? { document: reponse?.document, reparations: [] } : reparer(reponse?.document, deps.catalogue);
     const verdict = reponse === null || reponse.document === undefined ? { succes: false as const, erreurs: pasUnDocument(texte) } : depuisImbrique(repare, deps.catalogue);
     // Valide pour le noyau ? Alors, s'il y a une API, on vérifie aussi avec ses VRAIES données.
     const donnees = verdict.succes && prete !== null ? verifierAvecDonnees(repare, prete) : [];

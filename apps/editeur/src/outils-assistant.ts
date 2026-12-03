@@ -10,7 +10,7 @@ export const SERVICE_IA = 'http://127.0.0.1:4300';
 
 /**
  * Le chemin LISIBLE d'un nœud dans le format imbriqué : « racine.enfants[0].enfants[2] ».
- * C'est ce que le modèle comprend (il ne voit pas d'identifiants, voir `versImbrique(…, { ids: false })`).
+ * C'est ce que le modèle comprend (il ne voit pas d'identifiants, voir `documentPourLeModele`).
  */
 export function cheminDuNoeud(document: DocumentPivot, id: NoeudId): string | null {
   const morceaux: string[] = [];
@@ -34,6 +34,24 @@ export function noeudAuChemin(document: DocumentPivot, chemin: string): NoeudId 
     noeud = enfant === undefined ? undefined : document.noeuds[enfant];
   }
   return noeud?.id ?? null;
+}
+
+/**
+ * Le document tel qu'il part au modèle : SANS identifiants (le manuel n'en montre pas, et des UUID
+ * coûtent des jetons), SAUF ceux des Pages. Un Bouton ou un Lien y renvoie par `versPage` :
+ * sans l'id de sa Page, le document envoyé serait invalide et le service le refuserait.
+ */
+export function documentPourLeModele(document: DocumentPivot): DocumentImbrique {
+  const garder = (noeud: NoeudImbrique): NoeudImbrique => {
+    const { id, ...reste } = noeud;
+    return {
+      ...(reste.composant === 'Page' && id !== undefined ? { id } : {}),
+      ...reste,
+      ...(noeud.enfants === undefined ? {} : { enfants: noeud.enfants.map(garder) }),
+    };
+  };
+  const complet = versImbrique(document);
+  return { ...complet, racine: garder(complet.racine) };
 }
 
 /** Une image intégrée remplacée par ce jeton court : le modèle le recopie, on remet l'image au retour. */
@@ -105,7 +123,7 @@ export async function demanderAssistant(
   signal?: AbortSignal,
 ): Promise<ReponseAssistant> {
   const selection = selectionId === null ? null : cheminDuNoeud(document, selectionId);
-  const { document: envoye, images } = masquerImages(versImbrique(document, { ids: false }));
+  const { document: envoye, images } = masquerImages(documentPourLeModele(document));
   let reponse: Response;
   try {
     reponse = await recuperer(`${service}/agent`, {

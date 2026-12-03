@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
-import { executerAgent, messageCorrection, verifierAvecDonnees } from '../src/agent';
+import { decrireApi, decrireSelection, executerAgent, messageCorrection, verifierAvecDonnees } from '../src/agent';
+import { CATALOGUE_API } from '../src/api';
 import type { Recuperer } from '../src/api';
 import { creerApp } from '../src/app';
 import { lireConfig } from '../src/config';
@@ -236,5 +237,23 @@ describe('POST /agent', () => {
     const r = await poster(appAvec({ chatEnPanne: true }), { instruction: 'Ne change rien.', document: depart });
     expect(r.status).toBe(503);
     expect(await r.json()).toMatchObject({ succes: false, erreurs: [expect.stringContaining('fetch failed')] });
+  });
+});
+
+describe('ce que le modèle voit (corrections de l’évaluation)', () => {
+  it('la sélection dit ce que contient le nœud, et qu’il faut le modifier à sa place (cas 21)', () => {
+    expect(decrireSelection(depart, null)).toBe('Composant sélectionné : aucun.');
+    const m = decrireSelection(depart, 'racine.enfants[0].enfants[0]');
+    expect(m).toContain('le Texte {"contenu":"Population","x":24,"y":24}');
+    expect(m).toContain('MODIFIE-LE à sa place');
+    expect(decrireSelection(depart, 'racine.enfants[7]')).toBe('Composant sélectionné : racine.enfants[7].');
+  });
+
+  it('une API à coordonnées ne montre pas latitude/longitude, mais « ville » (cas 24)', () => {
+    const meteo = CATALOGUE_API.find((a) => a.id === 'previsions-meteo')!;
+    expect(decrireApi(meteo)).not.toMatch(/latitude|longitude/);
+    expect(decrireApi(meteo)).toContain('ville');
+    const change = CATALOGUE_API.find((a) => a.id === 'taux-de-change')!;
+    expect(decrireApi(change)).toContain('base (');
   });
 });

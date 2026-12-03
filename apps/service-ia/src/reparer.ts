@@ -63,7 +63,7 @@ export const COULEURS_NOMMEES: Readonly<Record<string, string>> = (() => {
 })();
 
 export type Reparation = {
-  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau';
+  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page';
   readonly chemin: string;
   readonly propriete: string;
   readonly avant: string;
@@ -238,10 +238,57 @@ function cheminsDesRequetes(racine: unknown): Map<string, string> {
  * Parcourt le document imbriqué (sans le supposer valide) et traduit les couleurs des
  * propriétés de type couleur. Rend une COPIE : l'entrée n'est jamais modifiée.
  */
+/** Un identifiant de page lisible et unique, tiré de son chemin (« /a-propos » → « page-a-propos »). */
+function idDePage(chemin: unknown, rang: number, pris: Set<string>): string {
+  const morceau = typeof chemin === 'string' ? chemin.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : '';
+  const base = `page-${morceau === '' ? rang + 1 : morceau}`;
+  let id = base;
+  for (let n = 2; pris.has(id); n++) id = `${base}-${n}`;
+  pris.add(id);
+  return id;
+}
+
+/**
+ * versPage attend l'IDENTIFIANT d'une Page ; le modèle écrit souvent son CHEMIN (« /produits »)
+ * ou son titre (évaluation, cas 16). Si une Page correspond, elle reçoit un id (au besoin) et
+ * versPage le reprend ; sinon, la navigation est retirée (versPage = "") : un bouton qui ne mène
+ * nulle part vaut mieux qu'un document refusé.
+ */
+function reparerVersPage(racine: unknown, reparations: Reparation[]): void {
+  const pages: Record<string, unknown>[] = [];
+  const liens: { proprietes: Record<string, unknown>; composant: string; chemin: string }[] = [];
+  const pris = new Set<string>();
+  const pile: { noeud: unknown; chemin: string }[] = [{ noeud: racine, chemin: 'racine' }];
+  while (pile.length > 0) {
+    const { noeud, chemin } = pile.pop() as (typeof pile)[number];
+    if (!estObjet(noeud)) continue;
+    if (typeof noeud['id'] === 'string') pris.add(noeud['id']);
+    const proprietes = noeud['proprietes'];
+    if (noeud['composant'] === 'Page') pages.push(noeud);
+    if (estObjet(proprietes) && typeof proprietes['versPage'] === 'string' && proprietes['versPage'] !== '') liens.push({ proprietes, composant: String(noeud['composant']), chemin });
+    // Empilés à l'envers : on les dépile dans l'ORDRE du document (les pages sont numérotées ainsi).
+    if (Array.isArray(noeud['enfants'])) for (let i = noeud['enfants'].length - 1; i >= 0; i--) pile.push({ noeud: noeud['enfants'][i], chemin: `${chemin}.enfants[${i}]` });
+  }
+  const simplifier = (x: unknown) => (typeof x === 'string' ? x.trim().toLowerCase().replace(/^\/+|\/+$/g, '') : null);
+  for (const { proprietes, composant, chemin } of liens) {
+    const cible = proprietes['versPage'] as string;
+    if (pages.some((p) => p['id'] === cible)) continue;
+    const page = pages.find((p) => {
+      const pr = estObjet(p['proprietes']) ? p['proprietes'] : {};
+      return simplifier(pr['chemin']) === simplifier(cible) || simplifier(pr['titre']) === simplifier(cible);
+    });
+    if (page !== undefined && typeof page['id'] !== 'string') page['id'] = idDePage(estObjet(page['proprietes']) ? page['proprietes']['chemin'] : null, pages.indexOf(page), pris);
+    const apres = page === undefined ? '' : (page['id'] as string);
+    proprietes['versPage'] = apres;
+    reparations.push({ sorte: 'page', chemin, propriete: `${composant}.versPage`, avant: cible, apres });
+  }
+}
+
 export function reparer(document: unknown, catalogue: Catalogue): { document: unknown; reparations: Reparation[] } {
   const reparations: Reparation[] = [];
   if (!estObjet(document)) return { document, reparations };
   const copie = structuredClone(document) as Record<string, unknown>;
+  reparerVersPage(copie['racine'], reparations);
   // Les noms de propriétés qu'un parent peut donner à ses enfants (x, y…).
   // D'abord les noms (les autres réparations voient alors les noms corrigés).
   const noms = nomsARenommer(copie['racine']);

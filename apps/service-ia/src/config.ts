@@ -6,7 +6,7 @@ export type Config = {
   readonly port: number;
   /** Adresse d'écoute : 127.0.0.1 = seulement cet ordinateur. */
   readonly hote: string;
-  /** Origines autorisées à appeler le service depuis un navigateur (CORS). */
+  /** Origines autorisées à appeler le service depuis un navigateur (CORS) : l'éditeur en `vite dev` (5173) et en `vite preview` (4173). */
   readonly origines: readonly string[];
   /** Adresse du serveur Ollama. */
   readonly ollama: string;
@@ -22,7 +22,7 @@ export function lireConfig(env: Readonly<Record<string, string | undefined>> = p
   return {
     port: Number(env['PORT'] ?? 4300),
     hote: env['HOTE'] ?? '127.0.0.1',
-    origines: (env['ORIGINES'] ?? 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((o) => o.trim()),
+    origines: (env['ORIGINES'] ?? 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173').split(',').map((o) => o.trim()),
     ollama: env['OLLAMA_URL'] ?? 'http://127.0.0.1:11434',
     modele: env['MODELE'] ?? 'qwen3-vl:8b-instruct',
     numCtx: Number(env['NUM_CTX'] ?? 32768),

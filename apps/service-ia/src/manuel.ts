@@ -134,7 +134,7 @@ export function genererCatalogue(composants: readonly DefinitionComposant[] = co
 export const REGLES_REPONSE = `1. Réponds UNIQUEMENT par un objet JSON : {"resume": "…", "document": {…}}.
 2. "document" est le document COMPLET, au format {"format": "pivot-imbrique", "versionMetamodele": 3, "racine": {…}}. Un nœud = {"composant", "proprietes", "enfants"}.
 3. Tout ce que l'instruction ne demande pas de changer reste IDENTIQUE : composants, propriétés, textes, ordre des enfants.
-4. Si un nœud a un "id", recopie-le tel quel. Un nœud que tu ajoutes n'a pas d'"id".
+4. Si un nœud a un "id", recopie-le tel quel. Un nœud que tu ajoutes n'a pas d'"id", SAUF une Page vers laquelle un bouton ou un lien mène : donne-lui un "id" court ("page-contact") et écris CET id dans "versPage" (jamais le chemin "/contact").
 5. N'utilise que les composants, propriétés et choix du catalogue, écrits exactement (accents compris).
 6. Les nombres sont des nombres JSON (24), les booléens true ou false. Mais la "valeur" (de départ) d'une Variable est toujours un TEXTE, selon son type : texte "" (vide, sauf si une valeur est demandée), nombre "0", booléen "faux", liste "[]".
 7. Mise en page : un enfant direct d'une Page reçoit "x" et "y" (en px), sans chevaucher les autres (compte environ 40 px de haut pour un texte, 70 px pour un champ avec son libellé). Pour EMPILER plusieurs éléments (un formulaire, une liste), mets-les dans un Conteneur "direction": "colonne" : il les place lui-même, ses enfants n'ont ni x ni y.

@@ -243,3 +243,34 @@ describe('reparer', () => {
     }
   });
 });
+
+describe('reparer : versPage (évaluation, cas 16)', () => {
+  const catalogueVP = new Catalogue(composantsDeBase);
+  const page = (titre: string, chemin: string, enfants: unknown[] = [], id?: string) => ({ ...(id === undefined ? {} : { id }), composant: 'Page', proprietes: { titre, chemin }, enfants });
+  const bouton = (versPage: string) => ({ composant: 'Bouton', proprietes: { libelle: 'Aller', versPage } });
+  const docVP = (pages: unknown[]) => ({ format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: pages } });
+
+  it('un CHEMIN ou un TITRE de page devient l’id de cette page (créé au besoin), et le document est valide', () => {
+    const { document, reparations } = reparer(docVP([page('Accueil', '/', [bouton('/produits'), bouton('Accueil')]), page('Produits', '/produits')]), catalogueVP);
+    const d = document as { racine: { enfants: { id?: string; proprietes: Record<string, unknown>; enfants: { proprietes: Record<string, unknown> }[] }[] } };
+    expect(d.racine.enfants[1]?.id).toBe('page-produits');
+    expect(d.racine.enfants[0]?.id).toBe('page-1');
+    expect(d.racine.enfants[0]?.enfants.map((b) => b.proprietes['versPage'])).toEqual(['page-produits', 'page-1']);
+    expect(reparations.filter((r) => r.sorte === 'page').map((r) => [r.avant, r.apres])).toEqual([
+      ['/produits', 'page-produits'],
+      ['Accueil', 'page-1'],
+    ]);
+    expect(depuisImbrique(document, catalogueVP).succes).toBe(true);
+  });
+
+  it('aucune page ne correspond : la navigation est retirée (""), signalée', () => {
+    const { document, reparations } = reparer(docVP([page('Accueil', '/', [bouton('/contact')])]), catalogueVP);
+    expect(reparations).toEqual([{ sorte: 'page', chemin: 'racine.enfants[0].enfants[0]', propriete: 'Bouton.versPage', avant: '/contact', apres: '' }]);
+    expect(depuisImbrique(document, catalogueVP).succes).toBe(true);
+  });
+
+  it('un id de page existant n’est pas touché', () => {
+    const { reparations } = reparer(docVP([page('Accueil', '/', [bouton('p2')]), page('Deux', '/deux', [], 'p2')]), catalogueVP);
+    expect(reparations.filter((r) => r.sorte === 'page')).toEqual([]);
+  });
+});

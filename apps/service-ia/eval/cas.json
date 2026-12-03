@@ -1,0 +1,212 @@
+{
+  "departs": {
+    "vide": {
+      "format": "pivot-imbrique",
+      "versionMetamodele": 3,
+      "racine": { "composant": "Application", "proprietes": { "nom": "Mon application" }, "enfants": [{ "composant": "Page", "proprietes": { "titre": "Accueil", "chemin": "/" }, "enfants": [] }] }
+    },
+    "vitrine": {
+      "format": "pivot-imbrique",
+      "versionMetamodele": 3,
+      "racine": {
+        "composant": "Application",
+        "proprietes": { "nom": "Vitrine" },
+        "enfants": [
+          {
+            "composant": "Page",
+            "proprietes": { "titre": "Accueil", "chemin": "/" },
+            "enfants": [
+              { "composant": "Titre", "proprietes": { "contenu": "Bienvenue au Cameroun", "niveau": "1", "x": 24, "y": 24 } },
+              { "composant": "Texte", "proprietes": { "contenu": "Météo", "x": 24, "y": 96 } },
+              { "composant": "Texte", "proprietes": { "contenu": "Population", "x": 24, "y": 140 } }
+            ]
+          }
+        ]
+      }
+    },
+    "formulaire": {
+      "format": "pivot-imbrique",
+      "versionMetamodele": 3,
+      "racine": {
+        "composant": "Application",
+        "proprietes": { "nom": "Inscription" },
+        "enfants": [
+          {
+            "composant": "Page",
+            "proprietes": { "titre": "Inscription", "chemin": "/" },
+            "enfants": [
+              { "composant": "Titre", "proprietes": { "contenu": "Inscription", "niveau": "1", "x": 24, "y": 24 } },
+              { "composant": "ChampTexte", "proprietes": { "libelle": "Nom", "x": 24, "y": 96 } },
+              { "composant": "Bouton", "proprietes": { "libelle": "Envoyer", "x": 24, "y": 170 } }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "cas": [
+    {
+      "id": 1, "niveau": "facile", "depart": "vitrine", "selection": "racine.enfants[0].enfants[0]",
+      "instruction": "Mets ce titre en rouge et centré.",
+      "verifications": [{ "noeud": "racine.enfants[0].enfants[0]", "proprietes": { "couleur": "couleur:rouge", "alignementTexte": "centre" } }, { "api": null }]
+    },
+    {
+      "id": 2, "niveau": "facile", "depart": "vitrine", "selection": "racine.enfants[0].enfants[1]",
+      "instruction": "Écris ce texte en grand et en gras.",
+      "verifications": [
+        { "noeud": "racine.enfants[0].enfants[1]", "proprietes": { "gras": "true", "contenu": "Météo" } },
+        { "unParmi": [{ "noeud": "racine.enfants[0].enfants[1]", "proprietes": { "taille": "grand" } }, { "noeud": "racine.enfants[0].enfants[1]", "proprietes": { "tailleTexte": "~^([2-9]\\d|\\d{3})$" } }] }
+      ]
+    },
+    {
+      "id": 3, "niveau": "facile", "depart": "vitrine", "selection": "racine.enfants[0].enfants[0]",
+      "instruction": "Change ce titre en « Découvrez Douala ».",
+      "verifications": [{ "noeud": "racine.enfants[0].enfants[0]", "proprietes": { "contenu": "~^Découvrez Douala$" } }, { "composant": "Texte", "auMoins": 2 }]
+    },
+    {
+      "id": 4, "niveau": "facile", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un bouton « Commencer ».",
+      "verifications": [{ "composant": "Bouton", "proprietes": { "libelle": "~commencer" }, "dans": "Page" }, { "api": null }]
+    },
+    {
+      "id": 5, "niveau": "facile", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un titre « Mes notes » de niveau 2.",
+      "verifications": [{ "composant": "Titre", "proprietes": { "contenu": "~mes notes", "niveau": "2" } }]
+    },
+    {
+      "id": 6, "niveau": "facile", "depart": "formulaire", "selection": "racine.enfants[0].enfants[2]",
+      "instruction": "Mets ce bouton en vert.",
+      "verifications": [{ "noeud": "racine.enfants[0].enfants[2]", "proprietes": { "couleur": "couleur:vert", "libelle": "Envoyer" } }]
+    },
+    {
+      "id": 7, "niveau": "facile", "depart": "vide", "selection": null,
+      "instruction": "Ajoute une image d'un paysage, avec une description.",
+      "verifications": [{ "composant": "Image", "proprietes": { "source": "~^(https?://|data:)", "description": "~\\S" } }]
+    },
+    {
+      "id": 8, "niveau": "facile", "depart": "formulaire", "selection": "racine.enfants[0].enfants[1]",
+      "instruction": "Rends ce champ obligatoire.",
+      "verifications": [{ "noeud": "racine.enfants[0].enfants[1]", "proprietes": { "requis": "true", "libelle": "Nom" } }]
+    },
+    {
+      "id": 9, "niveau": "facile", "depart": "vide", "selection": null,
+      "instruction": "Mets le fond de la page en gris clair.",
+      "verifications": [{ "noeud": "racine.enfants[0]", "proprietes": { "fond": "couleur:gris" } }]
+    },
+    {
+      "id": 10, "niveau": "facile", "depart": "formulaire", "selection": "racine.enfants[0].enfants[0]",
+      "instruction": "Supprime ce titre.",
+      "verifications": [{ "composant": "Titre", "auPlus": 0 }, { "composant": "Bouton", "proprietes": { "libelle": "Envoyer" } }, { "composant": "ChampTexte" }]
+    },
+    {
+      "id": 11, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Crée un formulaire de contact avec nom, courriel et message, et un bouton Envoyer.",
+      "verifications": [
+        { "composant": "ChampTexte|ZoneTexte", "auMoins": 3 },
+        { "composant": "ChampTexte", "proprietes": { "genre": "email" } },
+        { "composant": "Bouton", "proprietes": { "libelle": "~envoyer" } },
+        { "api": null }
+      ]
+    },
+    {
+      "id": 12, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute une case à cocher « J'accepte les conditions » et un bouton S'inscrire.",
+      "verifications": [{ "composant": "CaseACocher", "proprietes": { "libelle": "~conditions" } }, { "composant": "Bouton", "proprietes": { "libelle": "~inscri" } }]
+    },
+    {
+      "id": 13, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute une liste déroulante pour choisir un pays parmi Cameroun, Gabon et Tchad.",
+      "verifications": [{ "composant": "ListeDeroulante", "proprietes": { "options": "~cameroun[\\s\\S]*gabon[\\s\\S]*tchad" } }]
+    },
+    {
+      "id": 14, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un tableau de trois fruits avec leur prix.",
+      "verifications": [
+        { "unParmi": [
+          { "composant": "Tableau", "proprietes": { "entetes": "~prix", "lignes": "~[^\\n]+\\n[^\\n]+\\n[^\\n]+" } },
+          { "composant": "Tableau", "proprietes": { "entetes": "~prix", "donnees": "~\\S" } }
+        ] }
+      ]
+    },
+    {
+      "id": 15, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute une carte « Profil » contenant un texte avec un nom et un bouton Modifier.",
+      "verifications": [{ "composant": "Carte", "proprietes": { "titre": "~profil" } }, { "composant": "Bouton", "proprietes": { "libelle": "~modifier" }, "dans": "Carte" }, { "composant": "Texte", "dans": "Carte" }]
+    },
+    {
+      "id": 16, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute trois boutons alignés sur une ligne : Accueil, Produits, Contact.",
+      "verifications": [{ "composant": "Conteneur", "proprietes": { "direction": "ligne" } }, { "composant": "Bouton", "auMoins": 3, "dans": "Conteneur" }, { "composant": "Bouton", "proprietes": { "libelle": "~produits" } }]
+    },
+    {
+      "id": 17, "niveau": "moyen", "depart": "vitrine", "selection": null,
+      "instruction": "Ajoute une deuxième page « À propos » avec un titre.",
+      "verifications": [{ "composant": "Page", "auMoins": 2 }, { "composant": "Page", "proprietes": { "titre": "~propos" } }, { "composant": "Titre", "dans": "Page", "auMoins": 2 }, { "composant": "Texte", "auMoins": 2 }]
+    },
+    {
+      "id": 18, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un compteur : un texte qui affiche un nombre et un bouton +1 qui l'augmente.",
+      "verifications": [{ "composant": "Variable", "proprietes": { "type": "nombre" } }, { "composant": "Bouton", "proprietes": { "actions": "~d[ée]finir" } }, { "composant": "Texte", "proprietes": { "contenu": "~\\{\\{" } }, { "api": null }]
+    },
+    {
+      "id": 19, "niveau": "moyen", "depart": "formulaire", "selection": "racine.enfants[0].enfants[2]",
+      "instruction": "Quand on clique sur ce bouton, affiche une notification « Merci ! ».",
+      "verifications": [{ "noeud": "racine.enfants[0].enfants[2]", "proprietes": { "actions": "~notifier[\\s\\S]*merci", "libelle": "Envoyer" } }]
+    },
+    {
+      "id": 20, "niveau": "moyen", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un champ pour le prénom et un texte qui dit Bonjour suivi du prénom tapé.",
+      "verifications": [{ "composant": "Variable" }, { "composant": "ChampTexte", "proprietes": { "lieA": "~\\S" } }, { "composant": "Texte", "proprietes": { "contenu": "~bonjour[\\s\\S]*\\{\\{" } }]
+    },
+    {
+      "id": 21, "niveau": "difficile", "depart": "vitrine", "selection": "racine.enfants[0].enfants[1]",
+      "instruction": "Affiche la température actuelle de Yaoundé dans ce texte.",
+      "verifications": [{ "api": "meteo-actuelle" }, { "requeteVers": "open-meteo" }, { "noeud": "racine.enfants[0].enfants[1]", "proprietes": { "contenu": "~\\{\\{" } }, { "composant": "Page", "proprietes": { "auChargement": "~appeler" } }]
+    },
+    {
+      "id": 22, "niveau": "difficile", "depart": "vitrine", "selection": "racine.enfants[0].enfants[2]",
+      "instruction": "Affiche la population du Cameroun dans ce texte.",
+      "verifications": [{ "api": "population-pays" }, { "requeteVers": "worldbank" }, { "noeud": "racine.enfants[0].enfants[2]", "proprietes": { "contenu": "~\\{\\{" } }]
+    },
+    {
+      "id": 23, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un tableau des utilisateurs avec leur nom et leur courriel.",
+      "verifications": [{ "api": "utilisateurs-fictifs" }, { "requeteVers": "jsonplaceholder" }, { "composant": "Tableau", "proprietes": { "donnees": "~\\S" } }]
+    },
+    {
+      "id": 24, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Affiche les prévisions météo de Douala pour les prochains jours.",
+      "verifications": [{ "api": "previsions-meteo" }, { "requeteVers": "open-meteo" }, { "composant": "*", "proprietes": { "contenu": "~\\{\\{" } }]
+    },
+    {
+      "id": 25, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Affiche le taux de change de l'euro en dollar américain.",
+      "verifications": [{ "api": "taux-de-change" }, { "requeteVers": "frankfurter" }, { "composant": "*", "proprietes": { "contenu": "~\\{\\{" } }]
+    },
+    {
+      "id": 26, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Ajoute un bouton « Charger » qui charge la liste des articles et les affiche dans une liste.",
+      "verifications": [{ "api": "articles-fictifs" }, { "composant": "Bouton", "proprietes": { "actions": "~appeler" } }, { "composant": "*", "proprietes": { "repeterPour": "~\\S" } }]
+    },
+    {
+      "id": 27, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Affiche la liste des tâches à faire dans un tableau.",
+      "verifications": [{ "api": "taches-fictives" }, { "requeteVers": "todos" }, { "composant": "Tableau", "proprietes": { "donnees": "~\\S" } }]
+    },
+    {
+      "id": 28, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Affiche l'humidité et la vitesse du vent actuelles à Garoua.",
+      "verifications": [{ "api": "meteo-actuelle" }, { "requeteVers": "open-meteo" }, { "composant": "*", "proprietes": { "contenu": "~\\{\\{[\\s\\S]*humid|humid[\\s\\S]*\\{\\{" } }]
+    },
+    {
+      "id": 29, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Crée un formulaire d'inscription d'étudiant (nom, prénom, matricule, filière) dont le bouton Valider affiche « Inscription enregistrée ».",
+      "verifications": [{ "composant": "ChampTexte", "auMoins": 3 }, { "composant": "Bouton", "proprietes": { "libelle": "~valider", "actions": "~notifier[\\s\\S]*enregistr" } }, { "api": null }]
+    },
+    {
+      "id": 30, "niveau": "difficile", "depart": "vide", "selection": null,
+      "instruction": "Affiche la capitale et la région du Sénégal, en les lisant dans une API.",
+      "verifications": [{ "api": "infos-pays" }, { "requeteVers": "worldbank" }, { "composant": "*", "proprietes": { "contenu": "~\\{\\{" } }]
+    }
+  ]
+}
