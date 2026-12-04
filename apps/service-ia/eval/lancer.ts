@@ -23,7 +23,7 @@ import { Ollama } from 'ollama';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { NoeudImbrique } from '@plateforme/format-imbrique';
 import { executerAgent } from '../src/agent';
-import type { Dependances } from '../src/agent';
+import type { Dependances, ResultatAgent } from '../src/agent';
 import { lireConfig } from '../src/config';
 import { schemaFichierCas, tableauResultats, verifier } from '../src/evaluation';
 import type { Cas } from '../src/evaluation';
@@ -129,6 +129,19 @@ await mkdir(dossier, { recursive: true });
 const sortie = new URL(`${horodatage}.jsonl`, dossier);
 console.log(`Modèle ${config.modele} — ${tousLesCas.length} cas × ${repetitions} × [${configurations.join(', ')}] — pause ${pauseS} s, GPU ≤ ${tempMax} °C\n→ ${sortie.pathname}\n`);
 
+// Les réponses BRUTES du modèle (avant réparation) : sans elles, un échec qui ne se reproduit
+// pas reste inexpliqué (cas 12, 2e passe). Elles vont dans le .jsonl, pas dans le journal du service.
+let reponsesBrutes: string[] = [];
+const espion = (vrai: Modele): Modele =>
+  ({
+    nom: vrai.nom,
+    discuter: async (appel: Parameters<Modele['discuter']>[0]) => {
+      const r = await vrai.discuter(appel);
+      reponsesBrutes.push(r.texte);
+      return r;
+    },
+  }) as unknown as Modele;
+
 const lignes: Ligne[] = [];
 for (const configuration of configurations) {
   const deps = dependances(configuration);
@@ -137,7 +150,12 @@ for (const configuration of configurations) {
       await laisserRefroidir();
       const temperatureAvant = await temperatureGpu();
       const depart = fichier.departs[cas.depart];
-      const resultat = await executerAgent({ instruction: cas.instruction, document: depart, selection: cas.selection }, deps);
+      reponsesBrutes = [];
+      const debutCas = Date.now();
+      // Une panne imprévue (Ollama arrêté…) compte comme un échec du cas ; la campagne continue.
+      const resultat: ResultatAgent = await executerAgent({ instruction: cas.instruction, document: depart, selection: cas.selection }, { ...deps, modele: espion(deps.modele) }).catch(
+        (e: unknown): ResultatAgent => ({ succes: false, erreurs: [`panne : ${e instanceof Error ? e.message : String(e)}`], tours: 0, etapes: [], dureeMs: Date.now() - debutCas }),
+      );
       let jetonsEntree = 0;
       let jetonsSortie = 0;
       for (const e of resultat.etapes) {
@@ -167,7 +185,7 @@ for (const configuration of configurations) {
         temperatureAvant,
       };
       lignes.push(ligne);
-      await appendFile(sortie, `${JSON.stringify({ ...ligne, document: resultat.succes ? resultat.document : null, etapes: resultat.etapes })}\n`);
+      await appendFile(sortie, `${JSON.stringify({ ...ligne, document: resultat.succes ? resultat.document : null, etapes: resultat.etapes, reponsesBrutes })}\n`);
       console.log(
         `${ligne.reussi ? '✅' : ligne.valide ? '🟡' : '❌'} [${configuration}] ${String(cas.id).padStart(2)} ${cas.niveau.padEnd(9)} tours ${ligne.tours}  ${(ligne.dureeMs / 1000).toFixed(0).padStart(4)} s  ${temperatureAvant ?? '?'} °C  ${cas.instruction.slice(0, 50)}`,
       );

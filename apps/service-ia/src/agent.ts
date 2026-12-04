@@ -42,7 +42,9 @@ export type Etape =
       readonly reparations: readonly Reparation[];
       readonly erreurs: readonly string[];
       readonly mesures: Mesures;
-    };
+    }
+  /** Ollama a interrompu la génération (le modèle répétait sans fin) : un tour perdu, pas une panne. */
+  | { readonly etape: 'boucle'; readonly tour: number; readonly erreur: string };
 
 export type ResultatAgent =
   | {
@@ -295,6 +297,11 @@ const pasUnDocument = (texte: string): ErreurModele[] => [
   { code: 'FORME_INVALIDE', message: `La réponse doit être un objet JSON {"resume": "…", "document": {…}}. Reçu : ${texte.slice(0, 120)}` },
 ];
 
+/** Message renvoyé par le serveur Ollama quand il coupe une génération qui répète le même jeton. */
+export const estUneBoucle = (e: unknown): boolean => e instanceof Error && /token repeat limit/.test(e.message);
+const REPRISE_APRES_BOUCLE =
+  'Ta réponse précédente a été coupée : tu répétais le même texte sans fin. Recommence, en écrivant le document en entier une seule fois, sans rien répéter.';
+
 export async function executerAgent(demande: Demande, deps: Dependances): Promise<ResultatAgent> {
   const debut = performance.now();
   const duree = () => Math.round(performance.now() - debut);
@@ -317,7 +324,18 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
   ];
   let dernieres: string[] = [];
   for (let tour = 1; tour <= TOURS_MAX; tour++) {
-    const { texte, mesures } = await deps.modele.discuter({ messages, format: 'json', temperature: 0.1 });
+    let appel: Awaited<ReturnType<Dependances['modele']['discuter']>>;
+    try {
+      appel = await deps.modele.discuter({ messages, format: 'json', temperature: 0.1 });
+    } catch (e) {
+      // Seule la génération en boucle coûte un tour ; une vraie panne (Ollama arrêté) remonte (503).
+      if (!estUneBoucle(e)) throw e;
+      dernieres = [`Le modèle a répété le même texte sans fin (Ollama : « ${(e as Error).message} »).`];
+      etapes.push({ etape: 'boucle', tour, erreur: (e as Error).message });
+      messages.push({ role: 'user', content: REPRISE_APRES_BOUCLE });
+      continue;
+    }
+    const { texte, mesures } = appel;
     let reponse: ReponseModele | null = null;
     try {
       const lu = JSON.parse(texte) as unknown;

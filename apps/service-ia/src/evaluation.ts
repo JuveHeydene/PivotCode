@@ -80,7 +80,8 @@ const TEINTES: Record<string, (c: { t: number; s: number; l: number; c: number }
   orange: ({ t, s, l }) => s > 0.5 && l > 0.3 && t >= 15 && t <= 40,
   noir: ({ l }) => l < 0.15,
   blanc: ({ l }) => l > 0.95,
-  gris: ({ c, l }) => c < 0.08 && l >= 0.15 && l <= 0.97,
+  // 0,12 et pas 0,08 : le « gris » du thème (#6b7280, légèrement bleuté) a une chroma de 0,082.
+  gris: ({ c, l }) => c < 0.12 && l >= 0.15 && l <= 0.97,
 };
 
 /** Une valeur de propriété couleur (hexadécimal, ou rôle du thème) est-elle de cette teinte ? */

@@ -5,7 +5,8 @@ import type { ClientOllama } from '../src/modele';
 export function fauxOllama(
   options: {
     contenu?: string;
-    /** Une réponse par appel, dans l'ordre (la dernière est répétée). Remplace `contenu`. */
+    /** Une réponse par appel, dans l'ordre (la dernière est répétée). Remplace `contenu`.
+     *  « !boucle » : cet appel échoue comme Ollama quand le modèle répète sans fin. */
     suite?: readonly string[];
     modeles?: string[];
     enPanne?: boolean;
@@ -21,6 +22,7 @@ export function fauxOllama(
       requetes.push(requete);
       const suite = options.suite;
       const contenu = suite === undefined ? (options.contenu ?? 'Bonjour !') : (suite[Math.min(requetes.length - 1, suite.length - 1)] ?? '');
+      if (contenu === '!boucle') throw new Error('prediction aborted, token repeat limit reached');
       return {
         model: requete.model,
         created_at: new Date(0),

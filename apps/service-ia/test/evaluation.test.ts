@@ -29,6 +29,9 @@ describe('correspond', () => {
     expect(estDeCouleur('gris', 'noir')).toBe(false);
     expect(estDeCouleur('#d3d3d3', 'gris')).toBe(true);
     expect(estDeCouleur('clair', 'gris')).toBe(true);
+    // Le rôle « gris » du thème (#6b7280) est gris (cas 9, 2e passe : refusé à tort avec c < 0,08).
+    expect(estDeCouleur('gris', 'gris')).toBe(true);
+    expect(estDeCouleur('#3b82f6', 'gris')).toBe(false);
     expect(estDeCouleur('pas une couleur', 'rouge')).toBe(false);
     expect(estDeCouleur('#ff0000', 'violet')).toBe(false); // teinte inconnue : jamais vrai
   });

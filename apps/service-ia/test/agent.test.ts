@@ -91,6 +91,20 @@ describe('executerAgent : sans API', () => {
     expect(requetes[1]?.messages?.at(-1)?.content).toContain('{"resume": "…", "document": {…}}');
   });
 
+  it('génération coupée par Ollama (« token repeat limit ») : un tour perdu, puis le tour suivant réussit', async () => {
+    const apres = doc([{ composant: 'Texte', proprietes: { contenu: 'Population', x: 24, y: 24, gras: true } }]);
+    const { resultat, requetes } = agent(['!boucle', reponse(apres)], { instruction: 'Mets ce texte en gras.' });
+    const r = await resultat;
+    expect(r).toMatchObject({ succes: true, tours: 2 });
+    expect(r.etapes.map((e) => e.etape)).toEqual(['boucle', 'document']);
+    expect(requetes[1]?.messages?.at(-1)?.content).toMatch(/répétais le même texte/);
+  });
+
+  it('trois générations coupées : un échec lisible (pas une exception, donc pas un 503)', async () => {
+    const r = await agent(['!boucle'], { instruction: 'Mets ce texte en gras.' }).resultat;
+    expect(r).toMatchObject({ succes: false, tours: 3, erreurs: [expect.stringMatching(/répété le même texte/)] });
+  });
+
   it('un document REÇU invalide est refusé sans appeler le modèle', async () => {
     const { resultat, requetes } = agent([], { instruction: 'x', document: { format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Fusee' } } });
     const r = await resultat;

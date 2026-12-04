@@ -14,7 +14,8 @@
     "essai:api": "tsx src/essai-api.ts",
     "essai:agent": "tsx src/essai-agent.ts",
     "eval": "tsx eval/lancer.ts",
-    "eval:renoter": "tsx eval/renoter.ts"
+    "eval:renoter": "tsx eval/renoter.ts",
+    "eval:rejouer": "tsx eval/rejouer.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",

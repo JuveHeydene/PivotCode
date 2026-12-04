@@ -40,7 +40,8 @@ apps/editeur/src/
 
 ```
 document (à plat, NoeudId)
-  → versImbrique(…, { ids: false })      l'arbre pur que le modèle connaît (manuel, exemples)
+  → documentPourLeModele                 versImbrique, puis on retire les id… SAUF ceux des Pages
+                                         (versPage y renvoie ; voir le blocage 3)
   → masquerImages                        data:… (300 Ko) → "data:image/png;base64,IMAGE1"
   → POST {SERVICE_IA}/agent  { instruction, document, selection: "racine.enfants[0].enfants[0]" }
   ← { succes, document, resume, tours, reparations, avertissements… }
@@ -52,11 +53,11 @@ document (à plat, NoeudId)
 
 ## 2. Vérifications faites
 
-- `pnpm --filter @plateforme/editeur test` : **181 tests passent** (168 avant, plus 13 nouveaux).
+- `pnpm --filter @plateforme/editeur test` : **181 tests passent** (168 avant, plus 13 nouveaux ; un 14e s'ajoute avec la correction du blocage 3).
 - **Règles pures** (`outils-assistant.test.ts`) :
   - le chemin et son inverse font un aller-retour exact pour **chaque** nœud ;
   - deux images identiques donnent le **même** jeton, et une petite image (moins de 200 caractères) reste telle quelle ;
-  - le document envoyé ne contient **aucun** `"id"` ;
+  - le document envoyé ne contient **aucun** `"id"`, sauf sur les Pages, et un document avec un bouton `versPage` reste **valide** après l'aller-retour (le test prouve aussi que `ids: false` le cassait) ;
   - un document invalide venu du réseau est **refusé par l'éditeur** (« Document refusé par l'éditeur : … ») ;
   - service éteint, réponse HTML (502), arrêt par l'auteur : toujours un message, jamais une exception.
 - **Intégration** (`Assistant.test.tsx`, vrai `EditeurApplicatif`) :
@@ -71,7 +72,7 @@ document (à plat, NoeudId)
 
 | N° | Décision | Pourquoi |
 |---|---|---|
-| D22-7a | On envoie le document **sans identifiants** (`ids: false`) et la sélection comme **chemin** | Le manuel et les exemples sont écrits sans `id`. Avec des UUID (36 caractères par nœud), le modèle devrait les recopier sans faute, ce qui coûte des jetons et casse facilement. Un chemin se retrouve après l'import (`noeudAuChemin`) |
+| D22-7a | On envoie le document **sans identifiants, sauf ceux des Pages**, et la sélection comme **chemin** | Le manuel et les exemples sont écrits sans `id`. Avec des UUID (36 caractères par nœud), le modèle devrait les recopier sans faute, ce qui coûte des jetons et casse facilement. Un chemin se retrouve après l'import (`noeudAuChemin`). Les Pages gardent leur `id`, parce qu'un bouton ou un lien les désigne par `versPage` (blocage 3, corrigé pendant l'étape 8) |
 | D22-7b | **Revalidation** de la réponse dans l'éditeur, par `depuisImbrique` | Ne jamais croire le réseau (D9), même un service local. Le noyau revalide encore une fois dans `remplacer-document` |
 | D22-7c | Application par **`remplacer-document`** | Une seule commande dans l'historique : un Ctrl+Z défait toute la proposition, quel que soit le nombre de nœuds touchés |
 | D22-7d | Les **images téléversées** sont remplacées par un jeton court avant l'envoi, puis remises au retour | Une image de 300 Ko (environ 100 000 jetons) dépasse à elle seule le contexte de 32 768 jetons. Le modèle n'a pas besoin des pixels, seulement de l'endroit où l'image se trouve |
@@ -100,6 +101,14 @@ Le test cliquait sur le premier, donc sur le bouton de la palette. Ce clic **ajo
 ### Blocage 2 : `tsc -b` refusait le test (**résolu**)
 
 `constructor(public contenu: unknown) {}` déclenche l'erreur TS1294, parce que l'éditeur compile avec `erasableSyntaxOnly`. Les propriétés de paramètre génèrent du code, ce que cette option interdit. J'ai écrit le champ et l'affectation à la main, comme dans `Editeur.test.tsx`.
+
+### Blocage 3 : un document avec navigation entre pages était refusé (**trouvé pendant l'étape 8, résolu**)
+
+**Symptôme.** Dans l'évaluation (étape 8), les cas qui partent d'un document à plusieurs pages ont fait voir le problème. Un document où un bouton mène à une autre page (`versPage: "p2"`) devenait **invalide** après `versImbrique(…, { ids: false })` : `Bouton.versPage : « p2 » ne désigne aucun nœud Page`.
+
+**Diagnostic.** `versPage` est une propriété de type `reference` : sa valeur est l'**id** d'un nœud Page (règle R9 du noyau). Avec `ids: false`, les Pages perdent leur `id`, mais la référence reste : elle ne désigne plus rien. Le test le montre directement : `depuisImbrique(versImbrique(avecPages, { ids: false }), catalogue).succes` vaut `false`. Les tests de l'étape 7 ne le voyaient pas, parce que le document d'exemple n'a qu'une page.
+
+**Correction.** `documentPourLeModele` (dans `outils-assistant.ts`) garde l'`id` des **seuls nœuds Page** et retire tous les autres. Le coût en jetons reste faible : il y a peu de pages. Le manuel (règle 4) dit au modèle de donner un `id` court à une Page qu'il crée et vers laquelle un bouton mène. Une réparation `page` corrige aussi un `versPage` écrit comme un chemin (`"/contact"`).
 
 ## 5. Comment l'utiliser
 
