@@ -20,7 +20,7 @@
 //
 // Seules les réparations SANS AMBIGUÏTÉ sont faites ici. Tout le reste reste au noyau,
 // qui juge (D192), et à la boucle de correction (étape 5).
-import { analyserActions, COULEURS } from '@plateforme/noyau';
+import { analyserActions, COULEURS, enfantPermis } from '@plateforme/noyau';
 import type { Catalogue } from '@plateforme/noyau';
 
 /** Les noms de couleur courants en français (masculin, féminin, pluriel) → #rrggbb. */
@@ -63,7 +63,7 @@ export const COULEURS_NOMMEES: Readonly<Record<string, string>> = (() => {
 })();
 
 export type Reparation = {
-  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page' | 'choix' | 'proprietes' | 'liste' | 'enfants' | 'numero' | 'regroupement';
+  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page' | 'choix' | 'proprietes' | 'liste' | 'enfants' | 'numero' | 'regroupement' | 'escalier' | 'logique';
   readonly chemin: string;
   readonly propriete: string;
   readonly avant: string;
@@ -132,6 +132,32 @@ function regrouperPage(page: Record<string, unknown>, catalogue: Catalogue, chem
     avant: `${suivants.length} enfant(s) de la Page sans position, posés en (0, 0)`,
     apres: `à la fin du Conteneur ${chemin}.enfants[0]`,
   });
+}
+
+/**
+ * Phase 23 (étape 5, jeu de test, cas « article ») : l'« escalier ». À chaque nouvel élément, le
+ * modèle remonte d'un niveau : le Conteneur se ferme, puis la Page, et le dernier élément (un
+ * Lien) devient enfant de l'APPLICATION, où le catalogue ne le permet pas. Les tours de correction
+ * ne font que déplacer la marche (3 tours vus, 3 marches différentes). Un élément visible ne peut
+ * aller qu'à la fin de la Page qui le PRÉCÈDE : il y est remis (puis `regrouperPage` le ramène
+ * dans le flux). Sans Page avant lui, rien n'est touché.
+ */
+function redescendre(racine: unknown, catalogue: Catalogue, reparations: Reparation[]): void {
+  if (!estObjet(racine) || !Array.isArray(racine['enfants'])) return;
+  const app = typeof racine['composant'] === 'string' ? catalogue.trouver(racine['composant']) : undefined;
+  const defPage = catalogue.trouver('Page');
+  if (app === undefined || defPage === undefined) return;
+  const gardes: unknown[] = [];
+  let page: Record<string, unknown> | null = null;
+  for (const [i, enfant] of (racine['enfants'] as unknown[]).entries()) {
+    const def = estObjet(enfant) && typeof enfant['composant'] === 'string' ? catalogue.trouver(enfant['composant']) : undefined;
+    if (def !== undefined && def.nom === 'Page') page = enfant as Record<string, unknown>;
+    if (def !== undefined && page !== null && !enfantPermis(app, def) && enfantPermis(defPage, def)) {
+      page['enfants'] = [...(Array.isArray(page['enfants']) ? page['enfants'] : []), enfant];
+      reparations.push({ sorte: 'escalier', chemin: `racine.enfants[${i}]`, propriete: `${def.nom} (enfant de ${app.nom})`, avant: `enfant de ${app.nom}`, apres: 'à la fin de la Page qui le précède' });
+    } else gardes.push(enfant);
+  }
+  racine['enfants'] = gardes;
 }
 
 /** Les autres noms sous lesquels un modèle range les propriétés d'un nœud. */
@@ -384,6 +410,7 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
   const reparations: Reparation[] = [];
   if (!estObjet(document)) return { document, reparations };
   const copie = structuredClone(document) as Record<string, unknown>;
+  redescendre(copie['racine'], catalogue, reparations);
   reparerVersPage(copie['racine'], reparations);
   // Les noms de propriétés qu'un parent peut donner à ses enfants (x, y…).
   // D'abord les noms (les autres réparations voient alors les noms corrigés).
@@ -488,6 +515,51 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
     }
     const ici = typeof composant === 'string' ? composant : null;
     if (Array.isArray(enfants)) enfants.forEach((e, i) => pile.push({ noeud: e, chemin: `${chemin}.enfants[${i}]`, parent: ici }));
+  }
+  return { document: copie, reparations };
+}
+
+/** Les composants qui ne sont QUE de la logique (ils ne s'affichent pas). */
+const COMPOSANTS_LOGIQUE = new Set(['Variable', 'Requete']);
+/** Une propriété de logique se reconnaît à sa présentation dans le catalogue. */
+const PRESENTATIONS_LOGIQUE = new Set(['actions', 'variable', 'expression']);
+
+/**
+ * Phase 23 (étape 5, cas « aide ») : la VISION ne fait aucune logique (règle 10 du manuel). Le
+ * modèle a pourtant relié des Onglets à une variable qui n'existe pas ; les messages du noyau
+ * l'ont ensuite poussé, tour après tour, à INVENTER une Variable, puis une Requête vers
+ * https://api.example.com. Pour /vision seulement : les propriétés de logique (présentation
+ * « actions », « variable » ou « expression » dans le catalogue : actions, lieA, visibleSi,
+ * repeterPour, donnees…) et les nœuds Variable / Requete sont retirés, chacun signalé.
+ */
+export function retirerLogique(document: unknown, catalogue: Catalogue): { document: unknown; reparations: Reparation[] } {
+  const reparations: Reparation[] = [];
+  if (!estObjet(document) || !estObjet(document['racine'])) return { document, reparations };
+  const copie = structuredClone(document) as Record<string, unknown>;
+  const pile: { noeud: Record<string, unknown>; chemin: string }[] = [{ noeud: copie['racine'] as Record<string, unknown>, chemin: 'racine' }];
+  while (pile.length > 0) {
+    const { noeud, chemin } = pile.pop() as (typeof pile)[number];
+    const composant = typeof noeud['composant'] === 'string' ? noeud['composant'] : '';
+    const proprietes = estObjet(noeud['proprietes']) ? noeud['proprietes'] : {};
+    for (const nom of Object.keys(proprietes)) {
+      const def = catalogue.trouverPropriete(composant, nom);
+      const presentation = (def as { presentation?: string } | undefined)?.presentation;
+      if (presentation !== undefined && PRESENTATIONS_LOGIQUE.has(presentation) && proprietes[nom] !== '') {
+        reparations.push({ sorte: 'logique', chemin, propriete: `${composant}.${nom}`, avant: JSON.stringify(proprietes[nom]), apres: null });
+        delete proprietes[nom];
+      }
+    }
+    if (!Array.isArray(noeud['enfants'])) continue;
+    const gardes: unknown[] = [];
+    (noeud['enfants'] as unknown[]).forEach((e, i) => {
+      if (estObjet(e) && typeof e['composant'] === 'string' && COMPOSANTS_LOGIQUE.has(e['composant'])) {
+        reparations.push({ sorte: 'logique', chemin: `${chemin}.enfants[${i}]`, propriete: e['composant'], avant: e['composant'], apres: null });
+        return;
+      }
+      gardes.push(e);
+      if (estObjet(e)) pile.push({ noeud: e, chemin: `${chemin}.enfants[${i}]` });
+    });
+    noeud['enfants'] = gardes;
   }
   return { document: copie, reparations };
 }

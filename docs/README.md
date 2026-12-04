@@ -66,7 +66,7 @@ docs/
 | **20** | **Logique (3)** : conteneurs répétés, tableaux alimentés par des données, objets, `ajouter` / `sans` | ✅ **Close le 31/10/2026** | [20-phase…/00-objectifs-et-bilan.md](20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |
 | **21** | **Connexion aux API** : requêtes (adresse liée, corps, extraction, « en cours », erreur), « appeler », « au chargement » d'une page | ✅ **Close le 31/10/2026** | [21-phase…/00-objectifs-et-bilan.md](21-phase-21-api/00-objectifs-et-bilan.md) |
 | **22** | **Agent IA local** (OG4) : instruction en langage naturel → document valide, relié à une API ; Ollama, 30 cas évalués (90 %) | ✅ **Close le 04/12/2026** | [22-phase…/00-objectifs-et-bilan.md](22-phase-22-agent-ia/00-objectifs-et-bilan.md) |
-| **23** | **Image → modèle pivot** (OG5) : une capture devient un document valide ; mesures ; affinage facultatif | 🚧 **En cours** (étapes 0 à 2 faites) | [23-phase…/README.md](23-phase-23-image-vers-modele/README.md) |
+| **23** | **Image → modèle pivot** (OG5) : une capture devient une page valide de l'éditeur ; sur 12 images de test, 11 valides au 1er tour (v5) | ✅ **Close le 04/12/2026** | [23-phase…/00-objectifs-et-bilan.md](23-phase-23-image-vers-modele/00-objectifs-et-bilan.md) |
 
 ## 3. Conventions
 
@@ -96,7 +96,7 @@ Quand on améliore en phase N quelque chose qui avait été fait en phase M (ave
 > Ainsi, chaque phase montre l'architecture **de son époque**, et la comparaison de phases successives montre l'**évolution** du système, ce qui est utile pour le mémoire. `reference/` montre où l'on en est.
 
 ### 3.4 Les numéros de décisions et de problèmes
-- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7, D104 à D116 en phase 8, D117 à D120 en phase 9, D121 à D126 en phase 10, D127 à D129 en phase 11, D130 à D136 en phase 12, D137 à D145 en phase 13, D146 et D147 en phase 14, D148 à D153 en phase 15, D154 à D158 en phase 16, D159 à D161 en phase 17, D162 à D170 en phase 18, D171 à D177 en phase 19, D178 à D183 en phase 20, D184 à D190 en phase 21 ; la phase 22 numérote ses décisions par étape (D22-0a à D22-8g). Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
+- Les décisions sont numérotées **en continu** sur tout le projet : D1 à D32 en phase 1, D33 lors de la restructuration du 21/10/2026, D34 à D52 en phase 2, D53 à D70 en phase 3, D71 à D78 en phase 4, D79 à D95 en phase 5, D96 à D99 en phase 6, D100 à D103 en phase 7, D104 à D116 en phase 8, D117 à D120 en phase 9, D121 à D126 en phase 10, D127 à D129 en phase 11, D130 à D136 en phase 12, D137 à D145 en phase 13, D146 et D147 en phase 14, D148 à D153 en phase 15, D154 à D158 en phase 16, D159 à D161 en phase 17, D162 à D170 en phase 18, D171 à D177 en phase 19, D178 à D183 en phase 20, D184 à D190 en phase 21 ; la phase 22 numérote ses décisions par étape (D22-0a à D22-8g), la phase 23 aussi (D23-0a à D23-5f). Une décision garde son numéro pour toujours, même si elle est révisée plus tard.
 - Les problèmes du journal sont préfixés par la phase : `P1-07` désigne le problème 7 de la phase 1 (noté simplement P7 dans le journal de la phase 1).
 - [reference/05-decisions-en-vigueur.md](reference/05-decisions-en-vigueur.md) indique, pour chaque décision, si elle est **en vigueur** ou **révisée**, et où.
 

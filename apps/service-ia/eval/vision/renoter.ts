@@ -13,6 +13,7 @@ import { examinerReponse } from '../../src/agent';
 import { mesurer } from '../../src/mesures-vision';
 import type { MesuresVision } from '../../src/mesures-vision';
 import { completerImages } from '../../src/vision';
+import { JEU_DE_TEST } from './jeu-de-test';
 import { MISE_AU_POINT } from './mise-au-point';
 import { capturer, htmlStatique, ouvrirNavigateur } from './rendu';
 import { tableauVision } from './tableau';
@@ -32,14 +33,14 @@ const navigateur = await ouvrirNavigateur();
 const renotees: LigneVision[] = [];
 const f = (m: MesuresVision | null) => (m === null ? 'invalide' : `F1 ${m.composants.f1.toFixed(2)}, textes ${m.textes.rappel.toFixed(2)} (inventés ${m.textes.inventes.toFixed(2)})`);
 for (const l of lignes) {
-  const vrai = MISE_AU_POINT.find((c) => c.id === l.cas);
+  const vrai = [...MISE_AU_POINT, ...JEU_DE_TEST].find((c) => c.id === l.cas);
   // La dernière VRAIE réponse (une génération coupée n'a pas de texte : « <<échec… >> »).
   const derniere = [...l.reponsesBrutes].reverse().find((r) => !r.startsWith('<<'));
   if (vrai === undefined || derniere === undefined) {
     renotees.push(l);
     continue;
   }
-  const { verdict, repare, reparations } = examinerReponse(derniere, { catalogue });
+  const { verdict, repare, reparations } = examinerReponse(derniere, { catalogue, sansLogique: true });
   let mesures: MesuresVision | null = null;
   if (verdict.succes) {
     const { document } = completerImages(repare as DocumentImbrique);

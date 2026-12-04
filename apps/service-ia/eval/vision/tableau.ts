@@ -21,11 +21,11 @@ const pct = (x: number) => (Number.isNaN(x) ? '–' : `${Math.round(x * 100)} %`
 
 export function tableauVision(lignes: readonly LigneVision[]): string {
   const variantes = [...new Set(lignes.map((l) => l.variante))];
-  const entete = '| Variante | Cas | Valides | Composants F1 | Textes retrouvés | Textes inventés | Positions x/y | Tours moy. | Durée médiane | Jetons sortie moy. |\n|---|---|---|---|---|---|---|---|---|---|';
+  const entete = '| Variante | Cas | Valides | Composants F1 | Textes retrouvés | Textes inventés | Positions x/y | Structure | Tours moy. | Durée médiane | Jetons sortie moy. |\n|---|---|---|---|---|---|---|---|---|---|---|';
   const rangs = variantes.map((v) => {
     const ls = lignes.filter((l) => l.variante === v);
     const ms = ls.flatMap((l) => (l.mesures === null ? [] : [l.mesures]));
-    return `| ${v} | ${ls.length} | ${pct(ls.filter((l) => l.valide).length / ls.length)} | ${pct(moyenne(ms.map((m) => m.composants.f1)))} | ${pct(moyenne(ms.map((m) => m.textes.rappel)))} | ${pct(moyenne(ms.map((m) => m.textes.inventes)))} | ${pct(moyenne(ms.map((m) => m.positionsAbsolues)))} | ${moyenne(ls.map((l) => l.tours)).toFixed(2)} | ${Math.round(mediane(ls.map((l) => l.dureeMs)) / 1000)} s | ${Math.round(moyenne(ls.map((l) => l.jetonsSortie)))} |`;
+    return `| ${v} | ${ls.length} | ${pct(ls.filter((l) => l.valide).length / ls.length)} | ${pct(moyenne(ms.map((m) => m.composants.f1)))} | ${pct(moyenne(ms.map((m) => m.textes.rappel)))} | ${pct(moyenne(ms.map((m) => m.textes.inventes)))} | ${pct(moyenne(ms.map((m) => m.positionsAbsolues)))} | ${pct(moyenne(ms.flatMap((m) => (m.structure === undefined ? [] : [m.structure]))))} | ${moyenne(ls.map((l) => l.tours)).toFixed(2)} | ${Math.round(mediane(ls.map((l) => l.dureeMs)) / 1000)} s | ${Math.round(moyenne(ls.map((l) => l.jetonsSortie)))} |`;
   });
-  return `${entete}\n${rangs.join('\n')}\n\nLes mesures (F1, textes, positions) portent sur les documents VALIDES seulement.`;
+  return `${entete}\n${rangs.join('\n')}\n\nLes mesures (F1, textes, positions, structure) portent sur les documents VALIDES seulement.`;
 }

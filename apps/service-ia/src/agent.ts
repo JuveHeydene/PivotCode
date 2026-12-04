@@ -19,7 +19,7 @@ import type { Api, Recuperer } from './api';
 import { MANUEL } from './manuel';
 import type { Mesures, Modele } from './modele';
 import { lireJsonReponse } from './json-reponse';
-import { reparer } from './reparer';
+import { reparer, retirerLogique } from './reparer';
 import type { Reparation } from './reparer';
 
 export const TOURS_MAX = 3;
@@ -347,7 +347,7 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
  * réparations, puis le NOYAU. Utilisée par la boucle ET par la re-notation des réglages vision
  * (eval/vision/renoter.ts) : on re-note avec exactement le même code.
  */
-export function examinerReponse(texte: string, deps: Pick<Dependances, 'catalogue' | 'reparations'>) {
+export function examinerReponse(texte: string, deps: Pick<Dependances, 'catalogue' | 'reparations'> & { readonly sansLogique?: boolean }) {
   let reponse: ReponseModele | null = null;
   let fusions: readonly string[] = [];
   try {
@@ -359,10 +359,13 @@ export function examinerReponse(texte: string, deps: Pick<Dependances, 'catalogu
     reponse = null;
   }
   const repares = deps.reparations === false ? { document: reponse?.document, reparations: [] } : reparer(reponse?.document, deps.catalogue);
-  const repare = repares.document;
+  // /vision ne fait aucune logique (règle 10) : elle est retirée, pas « corrigée » (étape 5, « aide »).
+  const sansLogique = deps.sansLogique === true && deps.reparations !== false ? retirerLogique(repares.document, deps.catalogue) : { document: repares.document, reparations: [] };
+  const repare = sansLogique.document;
   const reparations: Reparation[] = [
     ...fusions.map((chemin): Reparation => ({ sorte: 'enfants', chemin: chemin.replace(/^document\.?/, '').replace(/\.enfants$/, ''), propriete: 'enfants', avant: '"enfants" en double', apres: 'listes mises bout à bout' })),
     ...repares.reparations,
+    ...sansLogique.reparations,
   ];
   const verdict = reponse === null || reponse.document === undefined ? { succes: false as const, erreurs: pasUnDocument(texte) } : depuisImbrique(repare, deps.catalogue);
   return { reponse, repare, reparations, verdict };
@@ -387,7 +390,7 @@ export type ResultatBoucle =
  */
 export async function produireDocument(
   messages: Message[],
-  deps: Pick<Dependances, 'modele' | 'catalogue' | 'reparations'> & { readonly format?: 'json' | Record<string, unknown> },
+  deps: Pick<Dependances, 'modele' | 'catalogue' | 'reparations'> & { readonly format?: 'json' | Record<string, unknown>; readonly sansLogique?: boolean },
   etapes: Etape[],
   controler: (document: unknown) => readonly { readonly message: string }[] = () => [],
 ): Promise<ResultatBoucle> {

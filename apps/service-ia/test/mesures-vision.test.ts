@@ -3,7 +3,7 @@ import { depuisImbrique } from '@plateforme/format-imbrique';
 import type { NoeudImbrique } from '@plateforme/format-imbrique';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import { MISE_AU_POINT } from '../eval/vision/mise-au-point';
-import { apparierTextes, composantsVisibles, levenshtein, mesurer, ressemblance, textesVisibles } from '../src/mesures-vision';
+import { apparierTextes, composantsVisibles, distanceArbres, levenshtein, mesurer, ressemblance, ressemblanceStructure, textesVisibles } from '../src/mesures-vision';
 
 const n = (composant: string, proprietes: Record<string, string | number | boolean>, enfants?: NoeudImbrique[]): NoeudImbrique => ({ composant, proprietes, ...(enfants === undefined ? {} : { enfants }) });
 const racine = (enfants: NoeudImbrique[]) => n('Application', { nom: 'A' }, [n('Page', { titre: 'Accueil', chemin: '/' }, [n('Conteneur', { direction: 'colonne', x: 0, y: 0 }, enfants)])]);
@@ -53,7 +53,7 @@ describe('mesurer', () => {
     const catalogue = new Catalogue(composantsDeBase);
     for (const c of MISE_AU_POINT) {
       expect(depuisImbrique(c.document, catalogue).succes, c.id).toBe(true);
-      expect(mesurer(c.document.racine, c.document.racine), c.id).toEqual({ composants: { precision: 1, rappel: 1, f1: 1 }, textes: { rappel: 1, inventes: 0, manquants: [] }, positionsAbsolues: 0 });
+      expect(mesurer(c.document.racine, c.document.racine), c.id).toEqual({ composants: { precision: 1, rappel: 1, f1: 1 }, textes: { rappel: 1, inventes: 0, manquants: [] }, positionsAbsolues: 0, structure: 1 });
     }
   });
 
@@ -82,5 +82,26 @@ describe('mesurer', () => {
     expect(m.composants.rappel).toBeCloseTo(2 / 3);
     expect(m.textes).toEqual({ rappel: 2 / 3, inventes: 1 / 3, manquants: ['E-mail'] });
     expect(m.positionsAbsolues).toBeCloseTo(2 / 3);
+  });
+});
+
+describe('structure : distance d’édition entre arbres (Zhang et Shasha)', () => {
+  const t = (c: string, enfants?: NoeudImbrique[]) => n(c, {}, enfants);
+  it('les cas d’école', () => {
+    expect(distanceArbres(t('A', [t('B'), t('C')]), t('A', [t('B'), t('C')]))).toBe(0);
+    expect(distanceArbres(t('A', [t('B'), t('C')]), t('A', [t('B')]))).toBe(1); // une suppression
+    expect(distanceArbres(t('A', [t('B')]), t('A', [t('X')]))).toBe(1); // un renommage
+    // un nœud intermédiaire inséré : A(B,C) → A(D(B,C)) coûte 1, pas 3
+    expect(distanceArbres(t('A', [t('B'), t('C')]), t('A', [t('D', [t('B'), t('C')])]))).toBe(1);
+    // l'exemple classique de Zhang et Shasha : f(d(a, c(b)), e) → f(c(d(a, b)), e) = 2
+    expect(distanceArbres(t('f', [t('d', [t('a'), t('c', [t('b')])]), t('e')]), t('f', [t('c', [t('d', [t('a'), t('b')])]), t('e')]))).toBe(2);
+  });
+
+  it('le sens d’un Conteneur compte ; la ressemblance porte sur le contenu de la Page', () => {
+    const vrai = racine([n('Conteneur', { direction: 'ligne' }, [n('Bouton', { libelle: 'A' }), n('Bouton', { libelle: 'B' })])]);
+    const empile = racine([n('Conteneur', { direction: 'colonne' }, [n('Bouton', { libelle: 'A' }), n('Bouton', { libelle: 'B' })])]);
+    expect(ressemblanceStructure(vrai, vrai)).toBe(1);
+    // Page, Conteneur colonne (x/y), Conteneur ligne→colonne, Bouton, Bouton : 1 renommage sur 5
+    expect(ressemblanceStructure(vrai, empile)).toBeCloseTo(1 - 1 / 5);
   });
 });

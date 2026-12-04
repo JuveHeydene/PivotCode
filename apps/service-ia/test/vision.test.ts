@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { depuisImbrique } from '@plateforme/format-imbrique';
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
 import { Catalogue, composantsDeBase, IMAGE_PAR_DEFAUT } from '@plateforme/noyau';
+import { examinerReponse } from '../src/agent';
 import { creerApp } from '../src/app';
 import { lireConfig } from '../src/config';
 import { lireImage } from '../src/image';
@@ -87,6 +88,23 @@ describe('executerVision', () => {
   it('toujours invalide : un échec lisible après 3 tours', async () => {
     const r = await vision(['pas du JSON']).resultat;
     expect(r).toMatchObject({ succes: false, tours: 3, image: { largeur: 37 } });
+  });
+});
+
+describe('la logique inventée est retirée (étape 5, cas « aide »)', () => {
+  const onglets = (variable?: string): NoeudImbrique => ({ composant: 'Onglets', proprietes: { onglets: 'Compte\nPaiement', ...(variable === undefined ? {} : { variable }) } });
+
+  it('vision : des Onglets liés à une variable inconnue → valide dès le 1er tour, la liaison retirée et signalée', async () => {
+    const r = await vision([reponse(doc([onglets('ongletSelectionne')]))]).resultat;
+    expect(r).toMatchObject({ succes: true, tours: 1 });
+    if (!r.succes) return;
+    expect(r.reparations).toEqual([expect.objectContaining({ sorte: 'logique', propriete: 'Onglets.variable' })]);
+    expect(r.document.racine.enfants?.[0]?.enfants?.[0]?.enfants?.[0]?.proprietes).toEqual({ onglets: 'Compte\nPaiement' });
+  });
+
+  it('l’agent n’est PAS concerné : la même variable inconnue y reste une erreur', () => {
+    const { verdict } = examinerReponse(reponse(doc([onglets('ongletSelectionne')])), { catalogue });
+    expect(verdict.succes).toBe(false);
   });
 });
 

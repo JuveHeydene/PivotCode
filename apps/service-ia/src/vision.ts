@@ -167,7 +167,8 @@ export async function executerVision(image: ImageLue, consigne: string | undefin
     // L'image reste dans ce PREMIER message : aux tours de correction, le modèle la voit toujours.
     { role: 'user', content: messageVision(image, consigne), images: [image.base64] },
   ];
-  const fin = await produireDocument(messages, { ...deps, format: deps.format ?? SCHEMA_VISION }, etapes);
+  // Aucune logique dans une reproduction (règle 10) : elle est retirée avant le jugement du noyau.
+  const fin = await produireDocument(messages, { ...deps, format: deps.format ?? SCHEMA_VISION, sansLogique: true }, etapes);
   const decrite = { type: image.type, largeur: image.largeur, hauteur: image.hauteur };
   const dureeMs = Math.round(performance.now() - debut);
   if (!fin.succes) return { ...fin, image: decrite, etapes, dureeMs };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import { depuisImbrique } from '@plateforme/format-imbrique';
-import { COULEURS_NOMMEES, nomValide, remplacerChemins, renommerDansExpression, reparer, traduireActions, traduireCouleur } from '../src/reparer';
+import { COULEURS_NOMMEES, nomValide, remplacerChemins, renommerDansExpression, reparer, retirerLogique, traduireActions, traduireCouleur } from '../src/reparer';
 
 const catalogue = new Catalogue(composantsDeBase);
 
@@ -439,5 +439,84 @@ describe('reparer : la suite de l’interface sortie du Conteneur principal (pha
       expect(page(document)?.enfants).toHaveLength(enfants.length);
       expect(reparations.filter((r) => r.sorte === 'regroupement')).toEqual([]);
     }
+  });
+});
+
+describe('reparer : l’« escalier » (phase 23, étape 5, cas « article »)', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+  const t = (contenu: string) => ({ composant: 'Texte', proprietes: { contenu } });
+  const doc = (enfantsApp: unknown[]) => ({ format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: enfantsApp } });
+
+  it('la forme réelle : Conteneur, puis Page, puis Application fermés trop tôt → tout revient dans le Conteneur, dans l’ordre', () => {
+    const { document, reparations } = reparer(
+      doc([
+        { composant: 'Page', proprietes: { titre: 'P', chemin: '/' }, enfants: [{ composant: 'Conteneur', proprietes: { direction: 'colonne', x: 0, y: 0 }, enfants: [t('a')] }, t('b')] },
+        { composant: 'Lien', proprietes: { texte: 'Lire la suite', adresse: '#' } },
+      ]),
+      catalogue,
+    );
+    const app = (document as { racine: { enfants: { composant: string; enfants: { enfants: { proprietes: Record<string, unknown> }[] }[] }[] } }).racine;
+    expect(app.enfants.map((e) => e.composant)).toEqual(['Page']);
+    expect(app.enfants[0]?.enfants).toHaveLength(1);
+    expect(app.enfants[0]?.enfants[0]?.enfants.map((e) => e.proprietes['contenu'] ?? e.proprietes['texte'])).toEqual(['a', 'b', 'Lire la suite']);
+    expect(reparations.map((r) => r.sorte).filter((s) => s === 'escalier' || s === 'regroupement').sort()).toEqual(['escalier', 'regroupement']);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+  });
+
+  it('rien n’est touché : une Variable (permise dans l’Application), un élément AVANT toute Page', () => {
+    for (const enfants of [
+      [{ composant: 'Page', proprietes: { titre: 'P', chemin: '/' } }, { composant: 'Variable', proprietes: { nom: 'v', type: 'texte', valeur: '' } }],
+      [t('orphelin'), { composant: 'Page', proprietes: { titre: 'P', chemin: '/' } }],
+    ]) {
+      const { reparations } = reparer(doc(enfants), catalogue);
+      expect(reparations.filter((r) => r.sorte === 'escalier')).toEqual([]);
+    }
+  });
+});
+
+describe('retirerLogique (vision seulement, phase 23, étape 5, cas « aide »)', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+  // Le 1er tour réel du cas « aide » : des Onglets liés à une variable qui n'existe pas.
+  const aide = {
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: {
+      composant: 'Application',
+      proprietes: { nom: 'Centre d’aide' },
+      enfants: [
+        { composant: 'Variable', proprietes: { nom: 'ongletSelectionne', type: 'texte', valeur: 'Compte' } },
+        {
+          composant: 'Page',
+          proprietes: { titre: 'Centre d’aide', chemin: '/' },
+          enfants: [
+            { composant: 'Titre', proprietes: { contenu: 'Centre d’aide', niveau: '1' } },
+            { composant: 'Onglets', proprietes: { onglets: 'Compte\nPaiement\nLivraison', variable: 'ongletSelectionne' } },
+            { composant: 'Bouton', proprietes: { libelle: 'Envoyer', actions: 'naviguer:/' } },
+          ],
+        },
+        { composant: 'Requete', proprietes: { nom: 'r', methode: 'GET', adresse: 'https://api.example.com' } },
+      ],
+    },
+  };
+
+  it('retire la liaison des Onglets, les actions du Bouton, la Variable et la Requete ; garde tout le visible', () => {
+    const { document, reparations } = retirerLogique(aide, catalogue);
+    const app = (document as typeof aide).racine;
+    expect(app.enfants.map((e) => e.composant)).toEqual(['Page']);
+    const page = app.enfants[0] as { enfants: { composant: string; proprietes: Record<string, unknown> }[] };
+    expect(page.enfants.map((e) => e.composant)).toEqual(['Titre', 'Onglets', 'Bouton']);
+    expect(page.enfants[1]?.proprietes).toEqual({ onglets: 'Compte\nPaiement\nLivraison' });
+    expect(page.enfants[2]?.proprietes).toEqual({ libelle: 'Envoyer' });
+    expect(reparations.every((r) => r.sorte === 'logique')).toBe(true);
+    expect(reparations.map((r) => r.propriete).sort()).toEqual(['Bouton.actions', 'Onglets.variable', 'Requete', 'Variable']);
+    expect(depuisImbrique(reparer(document, catalogue).document, catalogue).succes).toBe(true);
+  });
+
+  it('ne modifie pas le document reçu, et ne touche pas un document sans logique', () => {
+    const copie = structuredClone(aide);
+    retirerLogique(aide, catalogue);
+    expect(aide).toEqual(copie);
+    const sans = { format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: [{ composant: 'Page', proprietes: { titre: 'P', chemin: '/' } }] } };
+    expect(retirerLogique(sans, catalogue).reparations).toEqual([]);
   });
 });
