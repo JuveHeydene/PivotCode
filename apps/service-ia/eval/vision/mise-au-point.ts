@@ -9,14 +9,14 @@
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
 import type { ValeurPropriete } from '@plateforme/noyau';
 
-const n = (composant: string, proprietes: Record<string, ValeurPropriete>, enfants?: NoeudImbrique[]): NoeudImbrique => ({
+export const n = (composant: string, proprietes: Record<string, ValeurPropriete>, enfants?: NoeudImbrique[]): NoeudImbrique => ({
   composant,
   proprietes,
   ...(enfants === undefined ? {} : { enfants }),
 });
 
 /** Une application d'une page, dont tout le contenu est dans un Conteneur en colonne (règle 3). */
-const page = (nom: string, largeur: number, enfants: NoeudImbrique[], fond?: string): DocumentImbrique => ({
+export const page = (nom: string, largeur: number, enfants: NoeudImbrique[], fond?: string): DocumentImbrique => ({
   format: 'pivot-imbrique',
   versionMetamodele: 3,
   racine: n('Application', { nom }, [
