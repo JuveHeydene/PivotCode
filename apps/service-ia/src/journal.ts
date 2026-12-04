@@ -29,8 +29,10 @@ export type EntreeJournal = {
   readonly avertissements: readonly string[];
   readonly tailleDocumentSortie: number | null;
   readonly etapes: ResultatAgent['etapes'];
-  /** Phase 23 : « vision » pour POST /vision (absent pour /agent, comme avant). */
-  readonly route?: 'vision';
+  /** Phase 23 : « vision » pour POST /vision ; phase 24 : « conversation » (absent pour /agent, comme avant). */
+  readonly route?: 'vision' | 'conversation';
+  /** Phase 24 : le fil de conversation d'où vient la demande (l'instruction est celle écrite par le modèle). */
+  readonly fil?: string;
   /** Phase 23 : ce que l'on sait de l'image, SANS l'image (elle peut contenir des données personnelles). */
   readonly image?: { readonly type: string; readonly largeur: number; readonly hauteur: number; readonly octets: number };
 };

@@ -1,0 +1,83 @@
+{
+  "message": "Annule ce dernier changement de couleur.",
+  "reponse": "Le bouton « Commander » a été remis en bleu (#2f6fde), comme dans la version initiale. L'application est à nouveau conforme à vos premières demandes.",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page « Accueil », remets la couleur du bouton « Commander » à la couleur du thème « primaire » (couleur par défaut).",
+      "succes": true,
+      "resume": "Le bouton « Commander » a été mis à jour avec la couleur primaire du thème (bleu #2f6fde), comme demandé.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 54924,
+      "api": null,
+      "changements": [
+        "Bouton « Commander » : couleur #ff0000 → #2f6fde"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa",
+        "couleurPrimaire": "#2f6fde",
+        "couleurSecondaire": "#7c3aed",
+        "couleurSucces": "#1f9d55",
+        "couleurDanger": "#c4352b",
+        "couleurNeutre": "#1d2129",
+        "couleurGris": "#6b7280",
+        "couleurClair": "#f4f5f7",
+        "couleurBlanc": "#ffffff"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 104
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "#2f6fde",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

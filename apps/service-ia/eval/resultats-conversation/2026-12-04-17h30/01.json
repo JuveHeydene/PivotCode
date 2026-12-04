@@ -1,0 +1,62 @@
+{
+  "message": "Crée la page d’accueil de ma boutique de pagnes « Wax Awa » : un titre, une phrase de présentation et un bouton « Commander ».",
+  "reponse": "La page d'accueil de votre boutique « Wax Awa » est maintenant créée avec le titre, la phrase de présentation et le bouton « Commander ». Vous pouvez la consulter et la personnaliser selon vos besoins !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Crée une page d'accueil nommée '/' avec un titre 'Wax Awa', une phrase de présentation 'Découvrez nos pagnes africains uniques et colorés.', et un bouton 'Commander'.",
+      "succes": true,
+      "resume": "La page d'accueil est créée avec le titre 'Wax Awa', une phrase de présentation et un bouton 'Commander' qui affiche un message de confirmation.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 33967,
+      "api": null
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes africains uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "actions": "notifier \"Merci pour votre commande !\""
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

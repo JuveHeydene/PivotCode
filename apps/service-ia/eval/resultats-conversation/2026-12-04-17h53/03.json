@@ -1,0 +1,75 @@
+{
+  "message": "Mets le bouton en vert.",
+  "reponse": "Le bouton « Commander » est maintenant en vert (#008000), comme demandé. L'application est prête pour votre boutique « Wax Awa » !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page « Accueil », change la couleur du bouton « Commander » en vert (couleur hexadécimale #008000).",
+      "succes": true,
+      "resume": "Le bouton « Commander » a été modifié en vert (#008000) sur la page « Accueil ».",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 39517,
+      "api": null,
+      "changements": [
+        "Bouton « Commander » : couleur primaire → #008000"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 104
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "#008000",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

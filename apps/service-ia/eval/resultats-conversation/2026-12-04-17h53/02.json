@@ -1,0 +1,75 @@
+{
+  "message": "Ajoute sous la phrase un champ pour le numéro de téléphone.",
+  "reponse": "Le champ pour le numéro de téléphone a été ajouté sous la phrase de présentation. L'application est désormais complète avec le titre, la présentation, le champ de saisie et le bouton « Commander ».",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page « Accueil », ajoute un champ de saisie pour le numéro de téléphone juste sous la phrase de présentation « Découvrez nos pagnes traditionnels africains, uniques et colorés. ».",
+      "succes": true,
+      "resume": "Un champ de saisie pour le numéro de téléphone a été ajouté sous la phrase de présentation, avec un libellé clair et une position bien définie.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 39827,
+      "api": null,
+      "changements": [
+        "ajouté : ChampTexte « Numéro de téléphone »"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 104
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

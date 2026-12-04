@@ -1,0 +1,61 @@
+{
+  "message": "Combien d’éléments y a-t-il sur la page, et quel est le texte du bouton ?",
+  "reponse": "Sur la page d'accueil, il y a **4 éléments** :\n1. Titre : « Bienvenue chez Wax Awa »\n2. Texte de présentation : « Découvrez nos pagnes traditionnels africains, uniques et colorés. »\n3. Champ de saisie : « Numéro de téléphone »\n4. Bouton : « Commander »\n\nLe texte du bouton est bien **« Commander »**.",
+  "actions": [],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 104
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "#ff0000",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

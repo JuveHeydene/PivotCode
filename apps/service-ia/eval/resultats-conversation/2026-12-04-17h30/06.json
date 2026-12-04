@@ -1,0 +1,73 @@
+{
+  "message": "Finalement, remets le bouton de la couleur qu’il avait avant.",
+  "reponse": "Le bouton « Commander » a été remis à sa couleur d’origine (rouge, couleur 'danger'). L’application est maintenant conforme à vos dernières préférences !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d'accueil, remets la couleur du bouton 'Commander' à celle qu’il avait avant (couleur 'danger').",
+      "succes": true,
+      "resume": "Le bouton 'Commander' a été remis à sa couleur d'origine, 'danger', comme demandé.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 39368,
+      "api": null
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes africains uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "danger",
+                "actions": "notifier \"Merci pour votre commande !\"",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

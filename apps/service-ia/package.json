@@ -14,6 +14,7 @@
     "essai:api": "tsx src/essai-api.ts",
     "essai:agent": "tsx src/essai-agent.ts",
     "essai:graphe": "tsx src/essai-graphe.ts",
+    "essai:conversation": "tsx src/essai-conversation.ts",
     "eval": "tsx eval/lancer.ts",
     "eval:renoter": "tsx eval/renoter.ts",
     "eval:rejouer": "tsx eval/rejouer.ts",

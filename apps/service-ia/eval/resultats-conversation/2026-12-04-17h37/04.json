@@ -1,0 +1,84 @@
+{
+  "message": "Non, plutôt en rouge.",
+  "reponse": "Le bouton « Commander » est maintenant en rouge, comme vous le souhaitez. La couleur primaire a été mise à jour en #c4352b. Tout est prêt !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d’accueil, change la couleur du bouton « Commander » en rouge (couleur primaire rouge).",
+      "succes": true,
+      "resume": "Le bouton « Commander » a été mis en rouge (couleur primaire rouge) sur la page d’accueil.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 57023,
+      "api": null,
+      "changements": [
+        "Application « Wax Awa » : couleurPrimaire #1f9d55 → #c4352b"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa",
+        "couleurPrimaire": "#c4352b",
+        "couleurSecondaire": "#7c3aed",
+        "couleurSucces": "#1f9d55",
+        "couleurDanger": "#c4352b",
+        "couleurNeutre": "#1d2129",
+        "couleurGris": "#6b7280",
+        "couleurClair": "#f4f5f7",
+        "couleurBlanc": "#ffffff"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Tél. :",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 128
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

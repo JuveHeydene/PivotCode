@@ -1,0 +1,84 @@
+{
+  "message": "Finalement, remets le bouton de la couleur qu’il avait avant.",
+  "reponse": "Le bouton « Commander » est de nouveau en vert (#1f9d55), comme avant. Tout est prêt !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d’accueil, remets la couleur du bouton « Commander » à la couleur primaire par défaut (vert #1f9d55).",
+      "succes": true,
+      "resume": "Le bouton « Commander » sur la page d’accueil a maintenant la couleur verte par défaut (#1f9d55), comme indiqué.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 59009,
+      "api": null,
+      "changements": [
+        "Bouton « Commander » : couleur primaire → #1f9d55"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa",
+        "couleurPrimaire": "#c4352b",
+        "couleurSecondaire": "#7c3aed",
+        "couleurSucces": "#1f9d55",
+        "couleurDanger": "#c4352b",
+        "couleurNeutre": "#1d2129",
+        "couleurGris": "#6b7280",
+        "couleurClair": "#f4f5f7",
+        "couleurBlanc": "#ffffff"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Tél. :",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "#1f9d55",
+                "x": 24,
+                "y": 128
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

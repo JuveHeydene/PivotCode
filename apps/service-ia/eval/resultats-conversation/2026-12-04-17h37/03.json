@@ -1,0 +1,91 @@
+{
+  "message": "Mets le bouton en vert.",
+  "reponse": "Le bouton « Commander » est maintenant en vert, comme demandé. La couleur primaire verte (#1f9d55) a été appliquée à l’application. Tout est prêt !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d’accueil, change la couleur du bouton « Commander » en vert (couleur primaire verte).",
+      "succes": true,
+      "resume": "Le bouton « Commander » a été mis en vert (couleur primaire verte) sur la page d’accueil.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 56827,
+      "api": null,
+      "changements": [
+        "Application « Wax Awa » : couleurPrimaire (par défaut) → #1f9d55",
+        "Application « Wax Awa » : couleurSecondaire (par défaut) → #7c3aed",
+        "Application « Wax Awa » : couleurSucces (par défaut) → #1f9d55",
+        "Application « Wax Awa » : couleurDanger (par défaut) → #c4352b",
+        "Application « Wax Awa » : couleurNeutre (par défaut) → #1d2129",
+        "Application « Wax Awa » : couleurGris (par défaut) → #6b7280",
+        "Application « Wax Awa » : couleurClair (par défaut) → #f4f5f7",
+        "Application « Wax Awa » : couleurBlanc (par défaut) → #ffffff"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa",
+        "couleurPrimaire": "#1f9d55",
+        "couleurSecondaire": "#7c3aed",
+        "couleurSucces": "#1f9d55",
+        "couleurDanger": "#c4352b",
+        "couleurNeutre": "#1d2129",
+        "couleurGris": "#6b7280",
+        "couleurClair": "#f4f5f7",
+        "couleurBlanc": "#ffffff"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Tél. :",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 128
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

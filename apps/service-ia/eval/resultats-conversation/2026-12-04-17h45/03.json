@@ -1,0 +1,76 @@
+{
+  "message": "Mets le bouton en vert.",
+  "reponse": "Le bouton « Commander » est maintenant en vert (#008000), comme demandé. L’interface est prête pour les clients !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page « Accueil », change la couleur du bouton « Commander » en vert (#008000).",
+      "succes": true,
+      "resume": "Le bouton « Commander » sur la page « Accueil » a été modifié en vert (#008000), comme demandé.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 43017,
+      "api": null,
+      "changements": [
+        "Bouton « Commander » : couleur primaire → #008000"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez notre collection de pagnes africains uniques et colorés",
+                "x": 24,
+                "y": 72
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Téléphone",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 120
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "#008000",
+                "x": 24,
+                "y": 168
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

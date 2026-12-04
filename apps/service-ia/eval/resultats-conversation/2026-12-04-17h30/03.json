@@ -1,0 +1,73 @@
+{
+  "message": "Mets le bouton en vert.",
+  "reponse": "Le bouton « Commander » est maintenant en vert (couleur 'succes') sur la page d'accueil. L’application est prête pour une première présentation !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d'accueil, change la couleur du bouton 'Commander' en vert.",
+      "succes": true,
+      "resume": "Le bouton 'Commander' a été mis en vert (couleur 'succes') sur la page d'accueil.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 39800,
+      "api": null
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes africains uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "succes",
+                "actions": "notifier \"Merci pour votre commande !\"",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

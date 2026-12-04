@@ -1,0 +1,77 @@
+{
+  "message": "Ajoute sous la phrase un champ pour le numéro de téléphone.",
+  "reponse": "Le champ de saisie pour le numéro de téléphone est ajouté sous la phrase de présentation. Le bouton « Commander » a été légèrement déplacé pour mieux s’adapter à l’interface. Tout est prêt !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page « Accueil », ajoute un champ de saisie sous la phrase de présentation, avec l'étiquette « Téléphone » et un placeholder « Ex. : 06 12 34 56 78 ».",
+      "succes": true,
+      "resume": "Un champ de saisie pour le téléphone a été ajouté sous la phrase de présentation, avec l'étiquette « Téléphone » et le placeholder « Ex. : 06 12 34 56 78 ».",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 45419,
+      "api": null,
+      "changements": [
+        "ajouté : ChampTexte « Téléphone »",
+        "Bouton « Commander » : y 120 → 168"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez notre collection de pagnes africains uniques et colorés",
+                "x": 24,
+                "y": 72
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Téléphone",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 120
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 168
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

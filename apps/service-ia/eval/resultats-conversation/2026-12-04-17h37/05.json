@@ -1,0 +1,70 @@
+{
+  "message": "Combien d’éléments y a-t-il sur la page, et quel est le texte du bouton ?",
+  "reponse": "Sur la page d’accueil, il y a **4 éléments** :\n1. Titre : « Bienvenue chez Wax Awa »\n2. Texte de présentation : « Découvrez nos pagnes traditionnels africains, uniques et colorés. »\n3. Champ de saisie pour le numéro de téléphone (« Tél. : »)\n4. Bouton : « Commander »\n\nLe texte du bouton est bien **« Commander »**.",
+  "actions": [],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa",
+        "couleurPrimaire": "#c4352b",
+        "couleurSecondaire": "#7c3aed",
+        "couleurSucces": "#1f9d55",
+        "couleurDanger": "#c4352b",
+        "couleurNeutre": "#1d2129",
+        "couleurGris": "#6b7280",
+        "couleurClair": "#f4f5f7",
+        "couleurBlanc": "#ffffff"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Tél. :",
+                "genre": "telephone",
+                "indication": "Ex. : 06 12 34 56 78",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 128
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

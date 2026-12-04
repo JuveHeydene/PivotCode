@@ -1,0 +1,68 @@
+{
+  "message": "Crée la page d’accueil de ma boutique de pagnes « Wax Awa » : un titre, une phrase de présentation et un bouton « Commander ».",
+  "reponse": "La page d'accueil de votre boutique « Wax Awa » est maintenant prête avec le titre, la phrase de présentation et le bouton « Commander ». Tout est conforme à vos attentes !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Ajoute une page nommée « Accueil » avec un titre « Bienvenue chez Wax Awa », une phrase de présentation « Découvrez nos pagnes traditionnels africains, uniques et colorés. », et un bouton « Commander » en bas de la page.",
+      "succes": true,
+      "resume": "La page Accueil a été mise à jour avec un titre, une phrase de présentation et un bouton « Commander » en bas de la page.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 33308,
+      "api": null,
+      "changements": [
+        "ajouté : Titre « Bienvenue chez Wax Awa »",
+        "ajouté : Texte « Découvrez nos pagnes traditionnels africains, uniques et … »",
+        "ajouté : Bouton « Commander » (couleur du thème « primaire »)"
+      ]
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Bienvenue chez Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes traditionnels africains, uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "x": 24,
+                "y": 128
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

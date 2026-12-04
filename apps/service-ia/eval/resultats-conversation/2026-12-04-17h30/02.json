@@ -1,0 +1,73 @@
+{
+  "message": "Ajoute sous la phrase un champ pour le numéro de téléphone.",
+  "reponse": "Le champ pour entrer le numéro de téléphone a été ajouté sous la phrase de présentation sur la page d'accueil. Tout est prêt pour que vos clients puissent commander facilement !",
+  "actions": [
+    {
+      "outil": "modifier_document",
+      "instruction": "Sur la page d'accueil, ajoute un champ de texte sous la phrase de présentation pour entrer le numéro de téléphone.",
+      "succes": true,
+      "resume": "Un champ de texte pour entrer le numéro de téléphone a été ajouté sous la phrase de présentation, avec un libellé clair et une position bien définie.",
+      "erreurs": [],
+      "tours": 1,
+      "dureeMs": 41352,
+      "api": null
+    }
+  ],
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Titre",
+              "proprietes": {
+                "contenu": "Wax Awa",
+                "niveau": "1",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Découvrez nos pagnes africains uniques et colorés.",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "ChampTexte",
+              "proprietes": {
+                "libelle": "Numéro de téléphone",
+                "genre": "telephone",
+                "x": 24,
+                "y": 112
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Commander",
+                "couleur": "primaire",
+                "actions": "notifier \"Merci pour votre commande !\"",
+                "x": 24,
+                "y": 160
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
