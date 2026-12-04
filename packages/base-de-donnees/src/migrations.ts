@@ -53,6 +53,24 @@ export const MIGRATIONS: readonly Migration[] = [
       CREATE INDEX applications_utilisateur ON applications (utilisateur_id, modifie_le DESC);
     `,
   },
+  {
+    numero: 2,
+    nom: 'fils de conversation',
+    sql: `
+      -- Phase 24 bis, étape 4 : à QUI appartient chaque fil de conversation. Le contenu du fil
+      -- (messages, document, historique) est gardé par LangGraph lui-même (PostgresSaver, schéma
+      -- « langgraph ») sous le même identifiant (thread_id = fils.id).
+      CREATE TABLE fils (
+        id             text PRIMARY KEY CHECK (id ~ '^[A-Za-z0-9_-]{1,100}$'),
+        utilisateur_id uuid NOT NULL REFERENCES utilisateurs (id) ON DELETE CASCADE,
+        application_id uuid REFERENCES applications (id) ON DELETE SET NULL,
+        titre          text NOT NULL DEFAULT '' CHECK (length(titre) <= 200),
+        cree_le        timestamptz NOT NULL DEFAULT now(),
+        modifie_le     timestamptz NOT NULL DEFAULT now()
+      );
+      CREATE INDEX fils_utilisateur ON fils (utilisateur_id, modifie_le DESC);
+    `,
+  },
 ];
 
 const empreinte = (sql: string) => createHash('sha256').update(sql).digest('hex');

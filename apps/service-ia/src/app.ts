@@ -1,7 +1,12 @@
 // L'application HTTP (Hono), séparée du démarrage du serveur : les tests
 // l'appellent directement avec `app.request(...)`, sans ouvrir de port.
 import { Hono } from 'hono';
+import type { Context } from 'hono';
+import { getCookie } from 'hono/cookie';
 import { cors } from 'hono/cors';
+import { MemorySaver } from '@langchain/langgraph';
+import type { BaseCheckpointSaver } from '@langchain/langgraph';
+import type { Comptes, Fils, Utilisateur } from '@plateforme/base-de-donnees';
 import { z } from 'zod';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import { depuisImbrique } from '@plateforme/format-imbrique';
@@ -37,7 +42,12 @@ const schemaConversation = z.object({
   fil: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/, 'fil : lettres, chiffres, « - » et « _ », 100 au plus').optional(),
   message: z.string().trim().min(1, 'message vide').max(2000, 'message trop long (2000 caractères au plus)'),
   document: z.unknown(),
+  /** Phase 24 bis : l'application (du compte) à laquelle rattacher un NOUVEAU fil. */
+  application: z.string().max(100).optional(),
 });
+
+/** Phase 24 bis : le cookie de session posé par apps/serveur (même nom, même table). */
+export const COOKIE_SESSION = 'pivot_session';
 
 export type OptionsApp = {
   /** Le réseau pour les API (injecté : les tests passent un faux). Défaut : fetch. */
@@ -46,6 +56,14 @@ export type OptionsApp = {
   readonly journal?: Journal;
   /** Phase 24 : le modèle de la conversation (avec outils). Défaut : ChatOllama sur la config. */
   readonly appelerModele?: AppelerModele;
+  /**
+   * Phase 24 bis : les COMPTES. Avec `acces`, la conversation exige une session (le cookie du
+   * serveur de PivotCode) et chaque fil appartient à un utilisateur. Sans `acces` (tests, essais
+   * en ligne de commande, SANS_COMPTE=oui), la conversation reste ouverte, comme à la phase 24.
+   */
+  readonly acces?: { readonly comptes: Pick<Comptes, 'lireSession'>; readonly fils: Fils };
+  /** Phase 24 bis : où LangGraph garde les fils (PostgresSaver). Défaut : en mémoire vive. */
+  readonly memoire?: BaseCheckpointSaver;
 };
 
 export function creerApp(config: Config, modele: Modele, options: OptionsApp = {}): Hono {
@@ -56,7 +74,9 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
   const depsAgent = { modele, catalogue, ...(options.recuperer === undefined ? {} : { recuperer: options.recuperer }) };
 
   // Phase 24 : la conversation. Son seul outil, « modifier_document », appelle la boucle de /agent.
+  const memoire = options.memoire ?? new MemorySaver();
   const conversation = creerConversation({
+    memoire,
     appelerModele: options.appelerModele ?? appelerOllama(config),
     outils: [
       outilModifierDocument(
@@ -137,7 +157,18 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
   // Phase 24 : un message dans un fil de conversation → la réponse, et le document s'il a changé.
   // Le document envoyé par l'éditeur est la vérité (l'auteur a pu le modifier à la souris entre
   // deux messages) : il remplace celui du fil. 400 s'il est invalide ; 503 si le modèle ne répond pas.
+  // Phase 24 bis : qui parle ? (null si la conversation est ouverte, sans comptes)
+  const acces = options.acces;
+  const qui = async (c: Context): Promise<Utilisateur | null> => {
+    if (acces === undefined) return null;
+    const jeton = getCookie(c, COOKIE_SESSION);
+    return jeton === undefined ? null : acces.comptes.lireSession(jeton);
+  };
+  const nonConnecte = (c: Context) => c.json({ succes: false, erreurs: ['Non connecté.'] }, 401);
+
   app.post('/conversation', async (c) => {
+    const utilisateur = await qui(c);
+    if (acces !== undefined && utilisateur === null) return nonConnecte(c);
     let corps: unknown;
     try {
       corps = await c.req.json();
@@ -150,11 +181,36 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
     const depart = depuisImbrique(lu.data.document, catalogue);
     if (!depart.succes) return c.json({ succes: false, erreurs: depart.erreurs.map((e) => `Document reçu invalide : ${e.message}`) }, 400);
     const fil = lu.data.fil ?? crypto.randomUUID();
+    if (acces !== undefined && utilisateur !== null) {
+      // Le fil est à CET utilisateur (créé à son nom s'il est nouveau) ; celui d'un autre : 404.
+      const r = await acces.fils.utiliser(utilisateur.id, fil, { applicationId: lu.data.application ?? null, titre: lu.data.message.slice(0, 80) });
+      if (!r.ok) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
+    }
     try {
       return c.json(await converser(conversation, { fil, message: lu.data.message, document: lu.data.document as DocumentImbrique }));
     } catch (e) {
       return c.json({ succes: false, fil, erreurs: [`Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`] }, 503);
     }
+  });
+
+  // Phase 24 bis : MES fils (d'une application, si elle est donnée), les plus récents d'abord.
+  app.get('/conversations', async (c) => {
+    if (acces === undefined) return c.json({ succes: false, erreurs: ['Les fils ne sont listés qu’avec des comptes.'] }, 404);
+    const utilisateur = await qui(c);
+    if (utilisateur === null) return nonConnecte(c);
+    const application = c.req.query('application');
+    return c.json({ succes: true, fils: await acces.fils.lister(utilisateur.id, application) });
+  });
+
+  // Phase 24 bis : supprimer un de MES fils, et tout son contenu (messages, documents gardés).
+  app.delete('/conversations/:fil', async (c) => {
+    if (acces === undefined) return c.json({ succes: false, erreurs: ['Les fils ne sont supprimés qu’avec des comptes.'] }, 404);
+    const utilisateur = await qui(c);
+    if (utilisateur === null) return nonConnecte(c);
+    const fil = c.req.param('fil');
+    if (!(await acces.fils.supprimer(utilisateur.id, fil))) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
+    await memoire.deleteThread(fil);
+    return c.json({ succes: true });
   });
 
   return app;

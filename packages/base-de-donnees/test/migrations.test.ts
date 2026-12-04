@@ -24,29 +24,32 @@ describe.each(MOTEURS)('%s', (_nom, ouvrir) => {
 
   it('une base vide reçoit toutes les migrations ; le schéma est là', async () => {
     const b = await neuve();
-    expect(await migrer(b)).toEqual({ appliquees: [1], dejaLa: [] });
-    expect(await tables(b)).toEqual(['applications', 'migrations', 'sessions', 'utilisateurs']);
+    expect(await migrer(b)).toEqual({ appliquees: [1, 2], dejaLa: [] });
+    expect(await tables(b)).toEqual(['applications', 'fils', 'migrations', 'sessions', 'utilisateurs']);
   });
 
   it('une seconde fois, rien n’est rejoué', async () => {
     const b = await neuve();
     await migrer(b);
-    expect(await migrer(b)).toEqual({ appliquees: [], dejaLa: [1] });
-    expect(await b.requete('SELECT numero, nom FROM migrations')).toEqual([{ numero: 1, nom: 'comptes et applications' }]);
+    expect(await migrer(b)).toEqual({ appliquees: [], dejaLa: [1, 2] });
+    expect(await b.requete('SELECT numero, nom FROM migrations ORDER BY numero')).toEqual([
+      { numero: 1, nom: 'comptes et applications' },
+      { numero: 2, nom: 'fils de conversation' },
+    ]);
   });
 
   it('deux démarrages en même temps : une seule application (le verrou)', async () => {
     const b = await neuve();
     const bilans = await Promise.all([migrer(b), migrer(b)]);
-    expect(bilans.map((x) => x.appliquees).sort()).toEqual([[], [1]]);
-    expect(await b.requete('SELECT count(*)::int AS n FROM migrations')).toEqual([{ n: 1 }]);
+    expect(bilans.map((x) => x.appliquees).sort()).toEqual([[], [1, 2]]);
+    expect(await b.requete('SELECT count(*)::int AS n FROM migrations')).toEqual([{ n: 2 }]);
   });
 
   it('une nouvelle migration s’applique seule, après les anciennes', async () => {
     const b = await neuve();
     await migrer(b);
-    const plus = [...MIGRATIONS, { numero: 2, nom: 'essai', sql: 'CREATE TABLE essai (a integer)' }];
-    expect(await migrer(b, plus)).toEqual({ appliquees: [2], dejaLa: [1] });
+    const plus = [...MIGRATIONS, { numero: 99, nom: 'essai', sql: 'CREATE TABLE essai (a integer)' }];
+    expect(await migrer(b, plus)).toEqual({ appliquees: [99], dejaLa: [1, 2] });
     expect(await tables(b)).toContain('essai');
   });
 
@@ -59,13 +62,13 @@ describe.each(MOTEURS)('%s', (_nom, ouvrir) => {
 
   it('une base plus récente que le code est refusée', async () => {
     const b = await neuve();
-    await migrer(b, [...MIGRATIONS, { numero: 2, nom: 'future', sql: 'SELECT 1' }]);
+    await migrer(b, [...MIGRATIONS, { numero: 99, nom: 'future', sql: 'SELECT 1' }]);
     await expect(migrer(b)).rejects.toThrow(/inconnue de ce code/);
   });
 
   it('une migration qui échoue ne laisse RIEN (pas même celles d’avant, dans le même passage)', async () => {
     const b = await neuve();
-    const cassee = [...MIGRATIONS, { numero: 2, nom: 'cassée', sql: 'CREATE TABLE x (a integer); SELECT * FROM table_absente;' }];
+    const cassee = [...MIGRATIONS, { numero: 99, nom: 'cassée', sql: 'CREATE TABLE x (a integer); SELECT * FROM table_absente;' }];
     await expect(migrer(b, cassee)).rejects.toThrow();
     expect(await tables(b)).toEqual([]);
   });

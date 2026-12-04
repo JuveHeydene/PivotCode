@@ -52,7 +52,7 @@ Pourquoi LangGraph ici, et pas aux phases 22 et 23 : là, la boucle « générer
 
 Le découpage sera revu après l'étape 0, selon ce que le modèle sait vraiment faire.
 
-> **04/12/2026, après l'étape 1 :** la [phase 24 bis](../24b-phase-24-bis-comptes-et-base-de-donnees/README.md) (comptes, base PostgreSQL) s'intercale ici. L'étape 2 (le panneau) reprendra ensuite, avec un utilisateur connecté et des fils enregistrés en base.
+> **04/12/2026, après l'étape 1 :** la [phase 24 bis](../24b-phase-24-bis-comptes-et-base-de-donnees/README.md) (comptes, base PostgreSQL) s'intercale ici. L'étape 2 (le panneau) reprendra ensuite, avec un utilisateur connecté et des fils enregistrés en base. La phase 24 bis est **close** le même jour ([bilan](../24b-phase-24-bis-comptes-et-base-de-donnees/00-objectifs-et-bilan.md)) : `/conversation` exige désormais une session, et `GET /conversations` liste les fils d'un compte.
 
 ## 3. Pièges connus d'avance
 

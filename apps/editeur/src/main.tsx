@@ -34,11 +34,12 @@ if (SANS_COMPTE) {
   );
 } else {
   const client = creerClient((import.meta.env['VITE_SERVEUR'] as string | undefined) ?? undefined);
+  // L'assistant passe par le proxy /ia (même origine) : le cookie de session l'accompagne.
   // L'application gardée dans ce navigateur avant les comptes : proposée à l'import.
   const lireDocumentLocal = () => new DepotLocalStorage(CLE_STOCKAGE).charger();
   createRoot(racine).render(
     <StrictMode>
-      <Plateforme client={client} catalogue={catalogue} lireDocumentLocal={lireDocumentLocal} />
+      <Plateforme client={client} catalogue={catalogue} lireDocumentLocal={lireDocumentLocal} editeur={{ serviceIa: (import.meta.env['VITE_SERVICE_IA'] as string | undefined) ?? '/ia' }} />
     </StrictMode>,
   );
 }

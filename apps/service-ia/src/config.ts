@@ -1,5 +1,6 @@
 // Les réglages du service, lus une seule fois au démarrage.
 // Rien de secret : le modèle est local (Ollama), il n'y a pas de clé d'API.
+import { adresseBase } from '@plateforme/base-de-donnees';
 
 export type Config = {
   /** Port HTTP du service. */
@@ -16,6 +17,10 @@ export type Config = {
   readonly numCtx: number;
   /** Dossier du journal (une ligne JSON par demande à /agent), ou null pour ne rien journaliser. */
   readonly journal: string | null;
+  /** Phase 24 bis : l'adresse de PostgreSQL (comptes, fils de conversation). */
+  readonly base: string;
+  /** Phase 24 bis : SANS_COMPTE=oui — conversation ouverte, fils en mémoire vive (comme à la phase 24). */
+  readonly sansCompte: boolean;
 };
 
 export function lireConfig(env: Readonly<Record<string, string | undefined>> = process.env): Config {
@@ -27,5 +32,7 @@ export function lireConfig(env: Readonly<Record<string, string | undefined>> = p
     modele: env['MODELE'] ?? 'qwen3-vl:8b-instruct',
     numCtx: Number(env['NUM_CTX'] ?? 32768),
     journal: env['JOURNAL'] === 'non' ? null : (env['JOURNAL'] ?? 'journal'),
+    base: adresseBase(env),
+    sansCompte: env['SANS_COMPTE'] === 'oui',
   };
 }

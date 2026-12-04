@@ -185,6 +185,20 @@ export function outilModifierDocument(
 export const NOM_ANNULER = 'annuler_derniere_modification';
 
 /**
+ * Deux documents ont-ils le même CONTENU ? L'ordre des clés d'un objet ne compte pas (PostgreSQL
+ * les réordonne en jsonb, l'éditeur les réécrit à sa façon) ; l'ordre d'une liste, si (l'ordre des
+ * enfants est l'ordre à l'écran). Phase 24 bis, étape 4.
+ */
+export function memeContenu(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => memeContenu(x, b[i]));
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+  const ka = Object.keys(a).filter((k) => (a as Record<string, unknown>)[k] !== undefined);
+  const kb = Object.keys(b).filter((k) => (b as Record<string, unknown>)[k] !== undefined);
+  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && memeContenu((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+}
+
+/**
  * Annuler la dernière modification du fil : le document d'AVANT est remis tel quel, sans modèle
  * ni boucle (instantané). Essai réel de l'étape 1 : demander au modèle de « refaire » l'ancien
  * état échouait (il remettait la couleur d'origine, pas celle d'avant), même avec la ligne
@@ -213,7 +227,7 @@ export function outilAnnuler(catalogue: Catalogue): OutilPivot {
         const e = 'aucune modification à annuler dans cette conversation';
         return { texte: `RIEN À ANNULER : ${e}.`, action: action(false, null, [e]) };
       }
-      if (JSON.stringify(contexte.document) !== JSON.stringify(derniere.apres)) {
+      if (!memeContenu(contexte.document, derniere.apres)) {
         const e = 'l’application a été modifiée depuis (dans l’éditeur) ; l’auteur peut utiliser Ctrl+Z dans l’éditeur';
         return { texte: `REFUSÉ : ${e}.`, action: action(false, null, [e]) };
       }

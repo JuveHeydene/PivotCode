@@ -1,5 +1,7 @@
 # Phase 24 bis — Guide : les comptes et la base de données
 
+> **Close le 04/12/2026** : bilan dans [00-objectifs-et-bilan.md](00-objectifs-et-bilan.md).
+>
 > **Décidée le 04/12/2026**, au milieu de la phase 24, juste après son étape 1. Le choix de l'auteur : PostgreSQL dans Docker, **tout de suite**, pour que le panneau de conversation (étape 2 de la phase 24) sache déjà qui est connecté.
 
 ## 0. Pourquoi cette phase
@@ -37,7 +39,7 @@ Une plateforme low-code, elle, a des **utilisateurs** :
 | 1 | **Comptes** : inscription, connexion, déconnexion ; mot de passe haché ; session dans un cookie httpOnly ; rôles `administrateur` et `utilisateur` (le premier compte est administrateur) | ✅ Faite : 22 tests du serveur, 18 × 2 des comptes ; essai réel (curl, vrai PostgreSQL) |
 | 2 | **Les applications de chaque utilisateur** : créer, lister, ouvrir, enregistrer et supprimer, chacune validée par le noyau ; isolation stricte entre comptes | ✅ Faite : 12 tests du serveur, 8 × 2 en base ; essai réel (vrai document, image de 2 Mo, deux comptes, redémarrage) |
 | 3 | **L'éditeur** : connexion, inscription, page « Mes applications », enregistrement sur le serveur, rechargement à la reconnexion ; espace administrateur | ✅ Faite : 28 tests de l'éditeur ; recette Chrome 8/8 (deux personnes, deux onglets, administration) |
-| 4 | **Les conversations enregistrées** : la mémoire de LangGraph dans PostgreSQL, par utilisateur ; `/conversation` exige d'être connecté | Un fil survit au redémarrage du service ; le fil d'un autre est refusé |
+| 4 | **Les conversations enregistrées** : la mémoire de LangGraph dans PostgreSQL, par utilisateur ; `/conversation` exige d'être connecté | ✅ Faite : 6 × 2 tests des fils, 9 du service IA (dont 2 sur le vrai PostgreSQL) ; essai réel avec le vrai modèle : un fil survit au redémarrage du service, le fil d'un autre est refusé |
 
 ## 3. Pièges connus d'avance
 

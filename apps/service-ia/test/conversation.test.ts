@@ -272,6 +272,22 @@ describe('annuler_derniere_modification : déterministe, sans modèle', () => {
     expect(change.texte).toMatch(/^REFUSÉ : l’application a été modifiée depuis/);
     expect(change.document).toBeUndefined();
   });
+
+  it('le MÊME document, clés dans un autre ordre (relu de PostgreSQL / jsonb, ou de l’éditeur) : annulé quand même', async () => {
+    const outil = outilAnnuler(catalogue);
+    const apres = doc([texte('ajouté')]);
+    // Toutes les clés de tous les objets à l'envers : même contenu, autre texte JSON.
+    const renverser = (v: unknown): unknown =>
+      Array.isArray(v) ? v.map(renverser) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.entries(v).reverse().map(([k, x]) => [k, renverser(x)])) : v;
+    const relu = renverser(apres) as typeof apres;
+    expect(JSON.stringify(relu)).not.toBe(JSON.stringify(apres));
+    const r = await outil.executer({}, { document: relu, fil: 'f', historique: [{ avant: doc([]), apres, instruction: 'ajoute' }] });
+    expect(r.texte).toMatch(/^FAIT/);
+    expect(r.document).toEqual(doc([]));
+    // L'ordre des ENFANTS, lui, compte : ce n'est plus le même document.
+    const refuse = await outil.executer({}, { document: doc([texte('b'), texte('a')]), fil: 'f', historique: [{ avant: doc([]), apres: doc([texte('a'), texte('b')]), instruction: 'ajoute' }] });
+    expect(refuse.texte).toMatch(/^REFUSÉ/);
+  });
 });
 
 describe('POST /conversation', () => {
