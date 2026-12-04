@@ -10,10 +10,11 @@
     "test": "vitest run",
     "lint": "oxlint",
     "preview": "vite preview",
-    "recette": "vite build && node recette/recette.mjs",
-    "recette:export": "vite build && node recette/export.mjs",
-    "recette:assistant": "vite build && node recette/assistant.mjs",
-    "recette:vision": "vite build && node recette/vision.mjs"
+    "recette": "VITE_SANS_COMPTE=oui vite build && node recette/recette.mjs",
+    "recette:export": "VITE_SANS_COMPTE=oui vite build && node recette/export.mjs",
+    "recette:assistant": "VITE_SANS_COMPTE=oui vite build && node recette/assistant.mjs",
+    "recette:vision": "VITE_SANS_COMPTE=oui vite build && node recette/vision.mjs",
+    "recette:comptes": "vite build && node recette/comptes.mjs"
   },
   "dependencies": {
     "@plateforme/format-imbrique": "workspace:*",

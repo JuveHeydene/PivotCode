@@ -15,20 +15,28 @@ import type { Applications } from '@plateforme/base-de-donnees';
 import type { Env } from './outils-http';
 import { erreur, lireCorps } from './outils-http';
 
-const schemaCreation = z.object({ document: z.unknown().optional() });
+const schemaCreation = z.object({
+  document: z.unknown().optional(),
+  /** Le nom, si le document n'en porte pas (racine qui n'est pas une Application nommée). */
+  nom: z.string().trim().min(1, 'nom vide').max(200, 'nom trop long (200 caractères au plus)').optional(),
+});
 const schemaEnregistrement = z.object({
   document: z.unknown().optional(),
   version: z.number().int().min(1, 'version : 1 au moins'),
 });
 
-/** Lu par le noyau, puis remis sous forme canonique ; le nom vient de l'Application (racine). */
-export function normaliser(document: unknown, catalogue: Catalogue): { ok: true; document: DocumentImbrique; nom: string } | { ok: false; erreurs: string[] } {
+/**
+ * Lu par le noyau, puis remis sous forme canonique. Le nom vient de l'Application (racine), s'il y
+ * en a un ; sinon null (un document dont la racine est un Conteneur, comme l'exemple de l'éditeur).
+ */
+export function normaliser(document: unknown, catalogue: Catalogue): { ok: true; document: DocumentImbrique; nom: string | null } | { ok: false; erreurs: string[] } {
   if (document === undefined) return { ok: false, erreurs: ['document : obligatoire'] };
   const lu = depuisImbrique(document, catalogue);
   if (!lu.succes) return { ok: false, erreurs: lu.erreurs.map((e) => e.message) };
   const canonique = versImbrique(lu.document);
   const nom = canonique.racine.proprietes['nom'];
-  return { ok: true, document: canonique, nom: (typeof nom === 'string' && nom.trim().length > 0 ? nom.trim() : 'Sans nom').slice(0, 200) };
+  const nomDocument = canonique.racine.composant === 'Application' && typeof nom === 'string' && nom.trim().length > 0 ? nom.trim().slice(0, 200) : null;
+  return { ok: true, document: canonique, nom: nomDocument };
 }
 
 export function routesApplications(app: Hono<Env>, applications: Applications, options: { tailleMaxOctets: number }): void {
@@ -52,7 +60,8 @@ export function routesApplications(app: Hono<Env>, applications: Applications, o
     if (!lu.ok) return lu.reponse;
     const n = normaliser(lu.valeur.document, catalogue);
     if (!n.ok) return erreur(c, 400, 'Document invalide :', ...n.erreurs);
-    return c.json({ succes: true, application: await applications.creer(moi(c), { nom: n.nom, document: n.document }) }, 201);
+    const nom = n.nom ?? lu.valeur.nom ?? 'Sans nom';
+    return c.json({ succes: true, application: await applications.creer(moi(c), { nom, document: n.document }) }, 201);
   });
 
   app.get('/applications/:id', async (c) => {

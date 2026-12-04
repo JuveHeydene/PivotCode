@@ -36,7 +36,7 @@ Une plateforme low-code, elle, a des **utilisateurs** :
 | 0 | PostgreSQL dans Docker (`compose.yaml`) ; le paquet `@plateforme/base-de-donnees` (connexion, migrations) ; le schéma : utilisateurs, sessions, applications | ✅ Faite : les mêmes tests passent sur PGlite (en mémoire) et sur le vrai PostgreSQL |
 | 1 | **Comptes** : inscription, connexion, déconnexion ; mot de passe haché ; session dans un cookie httpOnly ; rôles `administrateur` et `utilisateur` (le premier compte est administrateur) | ✅ Faite : 22 tests du serveur, 18 × 2 des comptes ; essai réel (curl, vrai PostgreSQL) |
 | 2 | **Les applications de chaque utilisateur** : créer, lister, ouvrir, enregistrer et supprimer, chacune validée par le noyau ; isolation stricte entre comptes | ✅ Faite : 12 tests du serveur, 8 × 2 en base ; essai réel (vrai document, image de 2 Mo, deux comptes, redémarrage) |
-| 3 | **L'éditeur** : connexion, inscription, page « Mes applications », enregistrement sur le serveur, rechargement à la reconnexion ; espace administrateur | Tests de l'éditeur ; essai réel dans Chrome avec deux comptes |
+| 3 | **L'éditeur** : connexion, inscription, page « Mes applications », enregistrement sur le serveur, rechargement à la reconnexion ; espace administrateur | ✅ Faite : 28 tests de l'éditeur ; recette Chrome 8/8 (deux personnes, deux onglets, administration) |
 | 4 | **Les conversations enregistrées** : la mémoire de LangGraph dans PostgreSQL, par utilisateur ; `/conversation` exige d'être connecté | Un fil survit au redémarrage du service ; le fil d'un autre est refusé |
 
 ## 3. Pièges connus d'avance

@@ -76,6 +76,11 @@ describe.each(MOTEURS)('applications — %s', (_nom, ouvrir) => {
     expect((await apps().lire(awa, a.id))?.version).toBe(2);
   });
 
+  it('enregistrer avec un nom null garde le nom', async () => {
+    const a = await apps().creer(awa, { nom: 'Wax Awa', document: doc('x') });
+    expect(await apps().enregistrer(awa, a.id, { nom: null, document: doc('y'), version: 1 })).toMatchObject({ ok: true, application: { nom: 'Wax Awa', version: 2 } });
+  });
+
   it('supprimer : vrai une fois, puis introuvable', async () => {
     const a = await apps().creer(awa, { nom: 'Wax Awa', document: doc('x') });
     expect(await apps().supprimer(awa, a.id)).toBe(true);

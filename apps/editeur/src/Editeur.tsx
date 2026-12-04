@@ -1,6 +1,7 @@
 // Adaptateur entrant : l'interface graphique. Elle LIT le document (useDocument)
 // et ÉCRIT uniquement en envoyant des commandes au service (décision D2).
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   analyserActions,
   Catalogue,
@@ -66,6 +67,8 @@ type Props = {
   serviceIa?: string;
   /** Phase 23 : la préparation d'une image pour /vision (un <canvas> ; une doublure en test). */
   preparerImageVision?: typeof preparerImageVisionNavigateur;
+  /** Phase 24 bis : ce que la plateforme affiche dans la barre (retour à « Mes applications », état de l'enregistrement). */
+  enTete?: ReactNode;
 };
 
 /** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
@@ -84,6 +87,7 @@ export function Editeur({
   recupererIa = (adresse, options) => fetch(adresse, options),
   serviceIa = (import.meta.env['VITE_SERVICE_IA'] as string | undefined) ?? SERVICE_IA,
   preparerImageVision,
+  enTete,
 }: Props) {
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
@@ -362,7 +366,7 @@ export function Editeur({
   return (
     <div className="editeur" style={{ gridTemplateColumns: `${disposition.gauche}px minmax(0, 1fr) ${disposition.droite}px` }}>
       <header className="barre">
-        <h1>Plateforme low-code — éditeur</h1>
+        {enTete ?? <h1>Plateforme low-code — éditeur</h1>}
         <div className="barre-actions">
           <button type="button" onClick={annuler} disabled={!service.peutAnnuler()} title="Ctrl+Z">
             ↶ Annuler

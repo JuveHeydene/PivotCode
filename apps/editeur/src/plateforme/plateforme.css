@@ -1,0 +1,220 @@
+/* Phase 24 bis : les pages de la plateforme (connexion, mes applications, administration).
+   Mêmes couleurs que l'éditeur (variables de editeur.css). */
+
+.plateforme {
+  min-height: 100vh;
+  font-size: 0.95rem;
+}
+
+p.plateforme {
+  padding: 24px;
+  margin: 0;
+}
+
+.plateforme .aide {
+  color: var(--texte-doux);
+  font-size: 0.85rem;
+}
+
+/* --- Connexion ------------------------------------------------------------------------------ */
+
+.connexion {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.connexion .carte {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.connexion h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.connexion .sous-titre {
+  margin: -8px 0 4px;
+  color: var(--texte-doux);
+}
+
+.plateforme label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.plateforme input[type='text'],
+.plateforme input[type='email'],
+.plateforme input[type='password'] {
+  font-weight: normal;
+  padding: 7px 9px;
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.connexion .aide {
+  margin: -6px 0 0;
+}
+
+.connexion button[type='submit'] {
+  padding: 8px;
+}
+
+button:not([data-noeud-id]).lien {
+  border: none;
+  background: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* --- La barre du compte ----------------------------------------------------------------------- */
+
+.barre-compte {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.barre-compte nav {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+}
+
+.barre-compte a {
+  color: var(--texte-doux);
+  text-decoration: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.barre-compte a[aria-current='page'] {
+  color: var(--accent);
+  background: var(--accent-doux);
+}
+
+.barre-compte .qui {
+  color: var(--texte-doux);
+}
+
+/* --- Mes applications, administration ---------------------------------------------------------- */
+
+.plateforme .contenu {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+.plateforme .contenu h1 {
+  font-size: 1.3rem;
+}
+
+.creation {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.creation label {
+  flex: 1;
+}
+
+.import-local {
+  background: var(--accent-doux);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.applications {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.applications li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.applications button.ouvrir {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  text-align: left;
+  padding: 12px 14px;
+}
+
+.comptes {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+}
+
+.comptes th,
+.comptes td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.comptes tr.inactif td {
+  color: var(--texte-doux);
+}
+
+/* --- Dans la barre de l'éditeur ----------------------------------------------------------------- */
+
+.entete-application {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.entete-application h1 {
+  font-size: 1.05rem;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+}
+
+.etat-enregistrement {
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.etat-enregistrement.conflit,
+.etat-enregistrement.erreur,
+.etat-enregistrement.session-expiree {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.entete-application .conflit {
+  background: var(--danger-doux);
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}

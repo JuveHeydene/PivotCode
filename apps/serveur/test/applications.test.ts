@@ -118,6 +118,17 @@ describe('/applications', () => {
     expect(lue.document.racine.enfants[0].enfants[0].proprietes.contenu).toBe('Akwaaba');
   });
 
+  it('un document sans Application nommée (racine Conteneur) : le nom donné à la création, puis GARDÉ', async () => {
+    const conteneur = { format: 'pivot-imbrique', versionMetamodele: 3, racine: { composant: 'Conteneur', proprietes: {}, enfants: [{ composant: 'Texte', proprietes: { contenu: 'Bienvenue' } }] } };
+    expect((await appeler('POST', '/applications', awa, { document: conteneur })).corps['application'].nom).toBe('Sans nom');
+    const a = (await appeler('POST', '/applications', awa, { document: document('Wax Awa'), nom: 'ignoré' })).corps['application'];
+    expect(a.nom).toBe('Wax Awa'); // le document l'emporte
+    const r = await appeler('PUT', `/applications/${a.id}`, awa, { document: conteneur, version: 1 });
+    expect(r.corps['application']).toMatchObject({ nom: 'Wax Awa', version: 2 });
+    const b = (await appeler('POST', '/applications', awa, { document: conteneur, nom: 'Mon essai' })).corps['application'];
+    expect(b.nom).toBe('Mon essai');
+  });
+
   it('enregistrer un document invalide : 400, l’ancien reste', async () => {
     const a = (await appeler('POST', '/applications', awa, { document: document() })).corps['application'];
     expect((await appeler('PUT', `/applications/${a.id}`, awa, { document: { format: 'autre' }, version: 1 })).statut).toBe(400);

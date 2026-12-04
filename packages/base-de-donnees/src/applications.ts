@@ -62,12 +62,15 @@ export function creerApplications(base: Base, options: { maintenant?: () => Date
       return l === undefined ? null : versApplication(l);
     },
 
-    /** Remplace le document, si `version` est bien la version actuelle ; la version augmente de 1. */
-    async enregistrer(utilisateurId: string, id: string, entree: { nom: string; document: unknown; version: number }): Promise<ResultatEnregistrement> {
+    /**
+     * Remplace le document, si `version` est bien la version actuelle ; la version augmente de 1.
+     * `nom` null : le nom ne change pas (le document n'en porte pas).
+     */
+    async enregistrer(utilisateurId: string, id: string, entree: { nom: string | null; document: unknown; version: number }): Promise<ResultatEnregistrement> {
       if (!UUID.test(id)) return { ok: false, raison: 'introuvable' };
       // Une seule instruction : vérifier la version et écrire sont indissociables (pas de course).
       const [l] = await base.requete<Ligne>(
-        `UPDATE applications SET nom = $3, document = $4, version = version + 1, modifie_le = $6
+        `UPDATE applications SET nom = COALESCE($3, nom), document = $4, version = version + 1, modifie_le = $6
          WHERE id = $1 AND utilisateur_id = $2 AND version = $5 RETURNING ${RESUME}`,
         [id, utilisateurId, entree.nom, entree.document, entree.version, maintenant()],
       );
