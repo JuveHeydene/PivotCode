@@ -303,6 +303,7 @@ describe('reparer : propriétés mal rangées, listes en tableau JSON (phase 23,
   });
 
   it.each([
+    ['propriete (la forme vue à l’étape 2)', (p: Record<string, unknown>) => ({ composant: 'Page', propriete: p })],
     ['properties', (p: Record<string, unknown>) => ({ composant: 'Page', properties: p })],
     ['props', (p: Record<string, unknown>) => ({ composant: 'Page', props: p })],
     ['à plat', (p: Record<string, unknown>) => ({ composant: 'Page', ...p })],
@@ -344,5 +345,99 @@ describe('reparer : propriétés mal rangées, listes en tableau JSON (phase 23,
       ['liste', 'Tableau.lignes', 'Awa;Dakar\nKoffi;Abidjan'],
     ]);
     expect(depuisImbrique(repare, catalogue).succes).toBe(true);
+  });
+});
+
+describe('reparer : numéros recopiés dans une Liste (phase 23, étape 2, cas « taches »)', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+  const t = (contenu: string) => ({ composant: 'Texte', proprietes: { contenu } });
+  const doc = (liste: Record<string, unknown>) => ({
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: [{ composant: 'Page', proprietes: { titre: 'P', chemin: '/' }, enfants: [liste] }] },
+  });
+  const contenus = (d: unknown) =>
+    ((d as { racine: { enfants: { enfants: { enfants: { proprietes: { contenu: string } }[] }[] }[] } }).racine.enfants[0]?.enfants[0]?.enfants ?? []).map((e) => e.proprietes.contenu);
+
+  it('liste numérotée dont CHAQUE texte commence par son numéro, dans l’ordre → numéros retirés (la réponse brute réelle)', () => {
+    const { document, reparations } = reparer(doc({ composant: 'Liste', proprietes: { numerotee: true }, enfants: [t('1. Choisir le sujet'), t("2. Écrire l'état de l'art"), t('3) Évaluer')] }), catalogue);
+    expect(contenus(document)).toEqual(['Choisir le sujet', "Écrire l'état de l'art", 'Évaluer']);
+    expect(reparations.map((r) => [r.sorte, r.avant, r.apres])).toEqual([
+      ['numero', '1. Choisir le sujet', 'Choisir le sujet'],
+      ['numero', "2. Écrire l'état de l'art", "Écrire l'état de l'art"],
+      ['numero', '3) Évaluer', 'Évaluer'],
+    ]);
+  });
+
+  it('liste à puces dont chaque texte commence par la même puce → puces retirées', () => {
+    const { document } = reparer(doc({ composant: 'Liste', proprietes: {}, enfants: [t('• Lait'), t('• Pain')] }), catalogue);
+    expect(contenus(document)).toEqual(['Lait', 'Pain']);
+  });
+
+  it('ambigu → rien n’est touché : numéros hors d’ordre, un seul texte sans numéro, liste non numérotée avec des numéros, une année', () => {
+    for (const [proprietes, textes] of [
+      [{ numerotee: true }, ['2. B', '1. A']],
+      [{ numerotee: true }, ['1. A', 'B']],
+      [{}, ['1. A', '2. B']],
+      [{ numerotee: true }, ['2024 en bref']],
+      [{}, ['• A', '- B']],
+    ] as const) {
+      const { document, reparations } = reparer(doc({ composant: 'Liste', proprietes, enfants: textes.map(t) }), catalogue);
+      expect(contenus(document)).toEqual(textes);
+      expect(reparations.filter((r) => r.sorte === 'numero')).toEqual([]);
+    }
+  });
+});
+
+it('numéros : les Texte dont les propriétés sont sous « propriete » (réponse réelle v2) sont aussi corrigés', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+  const t = (contenu: string) => ({ composant: 'Texte', propriete: { contenu }, proprietes: {} });
+  const document = {
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: [{ composant: 'Page', proprietes: { titre: 'P', chemin: '/' }, enfants: [{ composant: 'Liste', propriete: { numerotee: true }, enfants: [t('1. A'), t('2. B')] }] }] },
+  };
+  const { document: repare, reparations } = reparer(document, catalogue);
+  expect(reparations.filter((r) => r.sorte === 'numero').map((r) => r.apres)).toEqual(['A', 'B']);
+  expect(reparations.filter((r) => r.sorte === 'proprietes')).toHaveLength(3); // une fois chacun, pas deux
+  expect(depuisImbrique(repare, catalogue).succes).toBe(true);
+});
+
+describe('reparer : la suite de l’interface sortie du Conteneur principal (phase 23, étape 2, « accueil » v5)', () => {
+  const catalogue = new Catalogue(composantsDeBase);
+  const doc = (enfantsPage: unknown[]) => ({
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: [{ composant: 'Page', proprietes: { titre: 'P', chemin: '/' }, enfants: enfantsPage }] },
+  });
+  const page = (d: unknown) => (d as { racine: { enfants: { enfants: { composant: string; enfants?: { composant: string }[] }[] }[] } }).racine.enfants[0];
+  const principal = (enfants: unknown[]) => ({ composant: 'Conteneur', proprietes: { direction: 'colonne', x: 0, y: 0 }, enfants });
+
+  it('la forme réelle : en-tête dans le Conteneur, le reste à côté, sans position → tout dans le Conteneur, dans l’ordre', () => {
+    const { document, reparations } = reparer(
+      doc([
+        principal([{ composant: 'Conteneur', proprietes: { direction: 'ligne' }, enfants: [{ composant: 'Texte', proprietes: { contenu: 'Saveurs du Sahel' } }] }]),
+        { composant: 'Separateur', proprietes: {} },
+        { composant: 'Titre', proprietes: { contenu: 'Une cuisine de chez nous', niveau: '2' } },
+      ]),
+      catalogue,
+    );
+    expect(page(document)?.enfants).toHaveLength(1);
+    expect(page(document)?.enfants[0]?.enfants?.map((e) => e.composant)).toEqual(['Conteneur', 'Separateur', 'Titre']);
+    expect(reparations.filter((r) => r.sorte === 'regroupement')).toHaveLength(1);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+  });
+
+  it('rien n’est touché : un enfant placé (l’agent de la phase 22), un premier enfant ailleurs qu’en (0, 0), un seul enfant', () => {
+    for (const enfants of [
+      [principal([]), { composant: 'Texte', proprietes: { contenu: 'Population', x: 24, y: 24 } }],
+      [{ composant: 'Conteneur', proprietes: { direction: 'colonne', x: 40, y: 0 }, enfants: [] }, { composant: 'Texte', proprietes: { contenu: 'a' } }],
+      [{ composant: 'Texte', proprietes: { contenu: 'a' } }, { composant: 'Texte', proprietes: { contenu: 'b' } }],
+      [principal([])],
+    ]) {
+      const { document, reparations } = reparer(doc(enfants), catalogue);
+      expect(page(document)?.enfants).toHaveLength(enfants.length);
+      expect(reparations.filter((r) => r.sorte === 'regroupement')).toEqual([]);
+    }
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
-import { decrireApi, decrireSelection, executerAgent, messageCorrection, verifierAvecDonnees } from '../src/agent';
+import { decrireApi, decrireSelection, estTropLongue, executerAgent, messageCorrection, verifierAvecDonnees } from '../src/agent';
 import { CATALOGUE_API } from '../src/api';
 import type { Recuperer } from '../src/api';
 import { creerApp } from '../src/app';
@@ -98,6 +98,20 @@ describe('executerAgent : sans API', () => {
     expect(r).toMatchObject({ succes: true, tours: 2 });
     expect(r.etapes.map((e) => e.etape)).toEqual(['boucle', 'document']);
     expect(requetes[1]?.messages?.at(-1)?.content).toMatch(/répétais le même texte/);
+  });
+
+  it('génération de plus de 5 minutes (fetch : UND_ERR_HEADERS_TIMEOUT) : un tour perdu, pas une panne', async () => {
+    const apres = doc([{ composant: 'Texte', proprietes: { contenu: 'Population', x: 24, y: 24, gras: true } }]);
+    const r = await agent(['!5min', reponse(apres)], { instruction: 'Mets ce texte en gras.' }).resultat;
+    expect(r).toMatchObject({ succes: true, tours: 2 });
+    expect(r.etapes[0]).toMatchObject({ etape: 'boucle', erreur: expect.stringContaining('UND_ERR_HEADERS_TIMEOUT') });
+    const echec = await agent(['!5min'], { instruction: 'x' }).resultat;
+    expect(echec).toMatchObject({ succes: false, tours: 3, erreurs: [expect.stringMatching(/5 minutes/)] });
+  });
+
+  it('un autre « fetch failed » (Ollama arrêté : ECONNREFUSED) reste une panne', () => {
+    expect(estTropLongue(new TypeError('fetch failed', { cause: Object.assign(new Error('connect'), { code: 'ECONNREFUSED' }) }))).toBe(false);
+    expect(estTropLongue(new Error('Headers Timeout Error'))).toBe(false);
   });
 
   it('trois générations coupées : un échec lisible (pas une exception, donc pas un 503)', async () => {

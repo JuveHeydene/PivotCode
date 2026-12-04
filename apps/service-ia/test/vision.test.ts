@@ -8,7 +8,7 @@ import { lireImage } from '../src/image';
 import type { ImageLue } from '../src/image';
 import type { EntreeJournal } from '../src/journal';
 import { Modele } from '../src/modele';
-import { MANUEL_VISION, REGLES_VISION, completerImages, executerVision, messageVision } from '../src/vision';
+import { MANUEL_VISION, REGLES_VISION, SCHEMA_VISION, completerImages, executerVision, messageVision } from '../src/vision';
 import { fauxOllama } from './outils';
 
 const catalogue = new Catalogue(composantsDeBase);
@@ -41,12 +41,12 @@ describe('le manuel vision', () => {
     expect(MANUEL_VISION).toContain('=== CATALOGUE DES COMPOSANTS ===');
     expect(MANUEL_VISION).toContain(REGLES_VISION);
     expect(MANUEL_VISION).not.toContain('=== LOGIQUE');
-    expect(MANUEL_VISION).not.toContain('=== EXEMPLE');
+    expect(MANUEL_VISION).toContain('=== EXEMPLE ===');
   });
 
   it('chaque composant cité dans les règles existe dans le catalogue (écrit exactement)', () => {
     const cites = new Set([...REGLES_VISION.matchAll(/\b([A-Z][A-Za-z]+)\b/g)].map((m) => m[1] as string));
-    const mots = new Set(['Réponds', 'Un', 'Aucun', 'Plusieurs', 'Des', 'La', 'Le', 'Choisis', 'Recopie', 'Une', 'Couleurs', 'Exception', 'Aucune', 'On', 'Les', 'Découpe', 'Recopie']);
+    const mots = new Set(['Réponds', 'Un', 'Aucun', 'Plusieurs', 'Des', 'La', 'Le', 'Choisis', 'Recopie', 'Une', 'Couleurs', 'Exception', 'Aucune', 'On', 'Les', 'Découpe', 'Recopie', 'Omets', 'Jamais']);
     // Les mots en capitales (UNIQUEMENT, IMAGE…) sont de l'insistance, pas des composants.
     const composants = [...cites].filter((m) => !mots.has(m) && m !== m.toUpperCase());
     expect(composants).toContain('CaseACocher'); // un nom avec deux majuscules de suite
@@ -66,6 +66,7 @@ describe('executerVision', () => {
     const r = await resultat;
     expect(r).toMatchObject({ succes: true, tours: 1, imagesRemplacees: 1, image: { type: 'png', largeur: 37, hauteur: 23 } });
     expect(requetes[0]?.messages?.[0]?.content).toBe(MANUEL_VISION);
+    expect(requetes[0]?.format).toEqual(SCHEMA_VISION); // la forme imposée par défaut (v5)
     expect(requetes[0]?.messages?.[1]?.images).toEqual([image.base64]);
     if (!r.succes) return;
     // « niveau »: 1 (un nombre) réparé en "1" ; la source « IMAGE » devient l'image par défaut.
@@ -133,5 +134,77 @@ describe('POST /vision', () => {
     const r = await poster(appAvec({ chatEnPanne: true }, entrees), { image: PNG });
     expect(r.status).toBe(503);
     expect(entrees[0]).toMatchObject({ route: 'vision', statut: 503, succes: false });
+  });
+});
+
+describe('les variantes du manuel vision (étape 2)', () => {
+  it('le défaut est EXACTEMENT la variante v5 retenue : le manuel v3 (règles v2 figées + l’exemple) et SCHEMA_VISION', async () => {
+    const { REGLES_V2, VARIANTES } = await import('../eval/vision/variantes');
+    expect(REGLES_VISION).toBe(REGLES_V2);
+    expect(MANUEL_VISION).toBe(VARIANTES['v3']);
+    const { FORMATS } = await import('../eval/vision/variantes');
+    expect(VARIANTES['v5']).toBe(MANUEL_VISION);
+    expect(FORMATS['v5']).toBe(SCHEMA_VISION);
+    expect(Object.keys(FORMATS).sort()).toEqual(Object.keys(VARIANTES).sort());
+    expect(VARIANTES['v1']).not.toContain('13. ');
+  });
+
+  it('l’exemple de la v3 est VALIDE pour le noyau, et n’est pas un cas de mise au point', async () => {
+    const { EXEMPLE_VISION, VARIANTES } = await import('../eval/vision/variantes');
+    const { MISE_AU_POINT } = await import('../eval/vision/mise-au-point');
+    expect(depuisImbrique(EXEMPLE_VISION.document, catalogue).succes).toBe(true);
+    const textesExemple = JSON.stringify(EXEMPLE_VISION.document);
+    for (const c of MISE_AU_POINT) expect(textesExemple).not.toContain(JSON.stringify(c.document.racine.enfants?.[0]?.proprietes['titre']));
+    expect(VARIANTES['v3']).toContain('=== EXEMPLE ===');
+    expect(VARIANTES['v2']).not.toContain('=== EXEMPLE ===');
+  });
+});
+
+describe('des "enfants" en double dans la réponse (étape 2, cas « profil »)', () => {
+  const texte =
+    '{"resume": "Une carte.", "document": {"format": "pivot-imbrique", "versionMetamodele": 3, "racine": {"composant": "Application", "proprietes": {"nom": "P"}, "enfants": [' +
+    '{"composant": "Page", "proprietes": {"titre": "P", "chemin": "/"}, "enfants": [{"composant": "Conteneur", "proprietes": {"direction": "colonne", "x": 0, "y": 0}, "enfants": [' +
+    '{"composant": "Carte", "proprietes": {"titre": ""}, "enfants": [{"composant": "Titre", "proprietes": {"contenu": "Marie Ngo"}}], "enfants": [{"composant": "Bouton", "proprietes": {"libelle": "Contacter"}}]}' +
+    ']}]}]}}}';
+  const carte = (r: Awaited<ReturnType<typeof executerVision>>) => (r.succes ? r.document.racine.enfants?.[0]?.enfants?.[0]?.enfants?.[0] : undefined);
+
+  it('tous les enfants sont gardés, et la fusion est signalée au chemin de la Carte', async () => {
+    const r = await vision([texte]).resultat;
+    expect(carte(r)?.enfants?.map((e) => e.composant)).toEqual(['Titre', 'Bouton']);
+    expect(r.succes && r.reparations[0]).toEqual({ sorte: 'enfants', chemin: 'racine.enfants[0].enfants[0].enfants[0]', propriete: 'enfants', avant: '"enfants" en double', apres: 'listes mises bout à bout' });
+  });
+
+  it('sans réparations (mesure de leur apport) : JSON.parse, la dernière liste seulement', async () => {
+    const { client } = fauxOllama({ suite: [texte] });
+    const r = await executerVision(image, undefined, { modele: new Modele(client, 'm', 32768), catalogue, reparations: false });
+    expect(carte(r)?.enfants?.map((e) => e.composant)).toEqual(['Bouton']);
+  });
+});
+
+describe('SCHEMA_VISION : la forme imposée à la génération (étape 2, blocage 5)', () => {
+  const valider = async () => {
+    const { Ajv } = await import('ajv');
+    const { SCHEMA_VISION } = await import('../src/vision');
+    return new Ajv({ strict: false }).compile(SCHEMA_VISION);
+  };
+  const reponse = (document: unknown) => ({ resume: 'r', document });
+
+  it('accepte tout document VALIDE de la vision : les 6 vérités du réglage et l’exemple du manuel', async () => {
+    const v = await valider();
+    const { MISE_AU_POINT } = await import('../eval/vision/mise-au-point');
+    const { EXEMPLE_VISION } = await import('../src/vision');
+    for (const d of [...MISE_AU_POINT.map((c) => c.document), EXEMPLE_VISION.document]) expect(v(reponse(d)), JSON.stringify(v.errors)).toBe(true);
+  });
+
+  it('refuse les trois formes vues dans les réponses réelles', async () => {
+    const v = await valider();
+    const doc = (racine: unknown) => reponse({ format: 'pivot-imbrique', versionMetamodele: 3, racine });
+    // « propriete » au singulier (v2)
+    expect(v(doc({ composant: 'Application', propriete: { nom: 'A' } }))).toBe(false);
+    // des textes au lieu de nœuds dans « enfants » (v4 connexion, la boucle d'accueil)
+    expect(v(doc({ composant: 'Application', proprietes: { nom: 'A' }, enfants: ['{', 'composant', 'Bouton'] }))).toBe(false);
+    // (des « enfants » en double ne se testent pas ici : l'objet JS n'en garde qu'un. Leur
+    //  absence est vérifiée sur les réponses brutes réelles de v5 : voir le mémoire de l'étape 2)
+    expect(v(doc({ composant: 'Application', proprietes: { nom: 'A' } }))).toBe(true);
   });
 });

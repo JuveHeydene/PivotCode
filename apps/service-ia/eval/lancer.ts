@@ -16,15 +16,14 @@
 // on attend qu'elle redescende de 15 °C. Une pause fixe (--pause) sépare aussi les cas.
 //
 // Chaque cas est écrit AUSSITÔT dans eval/resultats/ : un arrêt (Ctrl+C) ne perd rien.
-import { execFile } from 'node:child_process';
 import { mkdir, appendFile, readFile, writeFile } from 'node:fs/promises';
-import { promisify } from 'node:util';
 import { Ollama } from 'ollama';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { NoeudImbrique } from '@plateforme/format-imbrique';
 import { executerAgent } from '../src/agent';
 import type { Dependances, ResultatAgent } from '../src/agent';
 import { lireConfig } from '../src/config';
+import { dormir, laisserRefroidir, temperatureGpu } from './gpu';
 import { schemaFichierCas, tableauResultats, verifier } from '../src/evaluation';
 import type { Cas } from '../src/evaluation';
 import { genererManuel } from '../src/manuel';
@@ -56,29 +55,6 @@ const pauseS = Number(argument('pause') ?? 5);
 const tempMax = Number(argument('temp-max') ?? 83);
 
 // --- La température ------------------------------------------------------------------------
-
-const executer = promisify(execFile);
-async function temperatureGpu(): Promise<number | null> {
-  try {
-    const { stdout } = await executer('nvidia-smi', ['--query-gpu=temperature.gpu', '--format=csv,noheader,nounits']);
-    const t = Number(stdout.trim().split('\n')[0]);
-    return Number.isFinite(t) ? t : null;
-  } catch {
-    return null; // pas de GPU NVIDIA : pas de surveillance (la pause fixe reste)
-  }
-}
-const dormir = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
-async function laisserRefroidir(): Promise<void> {
-  let t = await temperatureGpu();
-  if (t === null || t < tempMax) return;
-  process.stdout.write(`   🌡  GPU à ${t} °C (≥ ${tempMax}) : pause jusqu'à ${tempMax - 15} °C`);
-  while (t !== null && t > tempMax - 15) {
-    await dormir(10_000);
-    t = await temperatureGpu();
-    process.stdout.write('.');
-  }
-  process.stdout.write(` ${t} °C\n`);
-}
 
 // --- Le lancement --------------------------------------------------------------------------
 
@@ -147,7 +123,7 @@ for (const configuration of configurations) {
   const deps = dependances(configuration);
   for (const cas of tousLesCas) {
     for (let r = 1; r <= repetitions; r++) {
-      await laisserRefroidir();
+      await laisserRefroidir(tempMax);
       const temperatureAvant = await temperatureGpu();
       const depart = fichier.departs[cas.depart];
       reponsesBrutes = [];

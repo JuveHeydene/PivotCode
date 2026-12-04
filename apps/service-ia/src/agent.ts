@@ -18,6 +18,7 @@ import { CATALOGUE_API, chercherApi, construireAdresse, essayerApi, trouverLieu 
 import type { Api, Recuperer } from './api';
 import { MANUEL } from './manuel';
 import type { Mesures, Modele } from './modele';
+import { lireJsonReponse } from './json-reponse';
 import { reparer } from './reparer';
 import type { Reparation } from './reparer';
 
@@ -299,6 +300,19 @@ const pasUnDocument = (texte: string): ErreurModele[] => [
 
 /** Message renvoyé par le serveur Ollama quand il coupe une génération qui répète le même jeton. */
 export const estUneBoucle = (e: unknown): boolean => e instanceof Error && /token repeat limit/.test(e.message);
+
+/**
+ * Phase 23 (étape 2, cas « accueil ») : `fetch` (undici, Node 24) abandonne une requête dont les
+ * en-têtes ne sont pas arrivés en 300 s : « fetch failed », cause UND_ERR_HEADERS_TIMEOUT (mesuré :
+ * 300,8 s contre un serveur muet). Avec stream: false, Ollama n'envoie ses en-têtes qu'à la fin :
+ * une génération de plus de 5 minutes (≈ 2 300 jetons à 7,6 jetons/s, 7 fois la moyenne) finit
+ * ainsi. Ollama répond, mais trop tard : ce n'est pas une panne (503), le tour est perdu, comme
+ * pour une boucle. Ollama arrête alors la génération (journal : 500 après 5m0s), le GPU est libéré.
+ */
+export const estTropLongue = (e: unknown): boolean =>
+  e instanceof Error && typeof e.cause === 'object' && e.cause !== null && (e.cause as { code?: unknown }).code === 'UND_ERR_HEADERS_TIMEOUT';
+const REPRISE_APRES_LONGUE =
+  'Ta réponse précédente a été coupée : au bout de 5 minutes, elle n’était pas finie. Recommence, en écrivant le document en entier une seule fois, sans rien répéter, avec seulement les propriétés nécessaires.';
 const REPRISE_APRES_BOUCLE =
   'Ta réponse précédente a été coupée : tu répétais le même texte sans fin. Recommence, en écrivant le document en entier une seule fois, sans rien répéter.';
 
@@ -328,6 +342,32 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
     : { ...fin, etapes, dureeMs: duree() };
 }
 
+/**
+ * Une réponse du modèle, examinée : lecture JSON (avec la fusion des "enfants" en double),
+ * réparations, puis le NOYAU. Utilisée par la boucle ET par la re-notation des réglages vision
+ * (eval/vision/renoter.ts) : on re-note avec exactement le même code.
+ */
+export function examinerReponse(texte: string, deps: Pick<Dependances, 'catalogue' | 'reparations'>) {
+  let reponse: ReponseModele | null = null;
+  let fusions: readonly string[] = [];
+  try {
+    // Des "enfants" en double sont mis bout à bout (json-reponse.ts) ; sans réparations, JSON.parse.
+    const lu = deps.reparations === false ? { valeur: JSON.parse(texte) as unknown, fusions: [] } : lireJsonReponse(texte);
+    if (typeof lu.valeur === 'object' && lu.valeur !== null) reponse = lu.valeur as ReponseModele;
+    fusions = lu.fusions;
+  } catch {
+    reponse = null;
+  }
+  const repares = deps.reparations === false ? { document: reponse?.document, reparations: [] } : reparer(reponse?.document, deps.catalogue);
+  const repare = repares.document;
+  const reparations: Reparation[] = [
+    ...fusions.map((chemin): Reparation => ({ sorte: 'enfants', chemin: chemin.replace(/^document\.?/, '').replace(/\.enfants$/, ''), propriete: 'enfants', avant: '"enfants" en double', apres: 'listes mises bout à bout' })),
+    ...repares.reparations,
+  ];
+  const verdict = reponse === null || reponse.document === undefined ? { succes: false as const, erreurs: pasUnDocument(texte) } : depuisImbrique(repare, deps.catalogue);
+  return { reponse, repare, reparations, verdict };
+}
+
 export type ResultatBoucle =
   | {
       readonly succes: true;
@@ -347,7 +387,7 @@ export type ResultatBoucle =
  */
 export async function produireDocument(
   messages: Message[],
-  deps: Pick<Dependances, 'modele' | 'catalogue' | 'reparations'>,
+  deps: Pick<Dependances, 'modele' | 'catalogue' | 'reparations'> & { readonly format?: 'json' | Record<string, unknown> },
   etapes: Etape[],
   controler: (document: unknown) => readonly { readonly message: string }[] = () => [],
 ): Promise<ResultatBoucle> {
@@ -355,25 +395,20 @@ export async function produireDocument(
   for (let tour = 1; tour <= TOURS_MAX; tour++) {
     let appel: Awaited<ReturnType<Dependances['modele']['discuter']>>;
     try {
-      appel = await deps.modele.discuter({ messages, format: 'json', temperature: 0.1 });
+      appel = await deps.modele.discuter({ messages, format: deps.format ?? 'json', temperature: 0.1 });
     } catch (e) {
-      // Seule la génération en boucle coûte un tour ; une vraie panne (Ollama arrêté) remonte (503).
-      if (!estUneBoucle(e)) throw e;
-      dernieres = [`Le modèle a répété le même texte sans fin (Ollama : « ${(e as Error).message} »).`];
-      etapes.push({ etape: 'boucle', tour, erreur: (e as Error).message });
-      messages.push({ role: 'user', content: REPRISE_APRES_BOUCLE });
+      // Seule une génération qui s'égare (boucle, plus de 5 min) coûte un tour ; une vraie panne
+      // (Ollama arrêté) remonte (503).
+      const longue = estTropLongue(e);
+      if (!estUneBoucle(e) && !longue) throw e;
+      const erreur = longue ? 'génération de plus de 5 minutes, abandonnée (UND_ERR_HEADERS_TIMEOUT)' : (e as Error).message;
+      dernieres = [longue ? 'Le modèle n’a pas fini sa réponse en 5 minutes.' : `Le modèle a répété le même texte sans fin (Ollama : « ${erreur} »).`];
+      etapes.push({ etape: 'boucle', tour, erreur });
+      messages.push({ role: 'user', content: longue ? REPRISE_APRES_LONGUE : REPRISE_APRES_BOUCLE });
       continue;
     }
     const { texte, mesures } = appel;
-    let reponse: ReponseModele | null = null;
-    try {
-      const lu = JSON.parse(texte) as unknown;
-      if (typeof lu === 'object' && lu !== null) reponse = lu as ReponseModele;
-    } catch {
-      reponse = null;
-    }
-    const { document: repare, reparations } = deps.reparations === false ? { document: reponse?.document, reparations: [] } : reparer(reponse?.document, deps.catalogue);
-    const verdict = reponse === null || reponse.document === undefined ? { succes: false as const, erreurs: pasUnDocument(texte) } : depuisImbrique(repare, deps.catalogue);
+    const { reponse, repare, reparations, verdict } = examinerReponse(texte, deps);
     // Valide pour le noyau ? Alors les vérifications en plus (les VRAIES données d'une API).
     const donnees = verdict.succes ? controler(repare) : [];
     const erreurs: readonly { readonly message: string }[] = verdict.succes ? donnees : verdict.erreurs;

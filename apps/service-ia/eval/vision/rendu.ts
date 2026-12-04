@@ -62,17 +62,20 @@ export async function ouvrirNavigateur(): Promise<Browser> {
 }
 
 /**
- * Capture de la page ENTIÈRE à la largeur donnée (celle de l'image d'origine), écrite en PNG.
- * La hauteur suit le contenu.
+ * Capture à la largeur donnée (celle de l'image d'origine), écrite en PNG. La hauteur est celle
+ * du CONTENU de la page (le bas de ses enfants), pas celle de la page : une Page a une hauteur
+ * minimale (512 px), et une grande marge blanche sous le contenu fausserait la comparaison.
  */
 export async function capturer(navigateur: Browser, contenuHtml: string, largeur: number, chemin: string): Promise<{ largeur: number; hauteur: number }> {
   const page = await navigateur.newPage({ viewport: { width: largeur, height: 200 } });
   try {
     await page.setContent(contenuHtml, { waitUntil: 'load' });
     await mkdir(dirname(chemin), { recursive: true });
-    await page.screenshot({ path: chemin, fullPage: true });
     // (une chaîne évaluée DANS la page : le service n'a pas les types du DOM)
-    const hauteur = Number(await page.evaluate('document.documentElement.scrollHeight'));
+    const bas = Number(await page.evaluate('Math.max(16, ...[...(document.body.firstElementChild?.children ?? [])].map((e) => e.getBoundingClientRect().bottom))'));
+    const hauteur = Math.ceil(bas);
+    await page.setViewportSize({ width: largeur, height: Math.max(hauteur, 1) });
+    await page.screenshot({ path: chemin, clip: { x: 0, y: 0, width: largeur, height: hauteur } });
     return { largeur, hauteur };
   } finally {
     await page.close();

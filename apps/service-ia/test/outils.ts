@@ -6,7 +6,8 @@ export function fauxOllama(
   options: {
     contenu?: string;
     /** Une réponse par appel, dans l'ordre (la dernière est répétée). Remplace `contenu`.
-     *  « !boucle » : cet appel échoue comme Ollama quand le modèle répète sans fin. */
+     *  « !boucle » : cet appel échoue comme Ollama quand le modèle répète sans fin ;
+     *  « !5min » : comme fetch (undici) après 300 s sans en-têtes (forme mesurée à l'étape 2 de la phase 23). */
     suite?: readonly string[];
     modeles?: string[];
     enPanne?: boolean;
@@ -23,6 +24,10 @@ export function fauxOllama(
       const suite = options.suite;
       const contenu = suite === undefined ? (options.contenu ?? 'Bonjour !') : (suite[Math.min(requetes.length - 1, suite.length - 1)] ?? '');
       if (contenu === '!boucle') throw new Error('prediction aborted, token repeat limit reached');
+      if (contenu === '!5min') {
+        const cause = Object.assign(new Error('Headers Timeout Error'), { name: 'HeadersTimeoutError', code: 'UND_ERR_HEADERS_TIMEOUT' });
+        throw new TypeError('fetch failed', { cause });
+      }
       return {
         model: requete.model,
         created_at: new Date(0),

@@ -63,7 +63,7 @@ export const COULEURS_NOMMEES: Readonly<Record<string, string>> = (() => {
 })();
 
 export type Reparation = {
-  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page' | 'choix' | 'proprietes' | 'liste';
+  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page' | 'choix' | 'proprietes' | 'liste' | 'enfants' | 'numero' | 'regroupement';
   readonly chemin: string;
   readonly propriete: string;
   readonly avant: string;
@@ -74,8 +74,70 @@ export type Reparation = {
 type NoeudLibre = { composant?: unknown; proprietes?: unknown; enfants?: unknown };
 const estObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
+/**
+ * Phase 23 (étape 2, cas « taches ») : le modèle recopie « 1. Choisir le sujet » dans une Liste
+ * numérotée, qui affiche DÉJÀ « 1. » : l'écran montre « 1. 1. Choisir le sujet ». Une règle du
+ * manuel n'y a rien changé (variante v4, mesurée). Sans ambiguïté seulement si CHAQUE Texte de la
+ * liste commence par SON numéro, dans l'ordre (1., 2., 3.…) ; pour une liste à puces, si chacun
+ * commence par la même puce (•, -, *). Sinon, rien n'est touché.
+ */
+function retirerNumeros(liste: Record<string, unknown>, catalogue: Catalogue, chemin: string, reparations: Reparation[]): void {
+  const enfants = liste['enfants'] as unknown[];
+  // Les enfants sont parcourus APRÈS la liste : leurs propriétés mal rangées (« propriete »…) sont
+  // ramenées dès maintenant, sinon leur texte resterait invisible ici (variante v2, cas « taches »).
+  enfants.forEach((e, i) => {
+    if (estObjet(e)) ramenerProprietes(e, catalogue, 'Liste', `${chemin}.enfants[${i}]`, reparations);
+  });
+  const proprietes = estObjet(liste['proprietes']) ? liste['proprietes'] : {};
+  const textes = enfants.map((e) => (estObjet(e) && e['composant'] === 'Texte' && estObjet(e['proprietes']) && typeof e['proprietes']['contenu'] === 'string' ? e['proprietes'] : null));
+  if (textes.length === 0 || textes.some((t) => t === null)) return;
+  const contenus = textes.map((t) => (t as Record<string, unknown>)['contenu'] as string);
+  const numerotee = proprietes['numerotee'] === true;
+  const motif = (i: number) => (numerotee ? new RegExp(`^\\s*${i + 1}\\s*[.)]\\s+`) : /^\s*[•\-*]\s+/);
+  if (!contenus.every((c, i) => motif(i).test(c))) return;
+  if (!numerotee && new Set(contenus.map((c) => c.trim()[0])).size !== 1) return;
+  contenus.forEach((c, i) => {
+    const apres = c.replace(motif(i), '');
+    (textes[i] as Record<string, unknown>)['contenu'] = apres;
+    reparations.push({ sorte: 'numero', chemin: `${chemin}.enfants[${i}]`, propriete: 'Texte.contenu', avant: c, apres });
+  });
+}
+
+/**
+ * Phase 23 (étape 2, blocage 5) : le modèle ferme trop tôt la liste du Conteneur principal, et la
+ * suite de l'interface devient des enfants DIRECTS de la Page. Une Page place ses enfants en
+ * absolu : sans x ni y, tous tombent en (0, 0), les uns SUR les autres (rendu vu sur « accueil »).
+ * Sans ambiguïté seulement si le premier enfant est un Conteneur en (0, 0) et qu'AUCUN des
+ * suivants n'a de x ni de y : ils vont alors, dans l'ordre, à la fin de ce Conteneur (le flux).
+ * Un enfant placé (x ou y), comme ceux de l'agent de la phase 22, ne déclenche rien.
+ */
+function regrouperPage(page: Record<string, unknown>, catalogue: Catalogue, chemin: string, reparations: Reparation[]): void {
+  const enfants = page['enfants'] as unknown[];
+  if (enfants.length < 2) return;
+  enfants.forEach((e, i) => {
+    if (estObjet(e)) ramenerProprietes(e, catalogue, 'Page', `${chemin}.enfants[${i}]`, reparations);
+  });
+  const [premier, ...suivants] = enfants;
+  if (!estObjet(premier) || premier['composant'] !== 'Conteneur') return;
+  const p = estObjet(premier['proprietes']) ? premier['proprietes'] : {};
+  if ((p['x'] ?? 0) !== 0 || (p['y'] ?? 0) !== 0) return;
+  const place = (e: unknown) => !estObjet(e) || (estObjet(e['proprietes']) && ('x' in e['proprietes'] || 'y' in e['proprietes']));
+  if (suivants.some(place)) return;
+  premier['enfants'] = [...(Array.isArray(premier['enfants']) ? premier['enfants'] : []), ...suivants];
+  page['enfants'] = [premier];
+  reparations.push({
+    sorte: 'regroupement',
+    chemin,
+    propriete: 'Page.enfants',
+    avant: `${suivants.length} enfant(s) de la Page sans position, posés en (0, 0)`,
+    apres: `à la fin du Conteneur ${chemin}.enfants[0]`,
+  });
+}
+
 /** Les autres noms sous lesquels un modèle range les propriétés d'un nœud. */
-const AUTRES_CLES_PROPRIETES = ['properties', 'props', 'propriétés', 'proprietés', 'attributs', 'attributes'] as const;
+// « propriete » (singulier) : la forme RÉELLEMENT vue (étape 2, variante v2, 4 cas sur 6) ;
+// les autres sont celles essayées à l'étape 1, quand la réponse fautive n'avait pas été gardée.
+const AUTRES_CLES_PROPRIETES = ['propriete', 'propriété', 'properties', 'props', 'propriétés', 'proprietés', 'attributs', 'attributes'] as const;
 const CLES_DU_NOEUD = new Set(['id', 'composant', 'proprietes', 'enfants']);
 
 /**
@@ -334,6 +396,8 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
     if (!estObjet(noeud)) continue;
     ramenerProprietes(noeud, catalogue, parent, chemin, reparations);
     const { composant, proprietes, enfants } = noeud as NoeudLibre;
+    if (composant === 'Liste' && Array.isArray(enfants)) retirerNumeros(noeud, catalogue, chemin, reparations);
+    if (composant === 'Page' && Array.isArray(enfants)) regrouperPage(noeud, catalogue, chemin, reparations);
     if (typeof composant === 'string' && estObjet(proprietes)) {
       // Un Tableau relié à des données (donnees) n'a pas de lignes écrites à la main : "" (essai réel de l'étape 5).
       if (composant === 'Tableau' && typeof proprietes['donnees'] === 'string' && proprietes['donnees'].trim() !== '' && proprietes['lignes'] === undefined) {
