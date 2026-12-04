@@ -67,7 +67,7 @@ docs/
 | **21** | **Connexion aux API** : requêtes (adresse liée, corps, extraction, « en cours », erreur), « appeler », « au chargement » d'une page | ✅ **Close le 31/10/2026** | [21-phase…/00-objectifs-et-bilan.md](21-phase-21-api/00-objectifs-et-bilan.md) |
 | **22** | **Agent IA local** (OG4) : instruction en langage naturel → document valide, relié à une API ; Ollama, 30 cas évalués (90 %) | ✅ **Close le 04/12/2026** | [22-phase…/00-objectifs-et-bilan.md](22-phase-22-agent-ia/00-objectifs-et-bilan.md) |
 | **23** | **Image → modèle pivot** (OG5) : une capture devient une page valide de l'éditeur ; sur 12 images de test, 11 valides au 1er tour (v5) | ✅ **Close le 04/12/2026** | [23-phase…/00-objectifs-et-bilan.md](23-phase-23-image-vers-modele/00-objectifs-et-bilan.md) |
-| **24** | **Conversation et cahier des charges** (LangGraph.js) : un fil de discussion qui construit l'interface ; un cahier des charges → une application | 🚧 **En cours** (étapes 0 et 1 faites) | [24-phase…/README.md](24-phase-24-conversation-et-cahier-des-charges/README.md) |
+| **24** | **Conversation et cahier des charges** (LangGraph.js) : un fil de discussion qui construit l'interface ; un cahier des charges → une application | 🚧 **En cours** (étapes 0 à 2 faites) | [24-phase…/README.md](24-phase-24-conversation-et-cahier-des-charges/README.md) |
 | **24 bis** | **Comptes et base de données** (PostgreSQL) : inscription, connexion, rôles ; les applications et les conversations de chaque utilisateur enregistrées en base | ✅ **Close** (étapes 0 à 4) | [24b-phase…/00-objectifs-et-bilan.md](24b-phase-24-bis-comptes-et-base-de-donnees/00-objectifs-et-bilan.md) |
 
 ## 3. Conventions

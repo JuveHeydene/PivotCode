@@ -23,7 +23,10 @@ const erreursConsole = [];
 async function personne() {
   const contexte = await navigateur.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await contexte.newPage();
-  page.on('console', (m) => m.type() === 'error' && !/status of (401|403|404|409)/.test(m.text()) && erreursConsole.push(m.text()));
+  // 502 : cette recette ne lance PAS le service IA ; le panneau « Conversation » (phase 24) demande
+  // quand même la liste des fils à l'ouverture d'une application, et le proxy /ia répond 502.
+  // Le panneau le gère (pas de liste) ; seul le journal du navigateur note la requête échouée.
+  page.on('console', (m) => m.type() === 'error' && !/status of (401|403|404|409|502)/.test(m.text()) && erreursConsole.push(m.text()));
   page.on('pageerror', (e) => erreursConsole.push(e.message));
   return { contexte, page };
 }

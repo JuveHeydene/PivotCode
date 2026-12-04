@@ -34,6 +34,7 @@ import { BarrePages } from './composants/BarrePages';
 import { Canevas } from './composants/Canevas';
 import { PanneauProprietes } from './composants/PanneauProprietes';
 import { PanneauAssistant } from './composants/PanneauAssistant';
+import { PanneauConversation } from './composants/PanneauConversation';
 import { PanneauVision } from './composants/PanneauVision';
 import type { preparerImageVision as preparerImageVisionNavigateur } from './adaptateurs/preparer-image-vision';
 import { SERVICE_IA } from './outils-assistant';
@@ -69,6 +70,8 @@ type Props = {
   preparerImageVision?: typeof preparerImageVisionNavigateur;
   /** Phase 24 bis : ce que la plateforme affiche dans la barre (retour à « Mes applications », état de l'enregistrement). */
   enTete?: ReactNode;
+  /** Phase 24, étape 2 : l'application ouverte sur la plateforme (ses fils de conversation). */
+  application?: string;
 };
 
 /** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
@@ -88,7 +91,10 @@ export function Editeur({
   serviceIa = (import.meta.env['VITE_SERVICE_IA'] as string | undefined) ?? SERVICE_IA,
   preparerImageVision,
   enTete,
+  application,
 }: Props) {
+  // Phase 24, étape 2 : la conversation (par défaut) ou une seule demande (phase 22).
+  const [modeAssistant, setModeAssistant] = useState<'conversation' | 'demande'>('conversation');
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
   const index = useMemo(() => indexerCatalogue(definitions), [definitions]);
@@ -522,6 +528,30 @@ export function Editeur({
         <Separateur orientation="vertical" valeur={disposition.droite} min={260} max={760} sens={-1} libelle="Largeur du panneau des propriétés" onChanger={(droite) => changerDisposition({ droite })} />
         <section className="section-assistant">
           <h2>Assistant (IA locale)</h2>
+          <div className="onglets-assistant" role="tablist" aria-label="Façon de parler à l’assistant">
+            {(
+              [
+                ['conversation', 'Conversation'],
+                ['demande', 'Une seule demande'],
+              ] as const
+            ).map(([mode, libelle]) => (
+              <button key={mode} type="button" role="tab" id={`onglet-${mode}`} aria-selected={modeAssistant === mode} aria-controls={`panneau-${mode}`} onClick={() => setModeAssistant(mode)}>
+                {libelle}
+              </button>
+            ))}
+          </div>
+          {/* Les deux restent montés : changer d'onglet ne perd ni la conversation ni une demande en cours. */}
+          <div id="panneau-conversation" role="tabpanel" aria-labelledby="onglet-conversation" className="panneau-conversation" hidden={modeAssistant !== 'conversation'}>
+            <PanneauConversation
+              document={document}
+              catalogue={catalogue}
+              recuperer={recupererIa}
+              service={serviceIa}
+              {...(application === undefined ? {} : { application })}
+              onAppliquer={(nouveau) => executer({ type: 'remplacer-document', document: nouveau }).succes}
+            />
+          </div>
+          <div id="panneau-demande" role="tabpanel" aria-labelledby="onglet-demande" className="panneau-demande" hidden={modeAssistant !== 'demande'}>
           <PanneauAssistant
             document={document}
             selectionId={selectionId}
@@ -535,6 +565,7 @@ export function Editeur({
               return resultat.succes;
             }}
           />
+          </div>
           <PanneauVision
             lireDocument={() => service.lireDocument()}
             catalogue={catalogue}

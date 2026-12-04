@@ -37,6 +37,10 @@ describe.each(MOTEURS)('fils — %s', (_nom, ouvrir) => {
     expect(await fils().utiliser(moussa, 'fil-awa')).toEqual({ ok: false, raison: 'introuvable' });
     expect(await fils().lister(moussa)).toEqual([]);
     expect(await fils().supprimer(moussa, 'fil-awa')).toBe(false);
+    expect(await fils().lire(moussa, 'fil-awa')).toBeNull();
+    expect(await fils().lire(awa, 'fil-awa')).toMatchObject({ id: 'fil-awa' });
+    expect(await fils().lire(awa, 'inconnu')).toBeNull();
+    expect(await fils().lire(awa, "x' OR '1'='1")).toBeNull();
     expect((await fils().lister(awa)).map((f) => f.id)).toEqual(['fil-awa']);
   });
 

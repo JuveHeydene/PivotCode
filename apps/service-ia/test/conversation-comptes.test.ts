@@ -129,10 +129,28 @@ describe('conversation avec comptes (PGlite, mémoire vive)', () => {
     expect(r.fils.map((f) => f.id)).toEqual(['f-app']);
   });
 
+  it('RELIRE mon fil (phase 24, étape 2) : mes messages, les réponses, les outils appelés ; celui d’Awa est introuvable pour Moussa', async () => {
+    const { app } = appAvec({ acces, reponses: [modifier('Ajoute « Bienvenue chez Wax Awa ».'), new AIMessage('C’est ajouté.')] });
+    await poster(app, { fil: 'fil-awa', message: 'Ajoute un texte de bienvenue.', document: vide }, awa.jeton);
+    const r = await appeler(app, 'GET', '/conversations/fil-awa', awa.jeton);
+    expect(r.status).toBe(200);
+    const corps = (await r.json()) as { fil: { id: string; titre: string }; messages: unknown[] };
+    expect(corps.fil).toMatchObject({ id: 'fil-awa', titre: 'Ajoute un texte de bienvenue.' });
+    expect(corps.messages).toEqual([
+      { role: 'auteur', texte: 'Ajoute un texte de bienvenue.' },
+      { role: 'assistant', texte: 'C’est ajouté.', outils: [{ outil: NOM_MODIFIER, succes: true, resume: 'Texte ajouté.' }] },
+    ]);
+    for (const [jeton, statut] of [[moussa.jeton, 404], [undefined, 401]] as const) expect((await appeler(app, 'GET', '/conversations/fil-awa', jeton)).status).toBe(statut);
+    expect((await appeler(app, 'GET', '/conversations/inconnu', awa.jeton)).status).toBe(404);
+  });
+
   it('sans comptes (SANS_COMPTE=oui, tests, essais) : la conversation reste ouverte ; pas de liste des fils', async () => {
     const { app } = appAvec({ reponses: [new AIMessage('Bonjour.')] });
     expect((await poster(app, { message: 'Bonjour', document: vide })).status).toBe(200);
     expect((await appeler(app, 'GET', '/conversations')).status).toBe(404);
+    // Relire un fil reste possible (il faut en connaître l'identifiant, comme pour y écrire).
+    const fil = ((await (await poster(app, { fil: 'f-ouvert', message: 'Salut', document: vide })).json()) as { fil: string }).fil;
+    expect(await (await appeler(app, 'GET', `/conversations/${fil}`)).json()).toMatchObject({ succes: true, messages: [{ role: 'auteur', texte: 'Salut' }, { role: 'assistant', texte: 'Bonjour.', outils: [] }] });
   });
 });
 

@@ -39,6 +39,7 @@ try {
   verifier((await canevas.getByText(ATTENDU).count()) === 0, `au départ, « ${ATTENDU} » n’est pas dans le canevas`);
 
   const panneau = page.locator('.section-assistant');
+  await panneau.getByRole('tab', { name: 'Une seule demande' }).click(); // phase 24 : la conversation est l'onglet par défaut
   await panneau.getByLabel('Demande à l’assistant').fill(DEMANDE);
   const debut = Date.now();
   await panneau.getByRole('button', { name: 'Envoyer' }).click();

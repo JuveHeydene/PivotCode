@@ -29,7 +29,10 @@ let n = 0;
 function monter(recupererIa: Recuperer) {
   const service = new EditeurApplicatif(new Catalogue(composantsDeBase), { nouveau: () => `n${++n}` }, new DepotMemoire(JSON.parse(JSON.stringify(documentExemple))));
   render(<Editeur service={service} recupererIa={recupererIa} serviceIa="http://ia" />);
-  return { service, utilisateur: userEvent.setup() };
+  const utilisateur = userEvent.setup();
+  // Phase 24 : la conversation est l'onglet par défaut ; ces tests portent sur « une seule demande ».
+  act(() => screen.getByRole('tab', { name: 'Une seule demande' }).click());
+  return { service, utilisateur };
 }
 
 /** La réponse du service : le document de départ, avec le premier texte changé. */
@@ -39,7 +42,7 @@ function reponseAvecTexte(texte: string) {
   return { succes: true, resume: `Texte changé en « ${texte} ».`, tours: 2, dureeMs: 31_000, reparations: [{}], avertissements: [], document: { ...d, racine: { ...d.racine, enfants: [{ ...enfants[0]!, proprietes: { contenu: texte, taille: 'moyen' } }, enfants[1]!] } } };
 }
 
-const panneau = () => within(document.querySelector('.section-assistant') as HTMLElement);
+const panneau = () => within(document.querySelector('.panneau-demande') as HTMLElement);
 
 describe('Panneau Assistant', () => {
   it('envoie la demande, applique le document en UNE commande, et Ctrl+Z défait tout', async () => {

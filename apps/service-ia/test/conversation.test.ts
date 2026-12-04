@@ -239,6 +239,32 @@ describe('changements : ce qui a VRAIMENT changé (calculé, pas déclaré par l
   });
 });
 
+describe('ARRÊTER une demande (phase 24, étape 2 : le bouton « Arrêter » du panneau)', () => {
+  it('le signal arrive jusqu’à l’appel du modèle', async () => {
+    const signaux: (AbortSignal | undefined)[] = [];
+    const conv = creerConversation({ appelerModele: async (_m, _o, signal) => (signaux.push(signal), new AIMessage('ok')), outils: [outilAjout] });
+    await converser(conv, { fil: 'f', message: 'm', document: doc([]) }, new AbortController().signal);
+    expect(signaux[0]).toBeInstanceOf(AbortSignal);
+  });
+
+  it('arrêtée PENDANT un outil : le modèle n’est plus rappelé, la demande échoue', async () => {
+    let liberer = () => {};
+    const attente = new Promise<void>((r) => (liberer = r));
+    let commence = () => {};
+    const outilCommence = new Promise<void>((r) => (commence = r));
+    const lent: OutilPivot = { ...outilAjout, async executer(p, ctx) { commence(); await attente; return outilAjout.executer(p, ctx); } };
+    const { appeler, recus } = modeleEcrit([new AIMessage({ content: '', tool_calls: [appelOutil('vert', 'a1')] }), new AIMessage('ok')]);
+    const conv = creerConversation({ appelerModele: appeler, outils: [lent] });
+    const controleur = new AbortController();
+    const demande = converser(conv, { fil: 'f', message: 'Mets du vert.', document: doc([]) }, controleur.signal);
+    await outilCommence;
+    controleur.abort();
+    liberer();
+    await expect(demande).rejects.toThrow();
+    expect(recus).toHaveLength(1);
+  });
+});
+
 describe('annuler_derniere_modification : déterministe, sans modèle', () => {
   const annuler = (id: string) => ({ name: NOM_ANNULER, args: {}, id, type: 'tool_call' as const });
 
@@ -287,6 +313,16 @@ describe('annuler_derniere_modification : déterministe, sans modèle', () => {
     // L'ordre des ENFANTS, lui, compte : ce n'est plus le même document.
     const refuse = await outil.executer({}, { document: doc([texte('b'), texte('a')]), fil: 'f', historique: [{ avant: doc([]), apres: doc([texte('a'), texte('b')]), instruction: 'ajoute' }] });
     expect(refuse.texte).toMatch(/^REFUSÉ/);
+  });
+
+  it('un id AJOUTÉ par l’import de l’éditeur (absent de la réponse du modèle) : annulé quand même ; deux id différents : refusé', async () => {
+    const outil = outilAnnuler(catalogue);
+    const apres = doc([texte('ajouté')]);
+    const avecId = (d: DocumentImbrique, id: string): DocumentImbrique => ({ ...d, racine: { ...d.racine, enfants: [{ ...d.racine.enfants![0]!, id }] } });
+    const historique = [{ avant: doc([]), apres, instruction: 'ajoute' }];
+    expect((await outil.executer({}, { document: avecId(apres, 'n2'), fil: 'f', historique })).texte).toMatch(/^FAIT/);
+    const autre = [{ avant: doc([]), apres: avecId(apres, 'page-1'), instruction: 'ajoute' }];
+    expect((await outil.executer({}, { document: avecId(apres, 'page-2'), fil: 'f', historique: autre })).texte).toMatch(/^REFUSÉ/);
   });
 });
 

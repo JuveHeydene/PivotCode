@@ -14,7 +14,8 @@
     "recette:export": "VITE_SANS_COMPTE=oui vite build && node recette/export.mjs",
     "recette:assistant": "VITE_SANS_COMPTE=oui vite build && node recette/assistant.mjs",
     "recette:vision": "VITE_SANS_COMPTE=oui vite build && node recette/vision.mjs",
-    "recette:comptes": "vite build && node recette/comptes.mjs"
+    "recette:comptes": "vite build && node recette/comptes.mjs",
+    "recette:conversation": "vite build && node recette/conversation.mjs"
   },
   "dependencies": {
     "@plateforme/format-imbrique": "workspace:*",

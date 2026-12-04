@@ -45,7 +45,7 @@ Pourquoi LangGraph ici, et pas aux phases 22 et 23 : là, la boucle « générer
 |---|---|---|
 | 0 | Installer `@langchain/langgraph`, `@langchain/core`, `@langchain/ollama` ; vérifier qu'ils parlent à **notre** Ollama ; un graphe minimal à mémoire ; un premier outil (le noyau) ; le modèle sait-il appeler un outil ? | Un essai réel, mesuré ; aucun envoi de données hors de la machine |
 | 1 | **La conversation** : `POST /conversation` ; un fil = un historique ; chaque tour modifie le document par l'outil « modifier » (la boucle de la phase 22) | Tests ; un fil de 3 à 5 messages qui s'appuient sur les précédents |
-| 2 | **Le panneau** de l'éditeur devient un fil de discussion ; chaque réponse appliquée reste annulable d'un Ctrl+Z | Tests de l'éditeur ; essai réel dans Chrome |
+| 2 | **Le panneau** de l'éditeur devient un fil de discussion ; chaque réponse appliquée reste annulable d'un Ctrl+Z | ✅ Faite ([03-etape-2-le-panneau-de-conversation.md](03-etape-2-le-panneau-de-conversation.md)) : 14 tests de l'éditeur, 4 du service ; recette Chrome avec le vrai modèle 7/7 (fil gardé en base, « annule », Ctrl+Z, Arrêter) |
 | 3 | **Lire le cahier des charges** : texte des PDF et Word ; scans lus par `qwen3-vl` (pas d'OCR à part) ; découpage si le texte dépasse le contexte | Tests sur de vrais fichiers ; un scan réel |
 | 4 | **Planifier et construire** : exigences → liste de pages → une page par appel d'outil → application complète, validée par le noyau | Un cahier des charges court donne une application valide de plusieurs pages |
 | 5 | **Évaluation** : des fils de conversation et des cahiers des charges écrits à l'avance ; validité, respect des demandes, durée | Le tableau, les échecs expliqués à partir des réponses brutes |

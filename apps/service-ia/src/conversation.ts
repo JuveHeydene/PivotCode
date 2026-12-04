@@ -51,7 +51,7 @@ export const EtatConversation = Annotation.Root({
 type Etat = typeof EtatConversation.State;
 
 /** Appeler le modèle avec les outils : ChatOllama en vrai, des réponses écrites d'avance en test. */
-export type AppelerModele = (messages: readonly BaseMessage[], outils: readonly OutilPivot[]) => Promise<AIMessage>;
+export type AppelerModele = (messages: readonly BaseMessage[], outils: readonly OutilPivot[], signal?: AbortSignal) => Promise<AIMessage>;
 
 export type DependancesConversation = {
   readonly appelerModele: AppelerModele;
@@ -123,9 +123,9 @@ const toursDepuisAuteur = (messages: readonly BaseMessage[]): number => {
 export function creerConversation(deps: DependancesConversation) {
   const parNom = new Map(deps.outils.map((o) => [o.nom, o]));
 
-  const modele = async (etat: Etat) => {
+  const modele = async (etat: Etat, config: LangGraphRunnableConfig) => {
     const systeme = new SystemMessage(`${PROMPT_CONVERSATION}\n\nL'application en ce moment :\n${planDocument(etat.document)}`);
-    return { messages: [await deps.appelerModele([systeme, ...fenetre(etat.messages)], deps.outils)] };
+    return { messages: [await deps.appelerModele([systeme, ...fenetre(etat.messages)], deps.outils, config.signal)] };
   };
 
   const outils = async (etat: Etat, config: LangGraphRunnableConfig) => {
@@ -207,10 +207,12 @@ const texteDe = (m: BaseMessage | undefined): string =>
 export async function converser(
   conversation: Conversation,
   entree: { readonly fil: string; readonly message: string; readonly document: DocumentImbrique },
+  /** Phase 24, étape 2 : l'auteur a cliqué « Arrêter » (connexion fermée) → plus aucune étape. */
+  signal?: AbortSignal,
 ): Promise<ResultatConversation> {
   const debut = performance.now();
   // Garde-fou : TOURS_OUTILS_MAX tours (2 nœuds chacun), plus un tour qui refuse, plus la conclusion.
-  const config = { configurable: { thread_id: entree.fil }, recursionLimit: 2 * TOURS_OUTILS_MAX + 6 };
+  const config = { configurable: { thread_id: entree.fil }, recursionLimit: 2 * TOURS_OUTILS_MAX + 6, ...(signal === undefined ? {} : { signal }) };
   const avant = ((await conversation.getState(config)).values as Partial<Etat>).actions?.length ?? 0;
   let etat: Etat;
   try {
@@ -241,17 +243,44 @@ export async function converser(
   };
 }
 
+/** Un tour du fil, tel que l'éditeur l'affiche (phase 24, étape 2). */
+export type MessageFil =
+  | { readonly role: 'auteur'; readonly texte: string }
+  | { readonly role: 'assistant'; readonly texte: string; readonly outils: readonly { readonly outil: string; readonly succes: boolean; readonly resume: string }[] };
+
+/**
+ * L'historique LISIBLE d'un fil : les messages de l'auteur, les réponses du modèle, et pour chaque
+ * réponse les outils appelés (réussis si leur retour commence par « FAIT »). Les consignes système
+ * et les appels bruts ne sont pas montrés. Un fil inconnu donne une liste vide.
+ */
+export async function lireFil(conversation: Conversation, fil: string): Promise<MessageFil[]> {
+  const messages = ((await conversation.getState({ configurable: { thread_id: fil } })).values as Partial<Etat>).messages ?? [];
+  const tours: MessageFil[] = [];
+  let outils: { outil: string; succes: boolean; resume: string }[] = [];
+  for (const m of messages) {
+    if (m instanceof HumanMessage) tours.push({ role: 'auteur', texte: texteDe(m) });
+    else if (m instanceof ToolMessage) {
+      const texte = texteDe(m);
+      outils.push({ outil: m.name ?? '', succes: texte.startsWith('FAIT'), resume: (texte.split('\n')[0] ?? '').replace(/^FAIT : /, '') });
+    } else if (m instanceof AIMessage && (m.tool_calls?.length ?? 0) === 0) {
+      tours.push({ role: 'assistant', texte: texteDe(m).trim(), outils });
+      outils = [];
+    }
+  }
+  return tours;
+}
+
 /** Le vrai modèle : ChatOllama sur NOTRE Ollama, avec les réglages du service. */
 export function appelerOllama(config: Pick<Config, 'modele' | 'ollama' | 'numCtx'>): AppelerModele {
   const chat = new ChatOllama({ model: config.modele, baseUrl: config.ollama, numCtx: config.numCtx, temperature: 0.2, think: false });
   const lies = new Map<readonly OutilPivot[], ReturnType<ChatOllama['bindTools']>>();
-  return async (messages, outils) => {
+  return async (messages, outils, signal) => {
     let lie = lies.get(outils);
     if (lie === undefined) {
       lie = chat.bindTools(outils.map((o) => ({ name: o.nom, description: o.description, schema: o.schema })));
       lies.set(outils, lie);
     }
-    return (await lie.invoke([...messages])) as AIMessage;
+    return (await lie.invoke([...messages], signal === undefined ? {} : { signal })) as AIMessage;
   };
 }
 

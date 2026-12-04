@@ -15,7 +15,7 @@ import { executerAgent } from './agent';
 import type { Demande } from './agent';
 import type { Recuperer } from './api';
 import type { Config } from './config';
-import { appelerOllama, converser, couperTracage, creerConversation } from './conversation';
+import { appelerOllama, converser, couperTracage, creerConversation, lireFil } from './conversation';
 import type { AppelerModele } from './conversation';
 import { lireImage } from './image';
 import { JOURNAL_MUET, entreeJournal, entreeJournalVision } from './journal';
@@ -187,8 +187,10 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
       if (!r.ok) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
     }
     try {
-      return c.json(await converser(conversation, { fil, message: lu.data.message, document: lu.data.document as DocumentImbrique }));
+      return c.json(await converser(conversation, { fil, message: lu.data.message, document: lu.data.document as DocumentImbrique }, c.req.raw.signal));
     } catch (e) {
+      // L'auteur a arrêté la demande : le client est parti, la réponse ne sera pas lue.
+      if (c.req.raw.signal.aborted) return c.json({ succes: false, fil, erreurs: ['Demande arrêtée.'] }, 503);
       return c.json({ succes: false, fil, erreurs: [`Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`] }, 503);
     }
   });
@@ -200,6 +202,22 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
     if (utilisateur === null) return nonConnecte(c);
     const application = c.req.query('application');
     return c.json({ succes: true, fils: await acces.fils.lister(utilisateur.id, application) });
+  });
+
+  // Phase 24, étape 2 : relire un fil (le panneau de l'éditeur, à la réouverture). Avec les comptes :
+  // seulement MON fil (celui d'un autre : 404, comme s'il n'existait pas). Sans comptes : ouvert,
+  // comme POST /conversation (il faut connaître l'identifiant).
+  app.get('/conversations/:fil', async (c) => {
+    const fil = c.req.param('fil');
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(fil)) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
+    if (acces !== undefined) {
+      const utilisateur = await qui(c);
+      if (utilisateur === null) return nonConnecte(c);
+      const lu = await acces.fils.lire(utilisateur.id, fil);
+      if (lu === null) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
+      return c.json({ succes: true, fil: lu, messages: await lireFil(conversation, fil) });
+    }
+    return c.json({ succes: true, fil: { id: fil }, messages: await lireFil(conversation, fil) });
   });
 
   // Phase 24 bis : supprimer un de MES fils, et tout son contenu (messages, documents gardés).

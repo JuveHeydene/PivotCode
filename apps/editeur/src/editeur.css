@@ -1092,7 +1092,8 @@ code {
 
 .section-assistant {
   flex: 0 0 auto;
-  max-height: 45%;
+  /* Phase 24 : 55 % (au lieu de 45 %) pour que la saisie de la conversation reste visible. */
+  max-height: 55%;
   overflow: auto;
   border-bottom: 1px solid var(--bordure);
   padding-bottom: 8px;
@@ -1156,5 +1157,99 @@ code {
 .assistant-avertissements {
   margin: 4px 0 0;
   padding-left: 18px;
+  color: var(--danger);
+}
+
+/* --- Phase 24, étape 2 : la conversation --- */
+
+.onglets-assistant {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.onglets-assistant [role='tab'] {
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+.onglets-assistant [role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: inherit;
+  font-weight: 600;
+}
+
+.conversation-fils {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.conversation-fils select {
+  flex: 1 1 140px;
+  min-width: 0;
+  font: inherit;
+}
+
+.conversation-messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(150px, 20vh);
+  overflow: auto;
+  font-size: 0.85rem;
+}
+
+.conversation-messages .message {
+  border-radius: 8px;
+  padding: 4px 8px;
+  max-width: 92%;
+}
+
+.conversation-messages .message p {
+  margin: 2px 0;
+  white-space: pre-wrap;
+}
+
+.conversation-messages .message .qui {
+  font-size: 0.75rem;
+  color: var(--texte-doux);
+}
+
+.conversation-messages .message.auteur {
+  align-self: flex-end;
+  background: var(--accent-doux);
+  border: 1px solid var(--accent);
+}
+
+.conversation-messages .message.assistant {
+  align-self: flex-start;
+  border: 1px solid var(--bordure);
+}
+
+.conversation-messages .message.attente {
+  color: var(--texte-doux);
+}
+
+.conversation-messages .outils {
+  margin: 2px 0 0;
+  padding-left: 4px;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.conversation-messages .outils .rate {
   color: var(--danger);
 }

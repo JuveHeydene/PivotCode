@@ -60,6 +60,13 @@ export function creerFils(base: Base, options: { maintenant?: () => Date } = {})
       return (await base.requete<Ligne>(`SELECT ${COLONNES} FROM fils WHERE utilisateur_id = $1 ORDER BY modifie_le DESC`, [utilisateurId])).map(versFil);
     },
 
+    /** MON fil (pour en relire le contenu) ; celui d'un autre compte : null, comme s'il n'existait pas. */
+    async lire(utilisateurId: string, id: string): Promise<Fil | null> {
+      if (!FORME_FIL.test(id)) return null;
+      const [ligne] = await base.requete<Ligne>(`SELECT ${COLONNES} FROM fils WHERE id = $1 AND utilisateur_id = $2`, [id, utilisateurId]);
+      return ligne === undefined ? null : versFil(ligne);
+    },
+
     /** Vrai si le fil existait et appartenait à cet utilisateur (l'appelant efface alors son contenu). */
     async supprimer(utilisateurId: string, id: string): Promise<boolean> {
       if (!FORME_FIL.test(id)) return false;

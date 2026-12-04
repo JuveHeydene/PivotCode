@@ -187,24 +187,21 @@ export const NOM_ANNULER = 'annuler_derniere_modification';
 /**
  * Deux documents ont-ils le même CONTENU ? L'ordre des clés d'un objet ne compte pas (PostgreSQL
  * les réordonne en jsonb, l'éditeur les réécrit à sa façon) ; l'ordre d'une liste, si (l'ordre des
- * enfants est l'ordre à l'écran). Phase 24 bis, étape 4.
+ * enfants est l'ordre à l'écran). Un `id` présent d'UN SEUL côté ne compte pas non plus : c'est
+ * l'éditeur qui en donne un, à l'import, au nœud que le modèle a créé sans (essai réel, phase 24
+ * étape 2 : la Page « Accueil » revenait avec `"id": "n2"`). Deux `id` DIFFÉRENTS, eux, comptent.
  */
 export function memeContenu(a: unknown, b: unknown): boolean {
   if (a === b) return true;
   if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => memeContenu(x, b[i]));
   if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
-  const ka = Object.keys(a).filter((k) => (a as Record<string, unknown>)[k] !== undefined);
-  const kb = Object.keys(b).filter((k) => (b as Record<string, unknown>)[k] !== undefined);
-  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && memeContenu((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+  const oa = a as Record<string, unknown>;
+  const ob = b as Record<string, unknown>;
+  const compte = (k: string) => (k === 'id' ? oa[k] !== undefined && ob[k] !== undefined : oa[k] !== undefined || ob[k] !== undefined);
+  const cles = new Set([...Object.keys(oa), ...Object.keys(ob)].filter(compte));
+  return [...cles].every((k) => memeContenu(oa[k], ob[k]));
 }
 
-/**
- * Annuler la dernière modification du fil : le document d'AVANT est remis tel quel, sans modèle
- * ni boucle (instantané). Essai réel de l'étape 1 : demander au modèle de « refaire » l'ancien
- * état échouait (il remettait la couleur d'origine, pas celle d'avant), même avec la ligne
- * « couleur #008000 → #ff0000 » sous les yeux. Refusé si l'application a changé depuis
- * (modifiée dans l'éditeur) : l'annulation effacerait ce travail ; Ctrl+Z reste là pour ça.
- */
 export function outilAnnuler(catalogue: Catalogue): OutilPivot {
   const action = (succes: boolean, resume: string | null, erreurs: string[], faits: string[] = []): Action => ({
     outil: NOM_ANNULER,

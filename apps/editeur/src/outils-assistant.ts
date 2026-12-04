@@ -61,7 +61,7 @@ const jeton = (n: number) => `data:image/png;base64,IMAGE${n}`;
  * Les images téléversées (adresses `data:` de centaines de milliers de caractères) rempliraient
  * le contexte du modèle (32 768 jetons) : elles sont remplacées par un jeton court avant l'envoi.
  */
-export function masquerImages(document: DocumentImbrique): { document: DocumentImbrique; images: ReadonlyMap<string, string> } {
+export function masquerImages(document: DocumentImbrique, jetonDe?: (image: string, rang: number) => string): { document: DocumentImbrique; images: ReadonlyMap<string, string> } {
   const images = new Map<string, string>();
   const parJeton = new Map<string, string>();
   const masquer = (noeud: NoeudImbrique): NoeudImbrique => ({
@@ -71,7 +71,7 @@ export function masquerImages(document: DocumentImbrique): { document: DocumentI
         if (typeof valeur !== 'string' || !estImageIntegree(valeur) || valeur.length < 200) return [cle, valeur];
         let j = parJeton.get(valeur);
         if (j === undefined) {
-          j = jeton(images.size + 1);
+          j = jetonDe === undefined ? jeton(images.size + 1) : jetonDe(valeur, images.size + 1);
           parJeton.set(valeur, j);
           images.set(j, valeur);
         }

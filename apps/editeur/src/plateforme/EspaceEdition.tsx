@@ -134,5 +134,5 @@ export function EspaceEdition({ client, catalogue, id, quitter, editeur, delaiMs
       )}
     </div>
   );
-  return <Editeur key={chargement} {...editeur} service={ouverte.service} enTete={enTete} />;
+  return <Editeur key={chargement} {...editeur} service={ouverte.service} enTete={enTete} application={id} />;
 }
