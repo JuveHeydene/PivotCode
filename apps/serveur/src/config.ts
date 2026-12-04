@@ -14,6 +14,8 @@ export type Config = {
   readonly cookieSecurise: boolean;
   /** Durée d'une session, en jours. */
   readonly dureeSessionJours: number;
+  /** Taille maximale d'une application envoyée (images comprises), en Mo. */
+  readonly tailleMaxApplicationMo: number;
 };
 
 export function lireConfig(env: Readonly<Record<string, string | undefined>> = process.env): Config {
@@ -24,5 +26,6 @@ export function lireConfig(env: Readonly<Record<string, string | undefined>> = p
     base: adresseBase(env),
     cookieSecurise: env['COOKIE_SECURISE'] === 'oui',
     dureeSessionJours: Number(env['DUREE_SESSION_JOURS'] ?? 7),
+    tailleMaxApplicationMo: Number(env['TAILLE_MAX_APPLICATION_MO'] ?? 20),
   };
 }

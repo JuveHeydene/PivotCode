@@ -1,7 +1,7 @@
 // Le serveur, de bout en bout, sur une vraie base PostgreSQL en mémoire (PGlite) : les requêtes
 // HTTP passent par Hono comme en vrai (cookies compris), sans ouvrir de port.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { COUT_ESSAI, creerComptes, migrer } from '@plateforme/base-de-donnees';
+import { COUT_ESSAI, creerApplications, creerComptes, migrer } from '@plateforme/base-de-donnees';
 import type { Base } from '@plateforme/base-de-donnees';
 import { baseMemoire } from '@plateforme/base-de-donnees/memoire';
 import { COOKIE_SESSION, creerApp } from '../src/app';
@@ -22,7 +22,7 @@ beforeEach(async () => {
   await base.executer('TRUNCATE utilisateurs CASCADE');
   minute = 0;
   const limiteur = creerLimiteur({ maintenant: () => minute * 60_000 });
-  app = creerApp(lireConfig({}), base, creerComptes(base, { cout: COUT_ESSAI }), { limiteur });
+  app = creerApp(lireConfig({}), base, creerComptes(base, { cout: COUT_ESSAI }), creerApplications(base), { limiteur });
 });
 
 type Reponse = { statut: number; corps: Record<string, unknown>; cookie: string | null; entetes: Headers };

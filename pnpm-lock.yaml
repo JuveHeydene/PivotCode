@@ -245,6 +245,12 @@ importers:
       '@plateforme/base-de-donnees':
         specifier: workspace:*
         version: link:../../packages/base-de-donnees
+      '@plateforme/format-imbrique':
+        specifier: workspace:*
+        version: link:../../packages/format-imbrique
+      '@plateforme/noyau':
+        specifier: workspace:*
+        version: link:../../packages/noyau
       hono:
         specifier: ^4.13.23
         version: 4.13.23

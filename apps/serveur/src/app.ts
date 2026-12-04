@@ -4,20 +4,24 @@
 // Sécurité des requêtes :
 //   - la session voyage dans un cookie httpOnly (le JavaScript de la page ne peut pas le lire),
 //     SameSite=Lax, et Secure en production ;
-//   - toute requête qui MODIFIE (POST, PATCH…) doit être du JSON : un formulaire d'un autre site ne
-//     peut pas en envoyer, et un fetch d'un autre site doit d'abord passer le contrôle CORS, qui
-//     n'accepte que les origines de l'éditeur. Le middleware csrf de Hono s'ajoute par-dessus.
+//   - un POST doit être du JSON : un formulaire d'un autre site ne peut pas en envoyer, et un fetch
+//     d'un autre site en JSON doit d'abord passer le contrôle CORS, qui n'accepte que les origines
+//     de l'éditeur. PUT, PATCH et DELETE passent TOUJOURS par ce contrôle (le navigateur ne les
+//     envoie jamais sans demande préalable) ; PUT et PATCH ont un corps, du JSON lui aussi. Le
+//     middleware csrf de Hono s'ajoute par-dessus.
 import { Hono } from 'hono';
-import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { cors } from 'hono/cors';
 import { csrf } from 'hono/csrf';
 import { z } from 'zod';
 import { ROLES } from '@plateforme/base-de-donnees';
-import type { Base, Comptes, Utilisateur } from '@plateforme/base-de-donnees';
+import type { Applications, Base, Comptes, Utilisateur } from '@plateforme/base-de-donnees';
 import type { Config } from './config';
 import { creerLimiteur } from './limiteur';
 import type { Limiteur } from './limiteur';
+import type { Env } from './outils-http';
+import { erreur, lireCorps } from './outils-http';
+import { routesApplications } from './routes-applications';
 
 export const COOKIE_SESSION = 'pivot_session';
 
@@ -36,20 +40,17 @@ const schemaModification = z
   .strict()
   .refine((m) => m.role !== undefined || m.actif !== undefined, 'rien à modifier (role ou actif)');
 
-type Env = { Variables: { utilisateur: Utilisateur | null } };
-
 export type OptionsApp = { readonly limiteur?: Limiteur };
 
-export function creerApp(config: Config, base: Base, comptes: Comptes, options: OptionsApp = {}): Hono<Env> {
+export function creerApp(config: Config, base: Base, comptes: Comptes, applications: Applications, options: OptionsApp = {}): Hono<Env> {
   const app = new Hono<Env>();
   const limiteur = options.limiteur ?? creerLimiteur();
-  const erreur = (c: Context, statut: 400 | 401 | 403 | 404 | 409 | 415 | 429, ...erreurs: string[]) => c.json({ succes: false, erreurs }, statut);
 
   // credentials : le navigateur envoie le cookie de session au serveur (autre port que l'éditeur).
   app.use('*', cors({ origin: [...config.origines], credentials: true }));
   app.use('*', csrf({ origin: [...config.origines] }));
   app.use('*', async (c, next) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && !/^application\/json\b/i.test(c.req.header('content-type') ?? '')) {
+    if (!['GET', 'HEAD', 'OPTIONS', 'DELETE'].includes(c.req.method) && !/^application\/json\b/i.test(c.req.header('content-type') ?? '')) {
       return erreur(c, 415, 'Le corps de la demande doit être du JSON (Content-Type: application/json).');
     }
     const jeton = getCookie(c, COOKIE_SESSION);
@@ -57,19 +58,7 @@ export function creerApp(config: Config, base: Base, comptes: Comptes, options: 
     await next();
   });
 
-  const lireCorps = async <T>(c: Context, schema: z.ZodType<T>): Promise<{ ok: true; valeur: T } | { ok: false; reponse: Response }> => {
-    let brut: unknown;
-    try {
-      brut = await c.req.json();
-    } catch {
-      return { ok: false, reponse: erreur(c, 400, 'Le corps de la demande doit être du JSON.') };
-    }
-    const lu = schema.safeParse(brut);
-    if (!lu.success) return { ok: false, reponse: erreur(c, 400, ...lu.error.issues.map((i) => `${i.path.join('.') || 'demande'} : ${i.message}`)) };
-    return { ok: true, valeur: lu.data };
-  };
-
-  const ouvrirSession = async (c: Context, utilisateur: Utilisateur) => {
+  const ouvrirSession = async (c: Parameters<typeof erreur>[0], utilisateur: Utilisateur) => {
     const s = await comptes.ouvrirSession(utilisateur.id);
     setCookie(c, COOKIE_SESSION, s.jeton, {
       httpOnly: true,
@@ -158,6 +147,9 @@ export function creerApp(config: Config, base: Base, comptes: Comptes, options: 
       ? erreur(c, 404, 'Compte introuvable.')
       : erreur(c, 409, 'Impossible : ce serait retirer le dernier administrateur actif.');
   });
+
+  // --- Les applications de l'utilisateur connecté ----------------------------------------------
+  routesApplications(app, applications, { tailleMaxOctets: config.tailleMaxApplicationMo * 1024 * 1024 });
 
   return app;
 }

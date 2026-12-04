@@ -13,6 +13,8 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@plateforme/base-de-donnees": "workspace:*",
+    "@plateforme/format-imbrique": "workspace:*",
+    "@plateforme/noyau": "workspace:*",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },
