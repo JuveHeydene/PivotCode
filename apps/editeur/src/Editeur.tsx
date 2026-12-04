@@ -33,6 +33,8 @@ import { BarrePages } from './composants/BarrePages';
 import { Canevas } from './composants/Canevas';
 import { PanneauProprietes } from './composants/PanneauProprietes';
 import { PanneauAssistant } from './composants/PanneauAssistant';
+import { PanneauVision } from './composants/PanneauVision';
+import type { preparerImageVision as preparerImageVisionNavigateur } from './adaptateurs/preparer-image-vision';
 import { SERVICE_IA } from './outils-assistant';
 import type { Recuperer as RecupererIa } from './outils-assistant';
 import { Separateur } from './composants/Separateur';
@@ -62,6 +64,8 @@ type Props = {
   recupererIa?: RecupererIa;
   /** Phase 22 : l'adresse du service IA (VITE_SERVICE_IA, sinon http://127.0.0.1:4300). */
   serviceIa?: string;
+  /** Phase 23 : la préparation d'une image pour /vision (un <canvas> ; une doublure en test). */
+  preparerImageVision?: typeof preparerImageVisionNavigateur;
 };
 
 /** Les champs où l'on tape du texte (ils ont leur propre Ctrl+Z). */
@@ -79,6 +83,7 @@ export function Editeur({
   recuperer = (adresse, options) => fetch(adresse, options),
   recupererIa = (adresse, options) => fetch(adresse, options),
   serviceIa = (import.meta.env['VITE_SERVICE_IA'] as string | undefined) ?? SERVICE_IA,
+  preparerImageVision,
 }: Props) {
   const document = useDocument(service);
   const definitions = useMemo(() => service.lireCatalogue(), [service]);
@@ -523,6 +528,18 @@ export function Editeur({
             onAppliquer={(nouveau, nouvelleSelection) => {
               const resultat = executer({ type: 'remplacer-document', document: nouveau });
               if (resultat.succes) setSelection(nouvelleSelection);
+              return resultat.succes;
+            }}
+          />
+          <PanneauVision
+            lireDocument={() => service.lireDocument()}
+            catalogue={catalogue}
+            recuperer={recupererIa}
+            service={serviceIa}
+            {...(preparerImageVision === undefined ? {} : { preparer: preparerImageVision })}
+            onAppliquer={(nouveau, pageId) => {
+              const resultat = executer({ type: 'remplacer-document', document: nouveau });
+              if (resultat.succes) choisirPage(pageId);
               return resultat.succes;
             }}
           />

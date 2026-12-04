@@ -1115,6 +1115,20 @@ code {
   border-radius: 6px;
 }
 
+.assistant.vision {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--bordure);
+}
+
+.assistant.vision input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px;
+}
+
 .assistant-actions {
   display: flex;
   align-items: center;
