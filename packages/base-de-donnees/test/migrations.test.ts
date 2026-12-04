@@ -4,41 +4,13 @@
 // les MÊMES tests passent aussi sur le vrai PostgreSQL : chaque test y crée une base jetable,
 // supprimée ensuite.
 //   PIVOT_PG_TEST_URL=postgres://pivotcode:pivotcode@127.0.0.1:5432/pivotcode pnpm test
-import { randomBytes } from 'node:crypto';
-import pg from 'pg';
 import { afterEach, describe, expect, it } from 'vitest';
-import { adresseBase, basePostgres } from '../src/base';
+import { adresseBase } from '../src/base';
 import type { Base } from '../src/base';
-import { baseMemoire } from '../src/memoire';
 import { MIGRATIONS, migrer } from '../src/migrations';
+import { MOTEURS } from './moteurs';
 
-const URL_PG = process.env['PIVOT_PG_TEST_URL'];
-
-async function baseJetablePostgres(): Promise<Base> {
-  const nom = `pivot_essai_${randomBytes(6).toString('hex')}`;
-  const admin = new pg.Client({ connectionString: URL_PG });
-  await admin.connect();
-  await admin.query(`CREATE DATABASE ${nom}`); // nom tiré au hasard ici, jamais d'une saisie
-  await admin.end();
-  const u = new URL(URL_PG as string);
-  u.pathname = `/${nom}`;
-  const base = basePostgres(u.href, { max: 2 });
-  return {
-    ...base,
-    async fermer() {
-      await base.fermer();
-      const a = new pg.Client({ connectionString: URL_PG });
-      await a.connect();
-      await a.query(`DROP DATABASE ${nom}`);
-      await a.end();
-    },
-  };
-}
-
-const moteurs: [string, () => Promise<Base>][] = [['PGlite (en mémoire)', baseMemoire]];
-if (URL_PG !== undefined) moteurs.push(['PostgreSQL (serveur)', baseJetablePostgres]);
-
-describe.each(moteurs)('%s', (_nom, ouvrir) => {
+describe.each(MOTEURS)('%s', (_nom, ouvrir) => {
   let base: Base | undefined;
   afterEach(async () => {
     await base?.fermer();

@@ -11,7 +11,8 @@
     "recette": "pnpm --filter @plateforme/editeur recette",
     "recette:export": "pnpm --filter @plateforme/editeur recette:export",
     "base": "docker compose up -d --wait",
-    "migrer": "pnpm --filter @plateforme/base-de-donnees migrer"
+    "migrer": "pnpm --filter @plateforme/base-de-donnees migrer",
+    "serveur": "pnpm --filter @plateforme/serveur dev"
   },
   "keywords": [],
   "author": "",
