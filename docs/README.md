@@ -66,7 +66,7 @@ docs/
 | **20** | **Logique (3)** : conteneurs répétés, tableaux alimentés par des données, objets, `ajouter` / `sans` | ✅ **Close le 31/10/2026** | [20-phase…/00-objectifs-et-bilan.md](20-phase-20-listes-repetees/00-objectifs-et-bilan.md) |
 | **21** | **Connexion aux API** : requêtes (adresse liée, corps, extraction, « en cours », erreur), « appeler », « au chargement » d'une page | ✅ **Close le 31/10/2026** | [21-phase…/00-objectifs-et-bilan.md](21-phase-21-api/00-objectifs-et-bilan.md) |
 | **22** | **Agent IA local** (OG4) : instruction en langage naturel → document valide, relié à une API ; Ollama, 30 cas évalués (90 %) | ✅ **Close le 04/12/2026** | [22-phase…/00-objectifs-et-bilan.md](22-phase-22-agent-ia/00-objectifs-et-bilan.md) |
-| **23** | **Image → modèle pivot** (OG5) : une capture devient un document valide ; mesures ; affinage facultatif | 📘 Guide prêt | [23-phase…/README.md](23-phase-23-image-vers-modele/README.md) |
+| **23** | **Image → modèle pivot** (OG5) : une capture devient un document valide ; mesures ; affinage facultatif | 🚧 **En cours** (étapes 0 et 1 faites) | [23-phase…/README.md](23-phase-23-image-vers-modele/README.md) |
 
 ## 3. Conventions
 

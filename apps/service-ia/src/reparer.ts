@@ -63,7 +63,7 @@ export const COULEURS_NOMMEES: Readonly<Record<string, string>> = (() => {
 })();
 
 export type Reparation = {
-  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page';
+  readonly sorte: 'couleur' | 'actions' | 'position' | 'inconnue' | 'reponse' | 'nom' | 'tableau' | 'page' | 'choix' | 'proprietes' | 'liste';
   readonly chemin: string;
   readonly propriete: string;
   readonly avant: string;
@@ -73,6 +73,40 @@ export type Reparation = {
 
 type NoeudLibre = { composant?: unknown; proprietes?: unknown; enfants?: unknown };
 const estObjet = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** Les autres noms sous lesquels un modèle range les propriétés d'un nœud. */
+const AUTRES_CLES_PROPRIETES = ['properties', 'props', 'propriétés', 'proprietés', 'attributs', 'attributes'] as const;
+const CLES_DU_NOEUD = new Set(['id', 'composant', 'proprietes', 'enfants']);
+
+/**
+ * Phase 23 : le format imbriqué IGNORE une clé de nœud qu'il ne connaît pas. Des propriétés
+ * rangées sous « properties », ou posées à côté de « composant », sont donc perdues, et le noyau
+ * dit seulement « propriété obligatoire absente » : 3 tours de correction sans effet (essai réel
+ * de /vision). On les remet dans « proprietes » quand c'est sans ambiguïté :
+ *   - une autre clé connue (properties, props…) qui contient un objet ;
+ *   - une clé posée sur le nœud qui est une propriété de CE composant (ou x / y donnés par le parent).
+ * Ce qui est déjà dans « proprietes » garde la priorité.
+ */
+function ramenerProprietes(noeud: Record<string, unknown>, catalogue: Catalogue, parent: string | null, chemin: string, reparations: Reparation[]): void {
+  const composant = noeud['composant'];
+  if (typeof composant !== 'string' || catalogue.trouver(composant) === undefined) return;
+  const proprietes: Record<string, unknown> = estObjet(noeud['proprietes']) ? noeud['proprietes'] : {};
+  const fournies = new Set(parent === null ? [] : catalogue.proprietesAttachees(parent).map((p) => p.nom));
+  for (const cle of Object.keys(noeud)) {
+    if (CLES_DU_NOEUD.has(cle)) continue;
+    const valeur = noeud[cle];
+    if ((AUTRES_CLES_PROPRIETES as readonly string[]).includes(cle) && estObjet(valeur)) {
+      for (const [nom, v] of Object.entries(valeur)) if (!(nom in proprietes)) proprietes[nom] = v;
+      delete noeud[cle];
+      reparations.push({ sorte: 'proprietes', chemin, propriete: `${composant}.${cle}`, avant: cle, apres: 'proprietes' });
+    } else if (catalogue.trouverPropriete(composant, cle) !== undefined || fournies.has(cle)) {
+      if (!(cle in proprietes)) proprietes[cle] = valeur;
+      delete noeud[cle];
+      reparations.push({ sorte: 'proprietes', chemin, propriete: `${composant}.${cle}`, avant: `${cle} (à côté de « composant »)`, apres: `proprietes.${cle}` });
+    }
+  }
+  noeud['proprietes'] = proprietes;
+}
 
 /** Traduit une valeur de couleur, ou rend null si elle n'a pas à changer. */
 export function traduireCouleur(valeur: string): string | null {
@@ -298,6 +332,7 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
   while (pile.length > 0) {
     const { noeud, chemin, parent } = pile.pop() as (typeof pile)[number];
     if (!estObjet(noeud)) continue;
+    ramenerProprietes(noeud, catalogue, parent, chemin, reparations);
     const { composant, proprietes, enfants } = noeud as NoeudLibre;
     if (typeof composant === 'string' && estObjet(proprietes)) {
       // Un Tableau relié à des données (donnees) n'a pas de lignes écrites à la main : "" (essai réel de l'étape 5).
@@ -312,6 +347,30 @@ export function reparer(document: unknown, catalogue: Catalogue): { document: un
         if (catalogue.trouver(composant) !== undefined && catalogue.trouverPropriete(composant, nom) === undefined && !fournies.has(nom)) {
           delete proprietes[nom];
           reparations.push({ sorte: attachables.has(nom) ? 'position' : 'inconnue', chemin, propriete: `${composant}.${nom}`, avant: JSON.stringify(valeur), apres: null });
+          continue;
+        }
+        // Un choix écrit en nombre (« niveau »: 2) alors que les choix sont des TEXTES ("1"…"6") :
+        // sans ambiguïté, si ce nombre écrit en texte est l'un des choix (phase 23).
+        const defChoix = catalogue.trouverPropriete(composant, nom);
+        if (typeof valeur === 'number' && defChoix?.type === 'choix' && defChoix.choix.includes(String(valeur))) {
+          proprietes[nom] = String(valeur);
+          reparations.push({ sorte: 'choix', chemin, propriete: `${composant}.${nom}`, avant: JSON.stringify(valeur), apres: String(valeur) });
+          continue;
+        }
+        // Une liste écrite en tableau JSON (["Gratuite", "Pro"]) là où le catalogue attend une
+        // valeur par ligne ; des rangées [["Awa", "Dakar"], …] là où il attend « a;b » par ligne.
+        if (Array.isArray(valeur) && defChoix?.type === 'texte' && (defChoix.presentation === 'liste' || defChoix.presentation === 'tableau')) {
+          const simple = (v: unknown) => typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+          const texte =
+            defChoix.presentation === 'liste' && valeur.every(simple)
+              ? valeur.map(String).join('\n')
+              : defChoix.presentation === 'tableau' && valeur.every((r) => Array.isArray(r) && r.every(simple))
+                ? (valeur as unknown[][]).map((r) => r.map(String).join(';')).join('\n')
+                : null;
+          if (texte !== null) {
+            proprietes[nom] = texte;
+            reparations.push({ sorte: 'liste', chemin, propriete: `${composant}.${nom}`, avant: JSON.stringify(valeur), apres: texte });
+          }
           continue;
         }
         if (typeof valeur !== 'string') continue;

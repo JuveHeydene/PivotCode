@@ -9,6 +9,7 @@
 import { appendFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Demande, ResultatAgent } from './agent';
+import type { ResultatVision } from './vision';
 
 export type EntreeJournal = {
   readonly date: string;
@@ -28,6 +29,10 @@ export type EntreeJournal = {
   readonly avertissements: readonly string[];
   readonly tailleDocumentSortie: number | null;
   readonly etapes: ResultatAgent['etapes'];
+  /** Phase 23 : « vision » pour POST /vision (absent pour /agent, comme avant). */
+  readonly route?: 'vision';
+  /** Phase 23 : ce que l'on sait de l'image, SANS l'image (elle peut contenir des données personnelles). */
+  readonly image?: { readonly type: string; readonly largeur: number; readonly hauteur: number; readonly octets: number };
 };
 
 export type Journal = {
@@ -111,4 +116,23 @@ export function entreeJournal(
     tailleDocumentSortie: resultat.succes ? taille(resultat.document) : null,
     etapes: resultat.etapes,
   };
+}
+
+/**
+ * L'entrée d'une demande à POST /vision (phase 23). L'image n'est PAS gardée, seulement son
+ * type, sa taille et son poids ; la « consigne » de l'utilisateur prend la place de l'instruction.
+ */
+export function entreeJournalVision(
+  image: { readonly type: string; readonly largeur: number; readonly hauteur: number; readonly octets: number },
+  consigne: string | undefined,
+  resultat: ResultatVision | { readonly panne: string },
+  contexte: { readonly modele: string; readonly statut: number; readonly date: Date },
+): EntreeJournal {
+  const demande: Demande = { instruction: consigne ?? '', document: undefined, selection: null };
+  const commun = { route: 'vision' as const, image: { type: image.type, largeur: image.largeur, hauteur: image.hauteur, octets: image.octets } };
+  if ('panne' in resultat) return { ...entreeJournal(demande, resultat, contexte), ...commun };
+  const commeAgent: ResultatAgent = resultat.succes
+    ? { succes: true, document: resultat.document, resume: resultat.resume, reparations: resultat.reparations, avertissements: resultat.avertissements, api: null, tours: resultat.tours, etapes: resultat.etapes, dureeMs: resultat.dureeMs }
+    : { succes: false, erreurs: resultat.erreurs, tours: resultat.tours, etapes: resultat.etapes, dureeMs: resultat.dureeMs };
+  return { ...entreeJournal(demande, commeAgent, contexte), ...commun };
 }

@@ -274,3 +274,75 @@ describe('reparer : versPage (évaluation, cas 16)', () => {
     expect(reparations.filter((r) => r.sorte === 'page')).toEqual([]);
   });
 });
+
+describe('reparer : un choix écrit en nombre (phase 23)', () => {
+  const docTitre = (proprietes: Record<string, unknown>) => ({
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: { composant: 'Application', proprietes: { nom: 'A' }, enfants: [{ composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/' }, enfants: [{ composant: 'Titre', proprietes: { contenu: 'Bonjour', x: 0, y: 0, ...proprietes } }] }] },
+  });
+
+  it('« niveau »: 2 devient "2" (les choix sont des textes) : le document devient valide', () => {
+    expect(depuisImbrique(docTitre({ niveau: 2 }), catalogue).succes).toBe(false);
+    const { document, reparations } = reparer(docTitre({ niveau: 2 }), catalogue);
+    expect(reparations).toEqual([{ sorte: 'choix', chemin: 'racine.enfants[0].enfants[0]', propriete: 'Titre.niveau', avant: '2', apres: '2' }]);
+    expect(depuisImbrique(document, catalogue).succes).toBe(true);
+  });
+
+  it('un nombre qui n’est PAS un des choix n’est pas touché (le noyau le refusera)', () => {
+    const { reparations } = reparer(docTitre({ niveau: 9 }), catalogue);
+    expect(reparations).toEqual([]);
+  });
+});
+
+describe('reparer : propriétés mal rangées, listes en tableau JSON (phase 23, essai réel de /vision)', () => {
+  const docAvecPage = (page: Record<string, unknown>, application: Record<string, unknown> = { composant: 'Application', proprietes: { nom: 'A' } }) => ({
+    format: 'pivot-imbrique',
+    versionMetamodele: 3,
+    racine: { ...application, enfants: [page] },
+  });
+
+  it.each([
+    ['properties', (p: Record<string, unknown>) => ({ composant: 'Page', properties: p })],
+    ['props', (p: Record<string, unknown>) => ({ composant: 'Page', props: p })],
+    ['à plat', (p: Record<string, unknown>) => ({ composant: 'Page', ...p })],
+  ])('« %s » : les propriétés reviennent dans « proprietes », et le document devient valide', (_, ranger) => {
+    const bouton = ranger({ libelle: 'Envoyer', x: 0, y: 0 });
+    const document = docAvecPage({ ...ranger({ titre: 'Accueil', chemin: '/' }), enfants: [{ ...bouton, composant: 'Bouton' }] });
+    // Sans la réparation, le noyau dit seulement « propriété obligatoire absente » : c'est l'échec observé.
+    const avant = depuisImbrique(document, catalogue);
+    expect(avant.succes === false && avant.erreurs.every((e) => /obligatoire .* absente/.test(e.message))).toBe(true);
+    const r = reparer(document, catalogue);
+    expect(r.reparations.length).toBeGreaterThan(0);
+    expect(r.reparations.every((x) => x.sorte === 'proprietes')).toBe(true);
+    expect(depuisImbrique(r.document, catalogue).succes).toBe(true);
+  });
+
+  it('ce qui est déjà dans « proprietes » garde la priorité ; une clé qui n’est pas une propriété reste où elle est', () => {
+    const document = docAvecPage({ composant: 'Page', proprietes: { titre: 'Accueil', chemin: '/' }, titre: 'Autre', commentaire: 'à garder' });
+    const page = (reparer(document, catalogue).document as { racine: { enfants: Record<string, unknown>[] } }).racine.enfants[0];
+    expect(page?.['proprietes']).toEqual({ titre: 'Accueil', chemin: '/' });
+    expect(page?.['commentaire']).toBe('à garder');
+  });
+
+  it('options en tableau JSON → une valeur par ligne ; lignes d’un Tableau en rangées → « a;b » par ligne', () => {
+    const document = docAvecPage({
+      composant: 'Page',
+      proprietes: { titre: 'Accueil', chemin: '/' },
+      enfants: [
+        // les valeurs EXACTES de la réponse brute du modèle (formulaire de la vitrine)
+        { composant: 'GroupeRadio', proprietes: { libelle: 'Formule', options: ['Gratuite', 'Pro'], selection: 'Pro', x: 0, y: 0 } },
+        { composant: 'ListeDeroulante', proprietes: { libelle: 'Pays', options: ['Cameroun'], selection: 'Cameroun', x: 0, y: 80 } },
+        { composant: 'Tableau', proprietes: { entetes: 'Nom;Ville', lignes: [['Awa', 'Dakar'], ['Koffi', 'Abidjan']], x: 0, y: 160 } },
+      ],
+    });
+    const { document: repare, reparations } = reparer(document, catalogue);
+    // (l'ordre de parcours n'a pas d'importance ici : on compare triés)
+    expect(reparations.map((x) => [x.sorte, x.propriete, x.apres]).sort()).toEqual([
+      ['liste', 'GroupeRadio.options', 'Gratuite\nPro'],
+      ['liste', 'ListeDeroulante.options', 'Cameroun'],
+      ['liste', 'Tableau.lignes', 'Awa;Dakar\nKoffi;Abidjan'],
+    ]);
+    expect(depuisImbrique(repare, catalogue).succes).toBe(true);
+  });
+});

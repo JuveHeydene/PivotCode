@@ -15,7 +15,8 @@
     "essai:agent": "tsx src/essai-agent.ts",
     "eval": "tsx eval/lancer.ts",
     "eval:renoter": "tsx eval/renoter.ts",
-    "eval:rejouer": "tsx eval/rejouer.ts"
+    "eval:rejouer": "tsx eval/rejouer.ts",
+    "eval:rejouer-vision": "tsx eval/rejouer-vision.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -26,7 +27,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@plateforme/rendu-web": "workspace:*",
     "@types/node": "^26.6.11",
+    "playwright-core": "^1.64.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

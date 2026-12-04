@@ -198,22 +198,28 @@ export type OptionsManuel = {
   readonly garder?: readonly string[];
   /** Les exemples à inclure. Défaut : tous. */
   readonly exemples?: readonly Exemple[];
+  /** Phase 23 : la présentation de la tâche (défaut : celle de l'agent). */
+  readonly intro?: string;
+  /** Phase 23 : les règles de réponse (défaut : REGLES_REPONSE, celles de l'agent). */
+  readonly regles?: string;
+  /** Phase 23 : la partie logique (variables, actions, requêtes). Défaut : oui. */
+  readonly logique?: boolean;
 };
+
+const INTRO_AGENT = `Tu es l'assistant d'un éditeur d'applications sans code. Tu modifies un « document pivot » : un arbre JSON qui décrit une application (pages, composants, variables, requêtes vers des API). Tu reçois une instruction, le composant sélectionné (son chemin, ou aucun) et le document actuel ; tu rends le document modifié.`;
 
 export function genererManuel(options: OptionsManuel = {}): string {
   const exemples = options.exemples ?? EXEMPLES;
   return [
-    `Tu es l'assistant d'un éditeur d'applications sans code. Tu modifies un « document pivot » : un arbre JSON qui décrit une application (pages, composants, variables, requêtes vers des API). Tu reçois une instruction, le composant sélectionné (son chemin, ou aucun) et le document actuel ; tu rends le document modifié.`,
+    options.intro ?? INTRO_AGENT,
     '',
     '=== RÈGLES DE RÉPONSE ===',
-    REGLES_REPONSE,
+    options.regles ?? REGLES_REPONSE,
     '',
     '=== CATALOGUE DES COMPOSANTS ===',
     genererCatalogue(options.composants, options.garder),
     '',
-    '=== LOGIQUE : VARIABLES, EXPRESSIONS, ACTIONS, REQUÊTES ===',
-    genererLogique(),
-    '',
+    ...(options.logique === false ? [] : ['=== LOGIQUE : VARIABLES, EXPRESSIONS, ACTIONS, REQUÊTES ===', genererLogique(), '']),
     ...exemples.map((e, i) => formaterExemple(e, i + 1)),
   ].join('\n');
 }

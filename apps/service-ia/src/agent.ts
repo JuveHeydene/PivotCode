@@ -322,6 +322,35 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
     { role: 'system', content: deps.manuel ?? MANUEL },
     { role: 'user', content: messageUtilisateur(demande, document, prete, note) },
   ];
+  const fin = await produireDocument(messages, deps, etapes, prete === null ? undefined : (d) => verifierAvecDonnees(d, prete));
+  return fin.succes
+    ? { ...fin, api: prete === null ? null : { id: prete.api.id, adresse: prete.adresse }, etapes, dureeMs: duree() }
+    : { ...fin, etapes, dureeMs: duree() };
+}
+
+export type ResultatBoucle =
+  | {
+      readonly succes: true;
+      readonly document: DocumentImbrique;
+      readonly resume: string;
+      readonly reparations: readonly Reparation[];
+      readonly avertissements: readonly string[];
+      readonly tours: number;
+    }
+  | { readonly succes: false; readonly erreurs: readonly string[]; readonly tours: number };
+
+/**
+ * La boucle commune à /agent et /vision (phase 23) : le modèle propose, les réparations
+ * s'appliquent, le NOYAU juge, et les erreurs repartent au modèle (TOURS_MAX tours au plus).
+ * `controler` ajoute des vérifications après le noyau (les vraies données d'une API).
+ * `messages` est complété en place (réponses et corrections).
+ */
+export async function produireDocument(
+  messages: Message[],
+  deps: Pick<Dependances, 'modele' | 'catalogue' | 'reparations'>,
+  etapes: Etape[],
+  controler: (document: unknown) => readonly { readonly message: string }[] = () => [],
+): Promise<ResultatBoucle> {
   let dernieres: string[] = [];
   for (let tour = 1; tour <= TOURS_MAX; tour++) {
     let appel: Awaited<ReturnType<Dependances['modele']['discuter']>>;
@@ -345,8 +374,8 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
     }
     const { document: repare, reparations } = deps.reparations === false ? { document: reponse?.document, reparations: [] } : reparer(reponse?.document, deps.catalogue);
     const verdict = reponse === null || reponse.document === undefined ? { succes: false as const, erreurs: pasUnDocument(texte) } : depuisImbrique(repare, deps.catalogue);
-    // Valide pour le noyau ? Alors, s'il y a une API, on vérifie aussi avec ses VRAIES données.
-    const donnees = verdict.succes && prete !== null ? verifierAvecDonnees(repare, prete) : [];
+    // Valide pour le noyau ? Alors les vérifications en plus (les VRAIES données d'une API).
+    const donnees = verdict.succes ? controler(repare) : [];
     const erreurs: readonly { readonly message: string }[] = verdict.succes ? donnees : verdict.erreurs;
     dernieres = erreurs.map((e) => e.message);
     etapes.push({ etape: 'document', tour, valide: verdict.succes && donnees.length === 0, reparations, erreurs: dernieres, mesures });
@@ -360,15 +389,12 @@ export async function executerAgent(demande: Demande, deps: Dependances): Promis
         resume: typeof reponse?.resume === 'string' ? reponse.resume : '',
         reparations,
         avertissements: donnees.map((e) => e.message),
-        api: prete === null ? null : { id: prete.api.id, adresse: prete.adresse },
         tours: tour,
-        etapes,
-        dureeMs: duree(),
       };
     }
     // Le modèle repart de SA réponse déjà RÉPARÉE : il n'a pas à refaire les petites fautes.
     const precedente = reponse?.document === undefined ? texte : JSON.stringify({ resume: reponse.resume, document: repare });
     messages.push({ role: 'assistant', content: precedente }, { role: 'user', content: messageCorrection(erreurs, repare) });
   }
-  return { succes: false, erreurs: dernieres, tours: TOURS_MAX, etapes, dureeMs: duree() };
+  return { succes: false, erreurs: dernieres, tours: TOURS_MAX };
 }
