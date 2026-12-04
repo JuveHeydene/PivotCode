@@ -1,0 +1,27 @@
+{
+  "name": "@plateforme/base-de-donnees",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Phase 24 bis : l'accès à PostgreSQL de PivotCode (connexion, migrations, puis comptes et applications).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./memoire": "./src/memoire.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "migrer": "tsx src/migrer.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

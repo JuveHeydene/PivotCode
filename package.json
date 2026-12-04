@@ -9,7 +9,9 @@
     "dev": "pnpm --filter @plateforme/editeur dev",
     "build": "pnpm --filter @plateforme/editeur build",
     "recette": "pnpm --filter @plateforme/editeur recette",
-    "recette:export": "pnpm --filter @plateforme/editeur recette:export"
+    "recette:export": "pnpm --filter @plateforme/editeur recette:export",
+    "base": "docker compose up -d --wait",
+    "migrer": "pnpm --filter @plateforme/base-de-donnees migrer"
   },
   "keywords": [],
   "author": "",

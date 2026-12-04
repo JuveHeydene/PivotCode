@@ -1,0 +1,26 @@
+# Phase 24 bis : la base de données de PivotCode (comptes, applications, conversations).
+#   docker compose up -d        (démarrer)      docker compose down     (arrêter ; les données restent)
+#
+# Pour le DÉVELOPPEMENT seulement : la base n'écoute que sur cet ordinateur (127.0.0.1), et le mot
+# de passe par défaut n'est pas un secret. En production, PIVOT_PG_MOT_DE_PASSE doit être fixé.
+services:
+  base:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pivotcode
+      POSTGRES_USER: pivotcode
+      POSTGRES_PASSWORD: ${PIVOT_PG_MOT_DE_PASSE:-pivotcode}
+    ports:
+      - "127.0.0.1:${PIVOT_PG_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 range ses données dans /var/lib/postgresql/18/… : on monte le dossier parent.
+      - donnees:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pivotcode -d pivotcode"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  donnees:

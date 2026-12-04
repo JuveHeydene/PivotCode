@@ -52,6 +52,8 @@ Pourquoi LangGraph ici, et pas aux phases 22 et 23 : là, la boucle « générer
 
 Le découpage sera revu après l'étape 0, selon ce que le modèle sait vraiment faire.
 
+> **04/12/2026, après l'étape 1 :** la [phase 24 bis](../24b-phase-24-bis-comptes-et-base-de-donnees/README.md) (comptes, base PostgreSQL) s'intercale ici. L'étape 2 (le panneau) reprendra ensuite, avec un utilisateur connecté et des fils enregistrés en base.
+
 ## 3. Pièges connus d'avance
 
 - **Un petit modèle appelle mal les outils.** 8B paramètres : mauvais choix d'outil, paramètres inventés. Contre-mesures : peu d'outils, des schémas stricts, et une validation de chaque appel. À **mesurer** dès l'étape 0.
