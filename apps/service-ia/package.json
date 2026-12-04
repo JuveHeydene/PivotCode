@@ -13,6 +13,7 @@
     "essai:manuel": "tsx src/essai-manuel.ts",
     "essai:api": "tsx src/essai-api.ts",
     "essai:agent": "tsx src/essai-agent.ts",
+    "essai:graphe": "tsx src/essai-graphe.ts",
     "eval": "tsx eval/lancer.ts",
     "eval:renoter": "tsx eval/renoter.ts",
     "eval:rejouer": "tsx eval/rejouer.ts",
@@ -22,6 +23,9 @@
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
+    "@langchain/core": "^1.5.1",
+    "@langchain/langgraph": "^1.7.7",
+    "@langchain/ollama": "^1.3.1",
     "@plateforme/format-imbrique": "workspace:*",
     "@plateforme/noyau": "workspace:*",
     "hono": "^4.13.23",
