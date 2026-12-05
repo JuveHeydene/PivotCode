@@ -1,0 +1,19 @@
+{
+  "message": "Quelles pages demande le cahier des charges ?",
+  "reponse": "Le cahier des charges demande les suivantes pages :\n\n1. **Accueil**\n2. **Catalogue**\n3. **Commande**\n4. **Contact**\n\nCes pages sont détaillées dans la section \"3. Les pages demandées\" de la partie 1.",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 1",
+      "succes": true,
+      "resume": "partie 1/6 lue (« Cahier des charges — Boutique en ligne « Wax Awa » »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 12590
+}

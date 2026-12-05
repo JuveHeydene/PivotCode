@@ -1,0 +1,8 @@
+❌ prix trouvé dans la dernière partie : lectures [lire la partie 2, lire la partie 3, lire la partie 4, lire la partie 5] ; réponse FAUSSE
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+❌ prix trouvé dans la dernière partie : lectures [lire la partie 2] ; réponse FAUSSE
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+✅ prix trouvé dans la dernière partie : lectures [lire la partie 2, lire la partie 6] ; réponse juste
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+
+Adresses : http://127.0.0.1:11434/api/chat

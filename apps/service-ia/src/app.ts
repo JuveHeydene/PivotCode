@@ -1,6 +1,7 @@
 // L'application HTTP (Hono), séparée du démarrage du serveur : les tests
 // l'appellent directement avec `app.request(...)`, sans ouvrir de port.
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { cors } from 'hono/cors';
@@ -14,8 +15,10 @@ import type { DocumentImbrique } from '@plateforme/format-imbrique';
 import { executerAgent } from './agent';
 import type { Demande } from './agent';
 import type { Recuperer } from './api';
+import { CARACTERES_MAX_CAHIER, TAILLE_MAX_CAHIER, lireCahier, lireImageAvecModele } from './cahier';
+import type { LireImageTexte } from './cahier';
 import type { Config } from './config';
-import { appelerOllama, converser, couperTracage, creerConversation, lireFil } from './conversation';
+import { appelerOllama, cahierPourLeFil, converser, couperTracage, creerConversation, lireFil } from './conversation';
 import type { AppelerModele } from './conversation';
 import { lireImage } from './image';
 import { JOURNAL_MUET, entreeJournal, entreeJournalVision } from './journal';
@@ -44,6 +47,19 @@ const schemaConversation = z.object({
   document: z.unknown(),
   /** Phase 24 bis : l'application (du compte) à laquelle rattacher un NOUVEAU fil. */
   application: z.string().max(100).optional(),
+  /** Phase 24, étape 3 : un cahier des charges déposé avec ce message (le texte rendu par POST /cahier). */
+  cahier: z
+    .object({
+      nom: z.string().trim().min(1, 'nom du cahier vide').max(200),
+      texte: z.string().trim().min(1, 'cahier vide').max(CARACTERES_MAX_CAHIER, `cahier trop long (${CARACTERES_MAX_CAHIER} caractères au plus)`),
+    })
+    .optional(),
+});
+
+/** Le corps de POST /cahier : le fichier déposé, en base64 (avec ou sans « data:…;base64, »). */
+const schemaCahier = z.object({
+  nom: z.string().trim().min(1, 'nom vide').max(200, 'nom trop long'),
+  contenu: z.string().min(1, 'fichier vide'),
 });
 
 /** Phase 24 bis : le cookie de session posé par apps/serveur (même nom, même table). */
@@ -64,6 +80,8 @@ export type OptionsApp = {
   readonly acces?: { readonly comptes: Pick<Comptes, 'lireSession'>; readonly fils: Fils };
   /** Phase 24 bis : où LangGraph garde les fils (PostgresSaver). Défaut : en mémoire vive. */
   readonly memoire?: BaseCheckpointSaver;
+  /** Phase 24, étape 3 : lire un scan (le modèle de vision). Défaut : le modèle du service. */
+  readonly lireImageTexte?: LireImageTexte;
 };
 
 export function creerApp(config: Config, modele: Modele, options: OptionsApp = {}): Hono {
@@ -187,13 +205,62 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
       if (!r.ok) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
     }
     try {
-      return c.json(await converser(conversation, { fil, message: lu.data.message, document: lu.data.document as DocumentImbrique }, c.req.raw.signal));
+      const { cahier } = lu.data;
+      return c.json(await converser(conversation, { fil, message: lu.data.message, document: lu.data.document as DocumentImbrique, ...(cahier === undefined ? {} : { cahier }) }, c.req.raw.signal));
     } catch (e) {
       // L'auteur a arrêté la demande : le client est parti, la réponse ne sera pas lue.
       if (c.req.raw.signal.aborted) return c.json({ succes: false, fil, erreurs: ['Demande arrêtée.'] }, 503);
       return c.json({ succes: false, fil, erreurs: [`Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`] }, 503);
     }
   });
+
+  // Phase 24, étape 3 : LIRE un cahier des charges (PDF, Word, texte, scan). Rend son texte, que
+  // l'éditeur MONTRE à l'auteur (ce que l'IA a lu, surtout pour un scan) puis joint à un message.
+  // Rien n'est gardé ici, ni dans le journal : un cahier des charges peut être confidentiel.
+  // 400 : fichier refusé (avec la raison) ; 413 : trop lourd ; 503 : le modèle ne répond pas.
+  const lireImageTexte = options.lireImageTexte ?? lireImageAvecModele(modele);
+  const tropLourd = `Fichier trop lourd (${TAILLE_MAX_CAHIER / 1024 / 1024} Mo au plus).`;
+  app.post(
+    '/cahier',
+    // Le base64 pèse 4/3 du fichier ; le reste du JSON, quelques octets.
+    bodyLimit({ maxSize: Math.ceil((TAILLE_MAX_CAHIER * 4) / 3) + 64 * 1024, onError: (c) => c.json({ succes: false, erreurs: [tropLourd] }, 413) }),
+    async (c) => {
+      const utilisateur = await qui(c);
+      if (acces !== undefined && utilisateur === null) return nonConnecte(c);
+      let corps: unknown;
+      try {
+        corps = await c.req.json();
+      } catch {
+        return c.json({ succes: false, erreurs: ['Le corps de la demande doit être du JSON : {"nom": "…", "contenu": "<base64>"}.'] }, 400);
+      }
+      const lu = schemaCahier.safeParse(corps);
+      if (!lu.success) return c.json({ succes: false, erreurs: lu.error.issues.map((i) => `${i.path.join('.') || 'demande'} : ${i.message}`) }, 400);
+      const base64 = lu.data.contenu.trim().replace(/^data:[^,]*;base64,/, '').replace(/\s/g, '');
+      if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) return c.json({ succes: false, erreurs: ['Le fichier doit être envoyé en base64.'] }, 400);
+      try {
+        const r = await lireCahier({ nom: lu.data.nom, octets: new Uint8Array(Buffer.from(base64, 'base64')) }, lireImageTexte, c.req.raw.signal);
+        if (!r.succes) return c.json({ succes: false, erreurs: [r.erreur] }, c.req.raw.signal.aborted ? 503 : 400);
+        const { cahier } = r;
+        return c.json({
+          succes: true,
+          cahier: {
+            nom: cahier.nom,
+            sorte: cahier.sorte,
+            pages: cahier.pages.map((p) => ({ numero: p.numero, lecture: p.lecture, caracteres: p.texte.length, dureeMs: p.dureeMs })),
+            texte: cahier.texte,
+            caracteres: cahier.caracteres,
+            jetons: cahier.jetons,
+            parties: cahierPourLeFil(cahier.nom, cahier.texte).parties.length,
+            avertissements: cahier.avertissements,
+            dureeMs: cahier.dureeMs,
+          },
+        });
+      } catch (e) {
+        if (c.req.raw.signal.aborted) return c.json({ succes: false, erreurs: ['Demande arrêtée.'] }, 503);
+        return c.json({ succes: false, erreurs: [`Le modèle ne répond pas : ${e instanceof Error ? e.message : String(e)}`] }, 503);
+      }
+    },
+  );
 
   // Phase 24 bis : MES fils (d'une application, si elle est donnée), les plus récents d'abord.
   app.get('/conversations', async (c) => {

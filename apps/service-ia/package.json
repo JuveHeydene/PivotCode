@@ -15,6 +15,7 @@
     "essai:agent": "tsx src/essai-agent.ts",
     "essai:graphe": "tsx src/essai-graphe.ts",
     "essai:conversation": "tsx src/essai-conversation.ts",
+    "essai:cahier": "tsx src/essai-cahier.ts",
     "eval": "tsx eval/lancer.ts",
     "eval:renoter": "tsx eval/renoter.ts",
     "eval:rejouer": "tsx eval/rejouer.ts",
@@ -28,11 +29,14 @@
     "@langchain/langgraph": "^1.7.7",
     "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@langchain/ollama": "^1.3.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@plateforme/base-de-donnees": "workspace:*",
     "@plateforme/format-imbrique": "workspace:*",
     "@plateforme/noyau": "workspace:*",
     "hono": "^4.13.23",
+    "mammoth": "^1.13.0",
     "ollama": "^0.6.4",
+    "unpdf": "^2.2.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

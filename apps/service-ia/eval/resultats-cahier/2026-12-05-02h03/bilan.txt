@@ -1,0 +1,8 @@
+✅ prix du « Kente Royal » (dans la dernière partie) : outils [chercher « Kente Royal prix »] ; réponse juste
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+✅ prix du « Kente Royal » (dans la dernière partie) : outils [chercher « Kente Royal prix »] ; réponse juste
+✅ les pages (partie 1) : lectures [lire la partie 3, lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+✅ prix du « Kente Royal » (dans la dernière partie) : outils [chercher « Kente Royal prix »] ; réponse juste
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+
+Adresses : http://127.0.0.1:11434/api/chat

@@ -9,7 +9,9 @@ import type { Recuperer } from './outils-assistant';
 /** Ce qu'un outil a fait pendant une réponse (modifier le document, annuler…). */
 export type OutilFait = { readonly outil: string; readonly succes: boolean; readonly resume: string };
 
-export type MessageFil = { readonly role: 'auteur'; readonly texte: string } | { readonly role: 'assistant'; readonly texte: string; readonly outils: readonly OutilFait[] };
+export type MessageFil =
+  | { readonly role: 'auteur'; readonly texte: string; /** Le cahier des charges joint à ce message (phase 24, étape 3). */ readonly cahier?: string }
+  | { readonly role: 'assistant'; readonly texte: string; readonly outils: readonly OutilFait[] };
 
 export type ResumeFil = { readonly id: string; readonly titre: string; readonly modifieLe: string };
 
@@ -91,7 +93,7 @@ function echec(statut: number, corps: Record<string, unknown>): Extract<ReponseC
  * réponse). `images` garde, d'un message à l'autre, les images derrière leurs jetons.
  */
 export async function envoyerMessage(
-  entree: { readonly message: string; readonly fil: string | null; readonly application?: string },
+  entree: { readonly message: string; readonly fil: string | null; readonly application?: string; readonly cahier?: { readonly nom: string; readonly texte: string } },
   document: DocumentPivot,
   catalogue: Catalogue,
   recuperer: Recuperer,
@@ -101,7 +103,13 @@ export async function envoyerMessage(
 ): Promise<ReponseConversation> {
   const { document: envoye, images: nouvelles } = masquerImages(documentPourLeModele(document), (image) => jetonImage(image));
   for (const [j, image] of nouvelles) images.set(j, image);
-  const corpsDemande = { message: entree.message, document: envoye, ...(entree.fil === null ? {} : { fil: entree.fil }), ...(entree.application === undefined ? {} : { application: entree.application }) };
+  const corpsDemande = {
+    message: entree.message,
+    document: envoye,
+    ...(entree.fil === null ? {} : { fil: entree.fil }),
+    ...(entree.application === undefined ? {} : { application: entree.application }),
+    ...(entree.cahier === undefined ? {} : { cahier: entree.cahier }),
+  };
   const r = await appeler(recuperer, `${service}/conversation`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -144,7 +152,9 @@ export async function lireFil(recuperer: Recuperer, service: string, fil: string
   const messages = Array.isArray(r.corps['messages']) ? r.corps['messages'].map(objet) : [];
   return {
     messages: messages.map((m): MessageFil =>
-      m['role'] === 'auteur' ? { role: 'auteur', texte: String(m['texte'] ?? '') } : { role: 'assistant', texte: String(m['texte'] ?? ''), outils: outilsDe(m['outils']) },
+      m['role'] === 'auteur'
+        ? { role: 'auteur', texte: String(m['texte'] ?? ''), ...(typeof m['cahier'] === 'string' ? { cahier: m['cahier'] } : {}) }
+        : { role: 'assistant', texte: String(m['texte'] ?? ''), outils: outilsDe(m['outils']) },
     ),
   };
 }
@@ -154,4 +164,75 @@ export async function supprimerFil(recuperer: Recuperer, service: string, fil: s
   const r = await appeler(recuperer, `${service}/conversations/${encodeURIComponent(fil)}`, { method: 'DELETE' });
   if ('panne' in r) return { erreurs: [r.panne] };
   return r.corps['succes'] === true ? { ok: true } : { erreurs: echec(r.statut, r.corps).erreurs.slice() };
+}
+
+// --- Phase 24, étape 3 : déposer un cahier des charges -----------------------------------------
+
+/** La limite du service (15 Mo) : un fichier plus lourd est refusé ICI, sans l'envoyer. */
+export const TAILLE_MAX_CAHIER = 15 * 1024 * 1024;
+export const FORMATS_CAHIER = '.pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp';
+
+/** Ce que le service a lu dans le fichier : l'éditeur le MONTRE (surtout un scan, lu par l'IA). */
+export type CahierLu = {
+  readonly nom: string;
+  readonly sorte: 'pdf' | 'word' | 'image' | 'texte';
+  readonly pages: readonly { readonly numero: number; readonly lecture: 'texte' | 'modele' }[];
+  readonly texte: string;
+  readonly caracteres: number;
+  /** En combien de parties le modèle le lira (1 : en entier). */
+  readonly parties: number;
+  readonly avertissements: readonly string[];
+  readonly dureeMs: number;
+};
+
+/** Des octets en base64, par tranches (String.fromCharCode(...tout) déborde la pile au-delà de ~100 000 octets). */
+export function enBase64(octets: Uint8Array): string {
+  let binaire = '';
+  for (let i = 0; i < octets.length; i += 0x8000) binaire += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  return btoa(binaire);
+}
+
+/** Envoyer le fichier au service, qui le lit (texte, ou scan lu par le modèle) et rend son texte. */
+export async function deposerCahier(recuperer: Recuperer, service: string, fichier: { readonly nom: string; readonly octets: Uint8Array }, signal?: AbortSignal): Promise<{ cahier: CahierLu } | { erreurs: string[] }> {
+  if (fichier.octets.length > TAILLE_MAX_CAHIER) return { erreurs: [`Fichier trop lourd : ${(fichier.octets.length / 1024 / 1024).toFixed(1)} Mo (15 Mo au plus).`] };
+  const r = await appeler(recuperer, `${service}/cahier`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nom: fichier.nom, contenu: enBase64(fichier.octets) }),
+    ...(signal === undefined ? {} : { signal }),
+  });
+  if ('panne' in r) return { erreurs: [r.panne] };
+  if (r.corps['succes'] !== true) return { erreurs: echec(r.statut, r.corps).erreurs.slice() };
+  const c = objet(r.corps['cahier']);
+  const sorte = c['sorte'];
+  const pages = Array.isArray(c['pages']) ? c['pages'].map(objet) : [];
+  return {
+    cahier: {
+      nom: String(c['nom'] ?? fichier.nom),
+      sorte: sorte === 'pdf' || sorte === 'word' || sorte === 'image' ? sorte : 'texte',
+      pages: pages.map((p) => ({ numero: Number(p['numero'] ?? 0), lecture: p['lecture'] === 'modele' ? 'modele' : 'texte' })),
+      texte: String(c['texte'] ?? ''),
+      caracteres: Number(c['caracteres'] ?? 0),
+      parties: Number(c['parties'] ?? 1),
+      avertissements: liste(c['avertissements']),
+      dureeMs: Number(c['dureeMs'] ?? 0),
+    },
+  };
+}
+
+const SORTES = { pdf: 'PDF', word: 'Word', image: 'image', texte: 'texte' } as const;
+
+/** « PDF, 3 pages dont 2 scannées (lues par l’IA), 4 210 caractères » : ce que l'auteur voit du fichier lu. */
+export function decrireCahier(c: CahierLu): string {
+  const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const scans = c.pages.filter((p) => p.lecture === 'modele').length;
+  let sorte: string = SORTES[c.sorte];
+  if (c.sorte === 'pdf') {
+    sorte += `, ${pluriel(c.pages.length, 'page')}`;
+    if (scans === c.pages.length) sorte += ` ${scans > 1 ? 'scannées' : 'scannée'} (lue${scans > 1 ? 's' : ''} par l’IA)`;
+    else if (scans > 0) sorte += ` dont ${scans} ${scans > 1 ? 'scannées' : 'scannée'} (lue${scans > 1 ? 's' : ''} par l’IA)`;
+  }
+  if (c.sorte === 'image') sorte += ' (lue par l’IA)';
+  const parties = c.parties > 1 ? `, lu par l’assistant en ${c.parties} parties` : '';
+  return `${sorte}, ${c.caracteres.toLocaleString('fr-FR')} caractères${parties}`;
 }

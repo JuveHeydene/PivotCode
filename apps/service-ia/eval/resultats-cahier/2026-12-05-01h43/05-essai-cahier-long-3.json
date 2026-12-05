@@ -1,0 +1,19 @@
+{
+  "message": "Combien coûte le « Kente Royal » d’après le cahier des charges ?",
+  "reponse": "Le « Kente Royal » n’est pas explicitement mentionné dans la partie 2 du cahier des charges. Il faudrait vérifier d'autres parties du cahier pour trouver son prix. Voulez-vous que je lise une autre partie ?",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 2",
+      "succes": true,
+      "resume": "partie 2/6 lue (« Annexe A Pagne Kente »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 20327
+}

@@ -17,9 +17,10 @@ import { Annotation, END, GraphRecursionError, MemorySaver, MessagesAnnotation, 
 import type { BaseCheckpointSaver, LangGraphRunnableConfig } from '@langchain/langgraph';
 import { ChatOllama } from '@langchain/ollama';
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
+import { decouper, jetonsEstimes } from './cahier';
 import type { Config } from './config';
-import { resumeNoeud } from './outils-graphe';
-import type { Action, Modification, OutilPivot } from './outils-graphe';
+import { NOM_CHERCHER_CAHIER, NOM_LIRE_CAHIER, outilChercherCahier, outilLireCahier, resumeNoeud } from './outils-graphe';
+import type { Action, CahierFil, Modification, OutilPivot } from './outils-graphe';
 
 /** Tours d'outils au plus pour UN message de l'auteur (chaque modification coûte 1 à 2 min). */
 export const TOURS_OUTILS_MAX = 4;
@@ -27,6 +28,13 @@ export const TOURS_OUTILS_MAX = 4;
 export const HISTORIQUE_MAX = 20;
 /** Messages de l'historique envoyés au modèle (les plus récents), pour tenir dans le contexte. */
 export const MESSAGES_MAX = 24;
+/**
+ * Phase 24, étape 3 : un cahier des charges d'au plus 6 000 jetons (estimés) est donné EN ENTIER
+ * au modèle ; au-delà, il est découpé en parties de 2 500 jetons, que le modèle lit avec l'outil
+ * lire_cahier. Avec les consignes, le plan, l'historique et les outils, on reste loin des 32 768.
+ */
+export const CAHIER_DIRECT_JETONS = 6000;
+export const PARTIE_JETONS = 2500;
 
 export const PROMPT_CONVERSATION = `Tu es l'assistant de PivotCode, un éditeur d'applications sans code. Tu parles en français avec l'auteur d'une application, et tu la construis avec lui, message après message.
 Le système garde l'application : tu ne l'écris JAMAIS toi-même, et tu n'écris jamais de JSON dans tes réponses.
@@ -47,6 +55,8 @@ export const EtatConversation = Annotation.Root({
   actions: Annotation<Action[]>({ reducer: (a, b) => [...a, ...b], default: () => [] }),
   /** Les modifications du fil (avant / après), pour les annuler. Remplacé en entier à chaque fois. */
   historique: Annotation<Modification[]>({ reducer: (_a, b) => b, default: () => [] }),
+  /** Phase 24, étape 3 : le cahier des charges déposé dans ce fil (le dernier remplace le précédent). */
+  cahier: Annotation<CahierFil | null>({ reducer: (_a, b) => b, default: () => null }),
 });
 type Etat = typeof EtatConversation.State;
 
@@ -110,6 +120,50 @@ export function nombresInventes(instruction: string, sources: readonly string[])
     .map((n) => n.ecrit);
 }
 
+// --- Le cahier des charges (phase 24, étape 3) ---------------------------------------------------
+
+/** Le cahier, prêt pour le fil : découpé en parties s'il est trop long pour être donné en entier. */
+export function cahierPourLeFil(nom: string, texte: string): CahierFil {
+  const jetons = jetonsEstimes(texte);
+  return { nom, jetons, parties: jetons <= CAHIER_DIRECT_JETONS ? [{ numero: 1, titres: [], texte }] : decouper(texte, PARTIE_JETONS) };
+}
+
+/** Le cahier est-il découpé ? Alors le modèle a l'outil lire_cahier, et seulement le sommaire. */
+const cahierDecoupe = (cahier: CahierFil | null | undefined): cahier is CahierFil => cahier !== null && cahier !== undefined && cahier.parties.length > 1;
+
+/** Ce que les consignes disent du cahier : son texte entier, ou son sommaire. */
+export function sectionCahier(cahier: CahierFil): string {
+  if (cahier.parties.length <= 1) {
+    return `L'auteur a déposé un cahier des charges (« ${cahier.nom} »). Le voici en entier :\n<<<\n${cahier.parties[0]?.texte ?? ''}\n>>>\nQuand l'auteur en parle, appuie-toi sur lui et reprends ses mots exacts (pages, textes, exigences). N'invente rien qu'il ne dise pas.`;
+  }
+  let dernier = '';
+  const sommaire = cahier.parties.map((p) => {
+    // « contient » : les numéros des SECTIONS (« 3. Les pages demandées ») ne sont pas ceux des parties
+    // (essai réel : le modèle lisait la partie 3 pour la section 3, qui était dans la partie 1).
+    const titres = p.titres.length > 0 ? p.titres.map((t) => `« ${t} »`).join(', ') : dernier === '' ? 'le début du document' : `la suite de « ${dernier} »`;
+    dernier = p.titres.at(-1) ?? dernier;
+    return `- PARTIE ${p.numero} contient : ${titres.length > 300 ? `${titres.slice(0, 297)}…` : titres}`;
+  });
+  return `L'auteur a déposé un cahier des charges (« ${cahier.nom} »), trop long pour être lu d'un coup : il est en ${cahier.parties.length} parties. Pour un renseignement PRÉCIS (un prix, un nom, un horaire, une exigence), appelle ${NOM_CHERCHER_CAHIER} avec les mots à chercher. Pour lire tout un passage, appelle ${NOM_LIRE_CAHIER} avec le numéro de la PARTIE qui le contient (de 1 à ${cahier.parties.length}, d'après le sommaire ; jamais le numéro d'une section). Ne dis RIEN de son contenu sans l'avoir lu ou trouvé ; n'écris jamais un prix, un nombre ou un nom que tu n'as pas lu.\nSommaire :\n${sommaire.join('\n')}`;
+}
+
+/**
+ * Les parties du cahier lues lors des messages PRÉCÉDENTS de l'auteur ne gardent que leur première
+ * ligne : sinon, chaque lecture resterait dans l'historique et remplirait le contexte, message
+ * après message. Le modèle peut toujours relire une partie.
+ */
+export function allegerLectures(messages: readonly BaseMessage[]): BaseMessage[] {
+  let dernierAuteur = -1;
+  messages.forEach((m, i) => {
+    if (m instanceof HumanMessage) dernierAuteur = i;
+  });
+  return messages.map((m, i) =>
+    i < dernierAuteur && m instanceof ToolMessage && (m.name === NOM_LIRE_CAHIER || m.name === NOM_CHERCHER_CAHIER)
+      ? new ToolMessage({ content: `${texteDe(m).split('\n')[0] ?? ''} (texte retiré de l’historique : relis ou cherche de nouveau si besoin)`, tool_call_id: m.tool_call_id, name: m.name })
+      : m,
+  );
+}
+
 /** Les tours d'outils déjà faits depuis le dernier message de l'auteur. */
 const toursDepuisAuteur = (messages: readonly BaseMessage[]): number => {
   let n = 0;
@@ -121,11 +175,16 @@ const toursDepuisAuteur = (messages: readonly BaseMessage[]): number => {
 };
 
 export function creerConversation(deps: DependancesConversation) {
-  const parNom = new Map(deps.outils.map((o) => [o.nom, o]));
+  const outilsCahier = [outilChercherCahier(), outilLireCahier()];
+  const parNom = new Map([...deps.outils, ...outilsCahier].map((o) => [o.nom, o]));
+  // Deux listes FIXES (les outils liés au modèle sont gardés par liste) : avec ou sans les outils du cahier.
+  const avecLecture = [...deps.outils, ...outilsCahier];
 
   const modele = async (etat: Etat, config: LangGraphRunnableConfig) => {
-    const systeme = new SystemMessage(`${PROMPT_CONVERSATION}\n\nL'application en ce moment :\n${planDocument(etat.document)}`);
-    return { messages: [await deps.appelerModele([systeme, ...fenetre(etat.messages)], deps.outils, config.signal)] };
+    const cahier = etat.cahier === null || etat.cahier === undefined ? '' : `\n\n${sectionCahier(etat.cahier)}`;
+    const systeme = new SystemMessage(`${PROMPT_CONVERSATION}\n\nL'application en ce moment :\n${planDocument(etat.document)}${cahier}`);
+    const outilsDuModele = cahierDecoupe(etat.cahier) ? avecLecture : deps.outils;
+    return { messages: [await deps.appelerModele([systeme, ...fenetre(allegerLectures(etat.messages))], outilsDuModele, config.signal)] };
   };
 
   const outils = async (etat: Etat, config: LangGraphRunnableConfig) => {
@@ -156,14 +215,15 @@ export function creerConversation(deps: DependancesConversation) {
       }
       const instruction = (lu.data as { instruction?: unknown }).instruction;
       if (typeof instruction === 'string') {
-        const sources = [...etat.messages.filter((m) => m instanceof HumanMessage).map((m) => texteDe(m)), planDocument(document)];
+        // Un nombre du cahier des charges (un téléphone, un prix) n'est pas inventé.
+        const sources = [...etat.messages.filter((m) => m instanceof HumanMessage).map((m) => texteDe(m)), planDocument(document), ...(etat.cahier?.parties.map((p) => p.texte) ?? [])];
         const inventes = nombresInventes(instruction, sources);
         if (inventes.length > 0) {
           repondre(`REFUSÉ : l’instruction contient ${inventes.map((n) => `« ${n} »`).join(', ')}, que l’auteur n’a pas donné. Refais l’appel sans l’inventer.`);
           continue;
         }
       }
-      const r = await outil.executer(lu.data, { document, fil, historique });
+      const r = await outil.executer(lu.data, { document, fil, historique, cahier: etat.cahier });
       if (r.annule === true) historique = historique.slice(0, -1);
       else if (r.document !== undefined) historique = [...historique, { avant: document, apres: r.document, instruction: r.action.instruction }].slice(-HISTORIQUE_MAX);
       if (r.document !== undefined) document = r.document;
@@ -203,10 +263,19 @@ export type ResultatConversation = {
 const texteDe = (m: BaseMessage | undefined): string =>
   m === undefined ? '' : typeof m.content === 'string' ? m.content : m.content.map((b) => ('text' in b && typeof b.text === 'string' ? b.text : '')).join('');
 
+/** L'application a-t-elle changé ? Lire ou chercher dans le cahier ne change rien (l'éditeur n'a rien à appliquer). */
+const aModifie = (actions: readonly Action[]): boolean => actions.some((a) => a.succes && a.outil !== NOM_LIRE_CAHIER && a.outil !== NOM_CHERCHER_CAHIER);
+
 /** Un message de l'auteur dans un fil : la réponse, le document, et ce qui a été fait. */
 export async function converser(
   conversation: Conversation,
-  entree: { readonly fil: string; readonly message: string; readonly document: DocumentImbrique },
+  entree: {
+    readonly fil: string;
+    readonly message: string;
+    readonly document: DocumentImbrique;
+    /** Phase 24, étape 3 : un cahier des charges déposé avec ce message (son texte déjà lu). */
+    readonly cahier?: { readonly nom: string; readonly texte: string };
+  },
   /** Phase 24, étape 2 : l'auteur a cliqué « Arrêter » (connexion fermée) → plus aucune étape. */
   signal?: AbortSignal,
 ): Promise<ResultatConversation> {
@@ -216,7 +285,10 @@ export async function converser(
   const avant = ((await conversation.getState(config)).values as Partial<Etat>).actions?.length ?? 0;
   let etat: Etat;
   try {
-    etat = (await conversation.invoke({ messages: [new HumanMessage(entree.message)], document: entree.document }, config)) as Etat;
+    const { cahier } = entree;
+    // Le nom du cahier reste attaché au message (l'éditeur le montre quand il rouvre le fil).
+    const message = new HumanMessage({ content: entree.message, ...(cahier === undefined ? {} : { additional_kwargs: { cahier: cahier.nom } }) });
+    etat = (await conversation.invoke({ messages: [message], document: entree.document, ...(cahier === undefined ? {} : { cahier: cahierPourLeFil(cahier.nom, cahier.texte) }) }, config)) as Etat;
   } catch (e) {
     if (!(e instanceof GraphRecursionError)) throw e;
     etat = (await conversation.getState(config)).values as Etat;
@@ -226,7 +298,7 @@ export async function converser(
       fil: entree.fil,
       reponse: 'Je me suis arrêté : trop d’étapes pour un seul message. Ce qui a été fait est gardé.',
       document: etat.document,
-      modifie: actions.some((a) => a.succes),
+      modifie: aModifie(actions),
       actions,
       dureeMs: Math.round(performance.now() - debut),
     };
@@ -237,7 +309,7 @@ export async function converser(
     fil: entree.fil,
     reponse: texteDe(etat.messages.at(-1)).trim(),
     document: etat.document,
-    modifie: actions.some((a) => a.succes),
+    modifie: aModifie(actions),
     actions,
     dureeMs: Math.round(performance.now() - debut),
   };
@@ -245,7 +317,7 @@ export async function converser(
 
 /** Un tour du fil, tel que l'éditeur l'affiche (phase 24, étape 2). */
 export type MessageFil =
-  | { readonly role: 'auteur'; readonly texte: string }
+  | { readonly role: 'auteur'; readonly texte: string; readonly cahier?: string }
   | { readonly role: 'assistant'; readonly texte: string; readonly outils: readonly { readonly outil: string; readonly succes: boolean; readonly resume: string }[] };
 
 /**
@@ -258,7 +330,10 @@ export async function lireFil(conversation: Conversation, fil: string): Promise<
   const tours: MessageFil[] = [];
   let outils: { outil: string; succes: boolean; resume: string }[] = [];
   for (const m of messages) {
-    if (m instanceof HumanMessage) tours.push({ role: 'auteur', texte: texteDe(m) });
+    if (m instanceof HumanMessage) {
+      const cahier = m.additional_kwargs['cahier'];
+      tours.push({ role: 'auteur', texte: texteDe(m), ...(typeof cahier === 'string' ? { cahier } : {}) });
+    }
     else if (m instanceof ToolMessage) {
       const texte = texteDe(m);
       outils.push({ outil: m.name ?? '', succes: texte.startsWith('FAIT'), resume: (texte.split('\n')[0] ?? '').replace(/^FAIT : /, '') });

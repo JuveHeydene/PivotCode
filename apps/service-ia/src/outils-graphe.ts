@@ -10,6 +10,8 @@ import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbriqu
 import type { Catalogue } from '@plateforme/noyau';
 import { z } from 'zod';
 import type { Demande, ResultatAgent } from './agent';
+import { estTitre } from './cahier';
+import type { Partie } from './cahier';
 
 export const NOM_VALIDER = 'valider_document';
 export const NOM_MODIFIER = 'modifier_document';
@@ -93,12 +95,17 @@ export function changements(avant: DocumentImbrique, apres: DocumentImbrique, ca
 /** Une modification faite dans un fil : de quoi l'annuler. */
 export type Modification = { readonly avant: DocumentImbrique; readonly apres: DocumentImbrique; readonly instruction: string };
 
+/** Phase 24, étape 3 : le cahier des charges déposé dans un fil, découpé en parties. */
+export type CahierFil = { readonly nom: string; readonly jetons: number; readonly parties: readonly Partie[] };
+
 /** Ce que le graphe donne à un outil, en plus des paramètres écrits par le modèle. */
 export type ContexteOutil = {
   readonly document: DocumentImbrique;
   readonly fil: string;
   /** Les modifications de ce fil, la plus récente en dernier. */
   readonly historique: readonly Modification[];
+  /** Le cahier des charges du fil, s'il y en a un (phase 24, étape 3). */
+  readonly cahier?: CahierFil | null;
 };
 
 /** Ce qui a été fait, pour la réponse HTTP et le journal (jamais le document lui-même). */
@@ -232,6 +239,119 @@ export function outilAnnuler(catalogue: Catalogue): OutilPivot {
       const resume = `Annulé : « ${derniere.instruction} ».`;
       const liste = faits.length === 0 ? '' : `\nChangements :\n${faits.map((f) => `- ${f}`).join('\n')}`;
       return { texte: `FAIT : ${resume}${liste}`, document: derniere.avant, action: action(true, resume, [], faits), annule: true };
+    },
+  };
+}
+
+export const NOM_LIRE_CAHIER = 'lire_cahier';
+
+/**
+ * Phase 24, étape 3 : lire UNE partie du cahier des charges déposé, quand il est trop long pour
+ * être donné en entier au modèle (le sommaire, lui, est dans les consignes). Ne change rien à
+ * l'application. Le texte rendu au modèle commence par « FAIT : » comme les autres outils.
+ */
+export function outilLireCahier(): OutilPivot {
+  const schema = z.object({ partie: z.number().int().min(1).describe('Le numéro de la PARTIE à lire, d’après le sommaire (« PARTIE 2 contient… ») ; pas le numéro d’une section.') });
+  const action = (succes: boolean, partie: number, resume: string | null, erreurs: string[]): Action => ({
+    outil: NOM_LIRE_CAHIER,
+    instruction: `lire la partie ${partie}`,
+    succes,
+    resume,
+    erreurs,
+    tours: 0,
+    dureeMs: 0,
+    api: null,
+    changements: [],
+  });
+  return {
+    nom: NOM_LIRE_CAHIER,
+    description: 'Lit une partie du cahier des charges déposé par l’auteur (le sommaire donne les numéros). Ne modifie pas l’application.',
+    schema,
+    async executer(parametres, contexte) {
+      const { partie } = schema.parse(parametres);
+      const parties = contexte.cahier?.parties ?? [];
+      if (parties.length === 0) {
+        const e = 'aucun cahier des charges n’a été déposé dans cette conversation';
+        return { texte: `ERREUR : ${e}.`, action: action(false, partie, null, [e]) };
+      }
+      const p = parties[partie - 1];
+      if (p === undefined) {
+        const e = `la partie ${partie} n’existe pas (parties 1 à ${parties.length})`;
+        return { texte: `ERREUR : ${e}.`, action: action(false, partie, null, [e]) };
+      }
+      const resume = `partie ${p.numero}/${parties.length} lue${p.titres.length > 0 ? ` (« ${p.titres[0]} »)` : ''}.`;
+      return { texte: `FAIT : ${resume}\n\n${p.texte}`, action: action(true, partie, resume, []) };
+    },
+  };
+}
+
+export const NOM_CHERCHER_CAHIER = 'chercher_dans_cahier';
+/** Lignes rendues au plus par une recherche. */
+export const RESULTATS_MAX = 8;
+
+/** Pour comparer des mots : minuscules, sans accents ni guillemets. */
+const plat = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
+const MOTS_VIDES = new Set(['les', 'des', 'une', 'pour', 'dans', 'avec', 'sur', 'par', 'que', 'qui', 'est', 'sont', 'quel', 'quelle', 'quels', 'combien', 'cahier', 'charges']);
+
+/**
+ * Phase 24, étape 3 : CHERCHER un renseignement précis dans le cahier découpé (un prix, un nom, un
+ * horaire). La recherche est faite par le CODE, pas par le modèle : les lignes qui contiennent le
+ * plus de mots cherchés, avec leur partie et leur section. Essai réel : lire les parties une à une,
+ * le modèle s'arrêtait après la première, ou épuisait ses tours d'outils avant la bonne.
+ */
+export function outilChercherCahier(): OutilPivot {
+  const schema = z.object({ texte: z.string().trim().min(1).max(200).describe('Les mots à chercher, par exemple « Kente Royal prix » ou « horaires ».') });
+  const action = (succes: boolean, texte: string, resume: string | null, erreurs: string[]): Action => ({
+    outil: NOM_CHERCHER_CAHIER,
+    instruction: `chercher « ${texte} »`,
+    succes,
+    resume,
+    erreurs,
+    tours: 0,
+    dureeMs: 0,
+    api: null,
+    changements: [],
+  });
+  return {
+    nom: NOM_CHERCHER_CAHIER,
+    description: 'Cherche des mots dans tout le cahier des charges déposé par l’auteur ; rend les lignes trouvées et leur partie. Pour un renseignement précis (prix, nom, horaire, exigence). Ne modifie pas l’application.',
+    schema,
+    async executer(parametres, contexte) {
+      const { texte } = schema.parse(parametres);
+      const parties = contexte.cahier?.parties ?? [];
+      if (parties.length === 0) {
+        const e = 'aucun cahier des charges n’a été déposé dans cette conversation';
+        return { texte: `ERREUR : ${e}.`, action: action(false, texte, null, [e]) };
+      }
+      const mots = [...new Set(plat(texte).split(/[^\p{L}\p{N}]+/u))].filter((m) => (m.length >= 3 || /\d/.test(m)) && !MOTS_VIDES.has(m));
+      if (mots.length === 0) {
+        const e = 'aucun mot à chercher (donne des mots précis)';
+        return { texte: `ERREUR : ${e}.`, action: action(false, texte, null, [e]) };
+      }
+      const trouves: { score: number; ligne: string; partie: number; section: string }[] = [];
+      for (const p of parties) {
+        let section = p.titres[0] ?? '';
+        for (const ligne of p.texte.split('\n')) {
+          if (estTitre(ligne.trim())) section = ligne.replace(/^#+\s*/, '').trim();
+          const l = plat(ligne);
+          const score = mots.filter((m) => l.includes(m)).length;
+          if (score > 0) trouves.push({ score, ligne: ligne.trim(), partie: p.numero, section });
+        }
+      }
+      if (trouves.length === 0) {
+        const resume = `rien trouvé pour « ${texte} ».`;
+        return { texte: `FAIT : ${resume}\nAucune ligne du cahier ne contient ces mots : le cahier ne le dit pas (ou avec d’autres mots).`, action: action(true, texte, resume, []) };
+      }
+      // Les lignes qui contiennent le PLUS de mots cherchés d'abord ; à égalité, dans l'ordre du texte.
+      const meilleurs = trouves.map((t, i) => ({ ...t, i })).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, RESULTATS_MAX);
+      const resume = `${trouves.length} ligne(s) trouvée(s) pour « ${texte} ».`;
+      const lignes = meilleurs.map((t) => `- partie ${t.partie}${t.section === '' ? '' : `, « ${t.section} »`} : ${t.ligne.length > 300 ? `${t.ligne.slice(0, 297)}…` : t.ligne}`);
+      const reste = trouves.length > RESULTATS_MAX ? `\n(${trouves.length - RESULTATS_MAX} autres lignes ; lis la partie avec ${NOM_LIRE_CAHIER} pour tout voir.)` : '';
+      return { texte: `FAIT : ${resume}\n${lignes.join('\n')}${reste}`, action: action(true, texte, resume, []) };
     },
   };
 }

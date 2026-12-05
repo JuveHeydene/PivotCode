@@ -1,0 +1,7 @@
+{
+  "message": "Qu’est-ce qui est hors du périmètre ?",
+  "reponse": "Le paiement en ligne est hors du périmètre : la boutique rappelle chaque cliente pour confirmer la commande, sans système de paiement intégré.",
+  "actions": [],
+  "modifie": false,
+  "dureeMs": 4587
+}

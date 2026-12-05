@@ -207,6 +207,30 @@ describe.skipIf(URL_PG === undefined)('PostgresSaver : un fil survit au redémar
     }
   });
 
+  it('phase 24, étape 3 : le CAHIER des charges déposé survit au redémarrage (texte dans les consignes, nom sur le message)', async () => {
+    const base1 = basePostgres(adresse, { max: 2 });
+    await migrer(base1);
+    const comptes1 = creerComptes(base1, { cout: COUT_ESSAI });
+    const r = await comptes1.inscrire({ courriel: 'cahier@x.sn', nom: 'Awa', motDePasse: 'mot-de-passe-1' });
+    if (!r.ok) throw new Error(r.raison);
+    const { jeton } = await comptes1.ouvrirSession(r.utilisateur.id);
+    const s1 = appAvec({ acces: { comptes: comptes1, fils: creerFils(base1) }, memoire: await memoirePostgres(base1.pool), reponses: [new AIMessage('Quatre pages.')] });
+    const cahier = { nom: 'wax-awa.pdf', texte: 'Cahier des charges. La boutique est au Marché HLM, Dakar.' };
+    expect((await poster(s1.app, { fil: 'fil-cahier', message: 'Lis mon cahier.', document: vide, cahier }, jeton)).status).toBe(200);
+    await base1.fermer();
+
+    const base2 = basePostgres(adresse, { max: 2 });
+    try {
+      const s2 = appAvec({ acces: { comptes: creerComptes(base2, { cout: COUT_ESSAI }), fils: creerFils(base2) }, memoire: await memoirePostgres(base2.pool), reponses: [new AIMessage('Au Marché HLM.')] });
+      await poster(s2.app, { fil: 'fil-cahier', message: 'Où est la boutique ?', document: vide }, jeton);
+      expect(String(s2.recus[0]![0]!.content)).toContain('Marché HLM, Dakar');
+      const relu = (await (await appeler(s2.app, 'GET', '/conversations/fil-cahier', jeton)).json()) as { messages: unknown[] };
+      expect(relu.messages[0]).toEqual({ role: 'auteur', texte: 'Lis mon cahier.', cahier: 'wax-awa.pdf' });
+    } finally {
+      await base2.fermer();
+    }
+  });
+
   it('deux services qui démarrent ENSEMBLE : la mise en place de LangGraph ne se marche pas dessus', async () => {
     const [a, b] = [basePostgres(adresse, { max: 2 }), basePostgres(adresse, { max: 2 })];
     try {

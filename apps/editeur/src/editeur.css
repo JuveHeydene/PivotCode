@@ -1253,3 +1253,42 @@ code {
 .conversation-messages .outils .rate {
   color: var(--danger);
 }
+
+/* Phase 24, étape 3 : le cahier des charges joint. */
+.conversation-messages .message .piece {
+  font-size: 0.75rem;
+  color: var(--texte-doux);
+}
+
+.piece-jointe {
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+.piece-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.piece-jointe .avertissement {
+  margin: 2px 0;
+  color: var(--danger);
+}
+
+.piece-jointe details summary {
+  cursor: pointer;
+  color: var(--texte-doux);
+}
+
+.piece-jointe pre {
+  /* Petit : avec le texte ouvert, la saisie et « Envoyer » doivent rester visibles (recette, 1280 × 720). */
+  max-height: min(80px, 10vh);
+  overflow: auto;
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+}

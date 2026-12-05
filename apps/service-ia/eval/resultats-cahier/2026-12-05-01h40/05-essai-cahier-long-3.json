@@ -1,0 +1,19 @@
+{
+  "message": "Combien coûte le « Kente Royal » d’après le cahier des charges ?",
+  "reponse": "Le « Kente Royal » n’est pas explicitement mentionné dans la liste des Pagnes Kente de l’annexe A. Cependant, si vous faites référence à un des Pagnes Kente listés, le prix varie de 5 000 FCFA à 42 250 FCFA selon le numéro. Pour un prix précis, veuillez préciser le numéro du Pagne Kente ou confirmer s’il s’agit bien du « Kente Royal ».",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 2",
+      "succes": true,
+      "resume": "partie 2/6 lue (« Annexe A Pagne Kente »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 28368
+}

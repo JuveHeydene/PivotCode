@@ -1,0 +1,7 @@
+{
+  "message": "Quelles pages demande ce cahier des charges ? Pour chacune, dis en une phrase ce qu’elle contient.",
+  "reponse": "Le cahier des charges demande quatre pages :\n\n1. **Accueil** : Le nom de la boutique, une phrase de présentation (« Le wax de qualité, cousu à Dakar »), une grande photo et un bouton « Voir le catalogue ».\n2. **Catalogue** : Les pagnes en grille de trois colonnes, chacun avec une photo, un nom, un prix en francs CFA et un bouton « Commander ».\n3. **Commande** : Un formulaire avec le nom, le téléphone, le pagne choisi (liste déroulante), la quantité et une case « Livraison à domicile », avec un bouton « Envoyer la commande ».\n4. **Contact** : L’adresse (Marché HLM, Dakar), les horaires (du lundi au samedi, de 9 h à 19 h) et un formulaire de question (nom, courriel, message).",
+  "actions": [],
+  "modifie": false,
+  "dureeMs": 29599
+}

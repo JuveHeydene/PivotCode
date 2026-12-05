@@ -1,0 +1,30 @@
+{
+  "message": "Combien coûte le « Kente Royal » d’après le cahier des charges ?",
+  "reponse": "Le « Kente Royal » coûte **18 750 FCFA** selon l'annexe E du cahier des charges.",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 2",
+      "succes": true,
+      "resume": "partie 2/6 lue (« Annexe A Pagne Kente »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    },
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 6",
+      "succes": true,
+      "resume": "partie 6/6 lue (« Annexe E Prix spécial »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 31787
+}

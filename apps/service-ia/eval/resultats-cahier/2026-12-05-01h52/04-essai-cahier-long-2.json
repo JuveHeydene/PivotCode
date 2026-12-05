@@ -1,0 +1,19 @@
+{
+  "message": "Quelles pages demande le cahier des charges ?",
+  "reponse": "D'après le cahier des charges, les pages demandées sont :\n\n1. **Accueil** : le nom de la boutique, une phrase de présentation, une grande photo et un bouton « Voir le catalogue ».\n2. **Catalogue** : les pagnes en grille de trois colonnes. Chaque pagne a une photo, un nom, un prix en francs CFA et un bouton « Commander ».\n3. **Commande** : un formulaire avec le nom, le téléphone, le pagne choisi (liste déroulante), la quantité et une case « Livraison à domicile ». Un bouton « Envoyer la commande ».\n4. **Contact** : l'adresse, les horaires et un formulaire de question.\n\nCes pages sont clairement spécifiées dans la partie 1 du cahier des charges.",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 1",
+      "succes": true,
+      "resume": "partie 1/6 lue (« Cahier des charges — Boutique en ligne « Wax Awa » »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 30431
+}

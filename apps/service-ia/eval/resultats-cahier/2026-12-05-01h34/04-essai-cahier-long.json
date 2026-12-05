@@ -1,0 +1,19 @@
+{
+  "message": "Combien coûte le « Kente Royal » d’après le cahier des charges ?",
+  "reponse": "D'après l'annexe A du cahier des charges, le « Kente Royal » coûte **150 000 FCFA**.",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 1",
+      "succes": true,
+      "resume": "partie 1/6 lue (« Cahier des charges — Boutique en ligne « Wax Awa » »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 10573
+}

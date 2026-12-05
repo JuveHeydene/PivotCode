@@ -4,11 +4,15 @@
 //
 // Avec les comptes (phase 24 bis), les fils de l'application ouverte sont listés et se rouvrent :
 // ils sont gardés dans PostgreSQL par le service IA. Sans comptes, le fil vit le temps de la page.
+//
+// Phase 24, étape 3 : l'auteur peut JOINDRE un cahier des charges (PDF, Word, texte, scan). Le
+// service le lit et rend son texte, que le panneau MONTRE (ce que l'IA a compris, surtout d'un
+// scan) ; il part avec le message suivant et reste dans le fil.
 import { useEffect, useRef, useState } from 'react';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
 import type { Recuperer } from '../outils-assistant';
-import { envoyerMessage, lireFil, listerFils, supprimerFil } from '../outils-conversation';
-import type { MessageFil, ReponseConversation, ResumeFil } from '../outils-conversation';
+import { FORMATS_CAHIER, decrireCahier, deposerCahier, envoyerMessage, lireFil, listerFils, supprimerFil } from '../outils-conversation';
+import type { CahierLu, MessageFil, ReponseConversation, ResumeFil } from '../outils-conversation';
 
 type Props = {
   document: DocumentPivot;
@@ -25,12 +29,16 @@ type Reussie = Extract<ReponseConversation, { succes: true }>;
 type Etat =
   | { etape: 'repos' }
   | { etape: 'attente'; depuis: number }
+  /** Le service lit le cahier déposé (un scan : environ une minute par page). */
+  | { etape: 'lecture'; nom: string; depuis: number }
   /** Le document a changé PENDANT l'attente : on n'écrase pas le travail de l'auteur sans lui demander. */
   | { etape: 'conflit'; reponse: Reussie }
   | { etape: 'echec'; erreurs: readonly string[] };
 
 const secondes = (ms: number) => `${Math.round(ms / 1000)} s`;
-const NOMS_OUTILS: Record<string, string> = { modifier_document: 'Modification', annuler_derniere_modification: 'Annulation' };
+const NOMS_OUTILS: Record<string, string> = { modifier_document: 'Modification', annuler_derniere_modification: 'Annulation', lire_cahier: 'Lecture du cahier' };
+/** Le message envoyé avec un cahier quand l'auteur n'a rien écrit. */
+const messageParDefaut = (nom: string) => `Lis le cahier des charges « ${nom} » et dis-moi ce qu’il demande.`;
 
 export function PanneauConversation({ document, catalogue, recuperer, service, application, onAppliquer }: Props) {
   // undefined : liste en chargement ; null : rien à lister (hors plateforme, ou service sans comptes).
@@ -42,6 +50,11 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
   const [etat, setEtat] = useState<Etat>({ etape: 'repos' });
   const [confirmerSuppression, setConfirmerSuppression] = useState(false);
   const [maintenant, setMaintenant] = useState(() => Date.now());
+  /** Le cahier des charges lu, qui partira avec le prochain message. */
+  const [cahier, setCahier] = useState<CahierLu | null>(null);
+  const choixFichier = useRef<HTMLInputElement | null>(null);
+  /** Le cahier parti avec le message en cours : il revient si l'auteur arrête la demande. */
+  const cahierEnvoye = useRef<CahierLu | null>(null);
   const annulation = useRef<AbortController | null>(null);
   // Les images derrière leurs jetons, d'un message à l'autre (voir jetonImage).
   const images = useRef(new Map<string, string>());
@@ -76,7 +89,7 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
   }, [service, application]);
 
   useEffect(() => {
-    if (etat.etape !== 'attente') return;
+    if (etat.etape !== 'attente' && etat.etape !== 'lecture') return;
     const minuteur = setInterval(() => setMaintenant(Date.now()), 1000);
     return () => clearInterval(minuteur);
   }, [etat.etape]);
@@ -92,6 +105,7 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
     setConfirmerSuppression(false);
     setFil(id);
     setMessages([]);
+    setCahier(null);
     setEtat({ etape: 'repos' });
     if (id === null) return;
     const r = await lireFil(recuperer, service, id);
@@ -110,20 +124,48 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
     await rafraichir();
   }
 
-  async function envoyer() {
-    const message = texte.trim();
-    if (message === '' || etat.etape === 'attente') return;
-    const envoye = document;
+  async function joindre(fichier: File) {
     const controleur = new AbortController();
     annulation.current = controleur;
-    setMessages((m) => [...m, { role: 'auteur', texte: message }]);
+    setMaintenant(Date.now());
+    setEtat({ etape: 'lecture', nom: fichier.name, depuis: Date.now() });
+    const r = await deposerCahier(recuperer, service, { nom: fichier.name, octets: new Uint8Array(await fichier.arrayBuffer()) }, controleur.signal);
+    if (annulation.current !== controleur) return;
+    annulation.current = null;
+    if ('erreurs' in r) {
+      setEtat({ etape: 'echec', erreurs: r.erreurs });
+      return;
+    }
+    setCahier(r.cahier);
+    setEtat({ etape: 'repos' });
+  }
+
+  async function envoyer() {
+    const message = texte.trim() || (cahier === null ? '' : messageParDefaut(cahier.nom));
+    if (message === '' || etat.etape === 'attente' || etat.etape === 'lecture') return;
+    const envoye = document;
+    const joint = cahier;
+    cahierEnvoye.current = joint;
+    const controleur = new AbortController();
+    annulation.current = controleur;
+    setMessages((m) => [...m, { role: 'auteur', texte: message, ...(joint === null ? {} : { cahier: joint.nom }) }]);
     setTexte('');
+    setCahier(null);
     setMaintenant(Date.now());
     setEtat({ etape: 'attente', depuis: Date.now() });
-    const r = await envoyerMessage({ message, fil, ...(application === undefined ? {} : { application }) }, envoye, catalogue, recuperer, service, images.current, controleur.signal);
+    const r = await envoyerMessage(
+      { message, fil, ...(application === undefined ? {} : { application }), ...(joint === null ? {} : { cahier: { nom: joint.nom, texte: joint.texte } }) },
+      envoye,
+      catalogue,
+      recuperer,
+      service,
+      images.current,
+      controleur.signal,
+    );
     if (annulation.current !== controleur) return; // arrêtée, ou un autre fil a été ouvert
     annulation.current = null;
     if (!r.succes) {
+      setCahier(joint); // le cahier aussi revient, pour renvoyer le message tel quel
       // Le message n'a pas abouti : il retourne dans la zone de saisie, pour le renvoyer tel quel.
       setMessages((m) => m.slice(0, -1));
       setTexte(message);
@@ -150,16 +192,21 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
   function arreter() {
     annulation.current?.abort();
     annulation.current = null;
-    // Le message arrêté retourne dans la zone de saisie (pour le corriger ou le renvoyer).
+    if (etat.etape === 'lecture') {
+      setEtat({ etape: 'echec', erreurs: ['Lecture du cahier arrêtée.'] });
+      return;
+    }
+    // Le message arrêté retourne dans la zone de saisie (pour le corriger ou le renvoyer), avec son cahier.
     const dernier = messages.at(-1);
     if (dernier?.role === 'auteur') setTexte(dernier.texte);
+    setCahier(cahierEnvoye.current);
     setMessages((m) => m.slice(0, -1));
     setEtat({ etape: 'echec', erreurs: ['Demande arrêtée.'] });
     // Le service a pu ouvrir le fil avant l'arrêt : la liste le montrera.
     if (fil === null) void rafraichir();
   }
 
-  const enAttente = etat.etape === 'attente';
+  const enAttente = etat.etape === 'attente' || etat.etape === 'lecture';
   return (
     <div className="assistant conversation">
       {fils !== null && (
@@ -200,13 +247,15 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
       )}
 
       {messages.length === 0 && !enAttente ? (
-        <p className="indice">Construis ton application en conversation : « Fais une page d’accueil… », puis « Mets le bouton en vert », « Annule ».</p>
+        // Avec un cahier joint, l'indice laisse sa place (la saisie doit rester visible).
+        cahier === null && <p className="indice">Construis ton application en conversation : « Fais une page d’accueil… », puis « Mets le bouton en vert », « Annule ».</p>
       ) : (
         <ol ref={liste} className="conversation-messages" aria-label="Messages de la conversation">
           {messages.map((m, i) => (
             <li key={i} className={`message ${m.role}`}>
               <span className="qui">{m.role === 'auteur' ? 'Toi' : 'Assistant'}</span>
               <p>{m.texte}</p>
+              {m.role === 'auteur' && m.cahier !== undefined && <span className="piece">📎 {m.cahier}</span>}
               {m.role === 'assistant' && m.outils.length > 0 && (
                 <ul className="outils">
                   {m.outils.map((o, j) => (
@@ -219,7 +268,7 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
               )}
             </li>
           ))}
-          {enAttente && (
+          {etat.etape === 'attente' && (
             <li className="message assistant attente" role="status">
               L’assistant travaille… {secondes(maintenant - etat.depuis)}
             </li>
@@ -227,9 +276,36 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
         </ol>
       )}
 
+      {etat.etape === 'lecture' && (
+        <p className="indice lecture-cahier" role="status">
+          Lecture de « {etat.nom} »… {secondes(maintenant - etat.depuis)} (un scan : environ une minute par page)
+        </p>
+      )}
+      {cahier !== null && (
+        <div className="piece-jointe" aria-label="Cahier des charges joint">
+          <div className="piece-entete">
+            <span>
+              📎 <strong>{cahier.nom}</strong> — {decrireCahier(cahier)}
+            </span>
+            <button type="button" aria-label="Retirer le cahier des charges" disabled={enAttente} onClick={() => setCahier(null)}>
+              ✕
+            </button>
+          </div>
+          {cahier.avertissements.map((a) => (
+            <p key={a} className="avertissement">
+              {a}
+            </p>
+          ))}
+          <details>
+            <summary>Voir le texte lu</summary>
+            <pre>{cahier.texte}</pre>
+          </details>
+        </div>
+      )}
+
       <textarea
         aria-label="Message à l’assistant"
-        placeholder="Ex. : ajoute un formulaire de contact"
+        placeholder={cahier === null ? 'Ex. : ajoute un formulaire de contact' : messageParDefaut(cahier.nom)}
         rows={2}
         value={texte}
         disabled={enAttente}
@@ -243,9 +319,24 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
         }}
       />
       <div className="assistant-actions">
-        <button type="button" className="principal" disabled={enAttente || texte.trim() === ''} onClick={() => void envoyer()}>
+        <button type="button" className="principal" disabled={enAttente || (texte.trim() === '' && cahier === null)} onClick={() => void envoyer()}>
           Envoyer
         </button>
+        <button type="button" disabled={enAttente} title="PDF, Word (.docx), texte, ou la photo d’une page" onClick={() => choixFichier.current?.click()}>
+          Joindre un cahier des charges
+        </button>
+        <input
+          ref={choixFichier}
+          type="file"
+          hidden
+          aria-label="Fichier du cahier des charges"
+          accept={FORMATS_CAHIER}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = ''; // le même fichier pourra être choisi de nouveau
+            if (f !== undefined) void joindre(f);
+          }}
+        />
         {enAttente && (
           <button type="button" onClick={arreter}>
             Arrêter

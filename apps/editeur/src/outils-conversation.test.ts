@@ -5,7 +5,8 @@ import type { DocumentImbrique } from '@plateforme/format-imbrique';
 import { Catalogue, composantsDeBase } from '@plateforme/noyau';
 import type { DocumentPivot } from '@plateforme/noyau';
 import type { Recuperer } from './outils-assistant';
-import { envoyerMessage, jetonImage, listerFils } from './outils-conversation';
+import { decrireCahier, enBase64, envoyerMessage, jetonImage, lireFil, listerFils } from './outils-conversation';
+import type { CahierLu } from './outils-conversation';
 
 const catalogue = new Catalogue(composantsDeBase);
 const photo = (c: string) => `data:image/png;base64,${c.repeat(400)}`;
@@ -60,5 +61,29 @@ describe('listerFils', () => {
     expect(await listerFils(async () => Promise.reject(new TypeError('Failed to fetch')), 'http://ia', 'app')).toEqual({ erreurs: [expect.stringMatching(/injoignable/)] });
     // Le proxy /ia de l'éditeur répond 502 (sans JSON) quand le service est éteint.
     expect(await listerFils(async () => new Response('', { status: 502 }), '/ia', 'app')).toEqual({ erreurs: [expect.stringMatching(/injoignable/)] });
+  });
+});
+
+describe('phase 24, étape 3 : le cahier des charges', () => {
+  it('enBase64 : un fichier de 3 Mo (String.fromCharCode(...tout) déborderait la pile)', () => {
+    const octets = new Uint8Array(3 * 1024 * 1024).map((_, i) => (i * 31) % 256);
+    const retour = Uint8Array.from(atob(enBase64(octets)), (c) => c.charCodeAt(0));
+    expect(retour.length).toBe(octets.length);
+    expect(retour.every((o, i) => o === octets[i])).toBe(true);
+  });
+
+  it('decrireCahier : ce que l’auteur voit du fichier lu', () => {
+    const c = (x: Partial<CahierLu>): CahierLu => ({ nom: 'c', sorte: 'pdf', pages: [], texte: '', caracteres: 1200, parties: 1, avertissements: [], dureeMs: 0, ...x });
+    const page = (lecture: 'texte' | 'modele') => ({ numero: 1, lecture });
+    const sans = (t: string) => t.replace(/\s/g, ' ');
+    expect(sans(decrireCahier(c({ pages: [page('texte'), page('texte')] })))).toBe('PDF, 2 pages, 1 200 caractères');
+    expect(sans(decrireCahier(c({ pages: [page('texte'), page('modele'), page('modele')] })))).toBe('PDF, 3 pages dont 2 scannées (lues par l’IA), 1 200 caractères');
+    expect(sans(decrireCahier(c({ sorte: 'image', pages: [page('modele')] })))).toBe('image (lue par l’IA), 1 200 caractères');
+    expect(sans(decrireCahier(c({ sorte: 'word', pages: [page('texte')], caracteres: 40_000, parties: 6 })))).toBe('Word, 40 000 caractères, lu par l’assistant en 6 parties');
+  });
+
+  it('lireFil : un message de l’auteur garde le nom du cahier joint', async () => {
+    const r = await lireFil(async () => new Response(JSON.stringify({ succes: true, messages: [{ role: 'auteur', texte: 'Lis-le.', cahier: 'wax-awa.pdf' }, { role: 'auteur', texte: 'Merci.' }] })), 'http://ia', 'f');
+    expect(r).toEqual({ messages: [{ role: 'auteur', texte: 'Lis-le.', cahier: 'wax-awa.pdf' }, { role: 'auteur', texte: 'Merci.' }] });
   });
 });

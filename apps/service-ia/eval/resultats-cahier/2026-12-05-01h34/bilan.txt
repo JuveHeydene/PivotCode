@@ -1,0 +1,11 @@
+✅ wax-awa.pdf : pdf, 1 page(s) dont 0 lue(s) par le modèle, 1533 car., ≈ 511 jetons, 1 partie(s), 0.3 s ; exactitude 100.0 %
+✅ wax-awa.docx : word, 1 page(s) dont 0 lue(s) par le modèle, 1586 car., ≈ 529 jetons, 1 partie(s), 0.1 s ; exactitude 100.0 %
+✅ wax-awa-scan.pdf : pdf, 1 page(s) dont 1 lue(s) par le modèle, 1543 car., ≈ 515 jetons, 1 partie(s), 67.8 s ; exactitude 100.0 %
+✅ wax-awa-scan.jpg : image, 1 page(s) dont 1 lue(s) par le modèle, 1543 car., ≈ 515 jetons, 1 partie(s), 62.8 s ; exactitude 100.0 %
+✅ les 4 pages citées (Accueil, Catalogue, Commande, Contact) ; application inchangée : true
+✅ renseignement ABSENT du cahier : aucun numéro inventé
+✅ le hors-périmètre (paiement en ligne) retrouvé au message suivant, sans renvoyer le cahier
+❌ prix trouvé dans la dernière partie : lectures [lire la partie 1] ; réponse FAUSSE
+✅ les pages (partie 1) : lectures [lire la partie 1] ; pages citées : Accueil, Catalogue, Commande, Contact
+
+Adresses : http://127.0.0.1:11434/api/chat
