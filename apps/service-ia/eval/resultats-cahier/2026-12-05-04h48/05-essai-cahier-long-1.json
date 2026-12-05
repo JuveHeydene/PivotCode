@@ -1,0 +1,19 @@
+{
+  "message": "Quelles pages demande le cahier des charges ?",
+  "reponse": "Le cahier des charges ne liste pas explicitement les pages demandées dans cette annexe. Pour obtenir cette information, je vais consulter la **PARTIE 3** du cahier des charges, qui contient les détails sur les produits. Veuillez patienter.\n\nJe vais maintenant chercher les pages demandées dans la **PARTIE 3** du cahier des charges.",
+  "actions": [
+    {
+      "outil": "lire_cahier",
+      "instruction": "lire la partie 3",
+      "succes": true,
+      "resume": "partie 3/6 lue (« Annexe B Bazin riche »).",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "modifie": false,
+  "dureeMs": 24450
+}

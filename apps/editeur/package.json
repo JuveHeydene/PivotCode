@@ -16,7 +16,9 @@
     "recette:vision": "VITE_SANS_COMPTE=oui vite build && node recette/vision.mjs",
     "recette:comptes": "vite build && node recette/comptes.mjs",
     "recette:conversation": "vite build && node recette/conversation.mjs",
-    "recette:cahier": "vite build && node recette/cahier.mjs"
+    "recette:cahier": "vite build && node recette/cahier.mjs",
+    "recette:construction": "vite build && node recette/construction.mjs",
+    "recette:progression": "VITE_SANS_COMPTE=oui vite build && node recette/progression.mjs"
   },
   "dependencies": {
     "@plateforme/format-imbrique": "workspace:*",

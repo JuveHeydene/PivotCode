@@ -59,7 +59,9 @@ describe('cahierPourLeFil : en entier, ou découpé', () => {
     const long = cahierPourLeFil('long.md', CAHIER_LONG);
     expect(long.jetons).toBeGreaterThan(CAHIER_DIRECT_JETONS);
     expect(long.parties.length).toBeGreaterThan(2);
-    expect(sectionCahier(long)).toContain('- PARTIE 1 contient : « Cahier des charges — Boutique en ligne « Wax Awa » », « 1. Contexte », « 2. Objectifs », « 3. Les pages demandées »');
+    // Sans numéro de section : « 3. Les pages demandées » faisait lire la PARTIE 3 (essai réel, étape 4).
+    expect(sectionCahier(long)).toContain('- PARTIE 1 contient : « Cahier des charges — Boutique en ligne « Wax Awa » », « Contexte », « Objectifs », « Les pages demandées », « Exigences »');
+    expect(sectionCahier(long)).not.toMatch(/« \d+\. /);
     expect(sectionCahier(long)).toMatch(/- PARTIE \d+ contient : « Annexe E Prix spécial »/);
     expect(sectionCahier(long)).not.toContain('18 750');
   });

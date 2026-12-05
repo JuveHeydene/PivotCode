@@ -1,0 +1,549 @@
+{
+  "succes": true,
+  "fil": "essai-construction",
+  "reponse": "L'application « Wax Awa » est maintenant construite avec les 4 pages demandées : Accueil, Catalogue, Commande et Contact.  \nLes images sont des exemples à remplacer par l'auteur.  \nTout est conforme au cahier des charges.",
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "nom",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "telephone",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "pagne",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "quantite",
+            "type": "nombre",
+            "valeur": "0"
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "livraison",
+            "type": "booléen",
+            "valeur": "faux"
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "courriel",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "message",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "id": "n2",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Wax Awa",
+                "x": 24,
+                "y": 24,
+                "taille": "grand",
+                "couleurTexte": "primaire",
+                "alignementTexte": "centre"
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Le wax de qualité, cousu à Dakar",
+                "x": 24,
+                "y": 80,
+                "taille": "moyen",
+                "couleurTexte": "neutre",
+                "alignementTexte": "centre"
+              }
+            },
+            {
+              "composant": "Image",
+              "proprietes": {
+                "source": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E",
+                "description": "Photo de la boutique",
+                "ajustement": "couvrir",
+                "zoom": 150,
+                "x": 24,
+                "y": 144,
+                "largeur": 400,
+                "hauteur": 200
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Voir le catalogue",
+                "couleur": "secondaire",
+                "versPage": "page-catalogue",
+                "x": 24,
+                "y": 360,
+                "largeur": 200
+              }
+            },
+            {
+              "composant": "Grille",
+              "proprietes": {
+                "colonnes": 3,
+                "espacement": 12,
+                "margeInterne": 16,
+                "marge": 24,
+                "x": 24,
+                "y": 400
+              },
+              "enfants": [
+                {
+                  "composant": "Carte",
+                  "proprietes": {
+                    "titre": "Produit 1",
+                    "espacement": 8,
+                    "margeInterne": 16,
+                    "ombre": true,
+                    "arrondi": 8
+                  },
+                  "enfants": [
+                    {
+                      "composant": "Texte",
+                      "proprietes": {
+                        "contenu": "Produit 1",
+                        "taille": "moyen",
+                        "couleurTexte": "primaire"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "page-catalogue",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Catalogue",
+            "chemin": "/catalogue",
+            "largeur": 1200,
+            "hauteur": 800
+          },
+          "enfants": [
+            {
+              "composant": "Grille",
+              "proprietes": {
+                "colonnes": 3,
+                "espacement": 16,
+                "margeInterne": 16,
+                "marge": 24,
+                "x": 24,
+                "y": 24
+              },
+              "enfants": [
+                {
+                  "composant": "Carte",
+                  "proprietes": {
+                    "titre": "Produit 1",
+                    "espacement": 12,
+                    "margeInterne": 16,
+                    "ombre": true,
+                    "arrondi": 8
+                  },
+                  "enfants": [
+                    {
+                      "composant": "Image",
+                      "proprietes": {
+                        "source": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E",
+                        "description": "Photo du produit 1",
+                        "ajustement": "contenir",
+                        "cadrageX": 50,
+                        "cadrageY": 50,
+                        "zoom": 150,
+                        "arrondi": 8,
+                        "marge": 8
+                      }
+                    },
+                    {
+                      "composant": "Texte",
+                      "proprietes": {
+                        "contenu": "Produit 1",
+                        "taille": "grand",
+                        "couleur": "primaire",
+                        "alignementTexte": "centre",
+                        "marge": 8
+                      }
+                    },
+                    {
+                      "composant": "Texte",
+                      "proprietes": {
+                        "contenu": "1 500 FCFA",
+                        "taille": "petit",
+                        "couleur": "danger",
+                        "alignementTexte": "droite",
+                        "marge": 8
+                      }
+                    },
+                    {
+                      "composant": "Bouton",
+                      "proprietes": {
+                        "libelle": "Commander",
+                        "couleur": "danger",
+                        "versPage": "",
+                        "marge": 8
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "composant": "Carte",
+              "proprietes": {
+                "titre": "Produit 2",
+                "espacement": 12,
+                "margeInterne": 16,
+                "ombre": true,
+                "arrondi": 8,
+                "x": 0,
+                "y": 0
+              },
+              "enfants": [
+                {
+                  "composant": "Image",
+                  "proprietes": {
+                    "source": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E",
+                    "description": "Photo du produit 2",
+                    "ajustement": "contenir",
+                    "cadrageX": 50,
+                    "cadrageY": 50,
+                    "zoom": 150,
+                    "arrondi": 8,
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "Produit 2",
+                    "taille": "grand",
+                    "couleur": "primaire",
+                    "alignementTexte": "centre",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "2 000 FCFA",
+                    "taille": "petit",
+                    "couleur": "danger",
+                    "alignementTexte": "droite",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Commander",
+                    "couleur": "danger",
+                    "versPage": "",
+                    "marge": 8
+                  }
+                }
+              ]
+            },
+            {
+              "composant": "Carte",
+              "proprietes": {
+                "titre": "Produit 3",
+                "espacement": 12,
+                "margeInterne": 16,
+                "ombre": true,
+                "arrondi": 8,
+                "x": 0,
+                "y": 0
+              },
+              "enfants": [
+                {
+                  "composant": "Image",
+                  "proprietes": {
+                    "source": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20160%22%3E%3Crect%20width%3D%22240%22%20height%3D%22160%22%20fill%3D%22%23e5e7eb%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2256%22%20r%3D%2218%22%20fill%3D%22%23c4c9d2%22%2F%3E%3Cpath%20d%3D%22M20%20140%2090%2080l40%2036%2030-24%2060%2048z%22%20fill%3D%22%23c4c9d2%22%2F%3E%3C%2Fsvg%3E",
+                    "description": "Photo du produit 3",
+                    "ajustement": "contenir",
+                    "cadrageX": 50,
+                    "cadrageY": 50,
+                    "zoom": 150,
+                    "arrondi": 8,
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "Produit 3",
+                    "taille": "grand",
+                    "couleur": "primaire",
+                    "alignementTexte": "centre",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "2 500 FCFA",
+                    "taille": "petit",
+                    "couleur": "danger",
+                    "alignementTexte": "droite",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Commander",
+                    "couleur": "danger",
+                    "versPage": "",
+                    "marge": 8
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "page-commande",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Commande",
+            "chemin": "/commande"
+          },
+          "enfants": [
+            {
+              "composant": "Conteneur",
+              "proprietes": {
+                "direction": "colonne",
+                "espacement": 16,
+                "largeur": 400,
+                "x": 24,
+                "y": 24
+              },
+              "enfants": [
+                {
+                  "composant": "Titre",
+                  "proprietes": {
+                    "contenu": "Commande",
+                    "niveau": "1"
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Nom",
+                    "lieA": "nom",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Téléphone",
+                    "genre": "telephone",
+                    "lieA": "telephone",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ListeDeroulante",
+                  "proprietes": {
+                    "libelle": "Pagne choisi",
+                    "options": "Pagne 1\\nPagne 2\\nPagne 3",
+                    "selection": "Pagne 1",
+                    "lieA": "pagne"
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Quantité",
+                    "genre": "nombre",
+                    "lieA": "quantite",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "CaseACocher",
+                  "proprietes": {
+                    "libelle": "Livraison à domicile",
+                    "lieA": "livraison"
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Envoyer la commande",
+                    "couleur": "#2f6fde",
+                    "versPage": "page-commande",
+                    "actions": "notifier \"Commande enregistrée !\""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "page-contact",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Contact",
+            "chemin": "/contact"
+          },
+          "enfants": [
+            {
+              "composant": "Grille",
+              "proprietes": {
+                "colonnes": 12,
+                "espacement": 12,
+                "margeInterne": 16,
+                "marge": 24
+              },
+              "enfants": [
+                {
+                  "composant": "Carte",
+                  "proprietes": {
+                    "titre": "Contact",
+                    "espacement": 12,
+                    "margeInterne": 16,
+                    "ombre": true,
+                    "arrondi": 8
+                  },
+                  "enfants": [
+                    {
+                      "composant": "Texte",
+                      "proprietes": {
+                        "contenu": "Marché HLM, Dakar",
+                        "taille": "grand",
+                        "couleur": "primaire",
+                        "alignementTexte": "centre"
+                      }
+                    },
+                    {
+                      "composant": "Texte",
+                      "proprietes": {
+                        "contenu": "Du lundi au samedi, de 9 h à 19 h",
+                        "taille": "moyen",
+                        "couleur": "gris",
+                        "alignementTexte": "centre"
+                      }
+                    },
+                    {
+                      "composant": "Conteneur",
+                      "proprietes": {
+                        "direction": "colonne",
+                        "espacement": 12
+                      },
+                      "enfants": [
+                        {
+                          "composant": "ChampTexte",
+                          "proprietes": {
+                            "libelle": "Nom",
+                            "lieA": "nom",
+                            "requis": true
+                          }
+                        },
+                        {
+                          "composant": "ChampTexte",
+                          "proprietes": {
+                            "libelle": "Courriel",
+                            "genre": "email",
+                            "lieA": "courriel",
+                            "requis": true
+                          }
+                        },
+                        {
+                          "composant": "ZoneTexte",
+                          "proprietes": {
+                            "libelle": "Message",
+                            "lieA": "message",
+                            "lignes": 4
+                          }
+                        },
+                        {
+                          "composant": "Bouton",
+                          "proprietes": {
+                            "libelle": "Envoyer",
+                            "couleur": "danger",
+                            "versPage": "n2"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "modifie": true,
+  "actions": [
+    {
+      "outil": "construire_application",
+      "instruction": "construire l’application (4 pages)",
+      "succes": true,
+      "resume": "4 page(s) construite(s) sur 4.",
+      "erreurs": [],
+      "tours": 6,
+      "dureeMs": 828563,
+      "api": null,
+      "changements": [
+        "ajouté : Variable « nom »",
+        "ajouté : Variable « telephone »",
+        "ajouté : Variable « pagne »",
+        "ajouté : Variable « quantite »",
+        "ajouté : Variable « livraison »",
+        "ajouté : Variable « courriel »",
+        "… et 44 autres changements"
+      ]
+    }
+  ],
+  "dureeMs": 849850
+}

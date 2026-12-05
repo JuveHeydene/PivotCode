@@ -1,0 +1,41 @@
+{
+  "succes": true,
+  "fil": "essai-construction",
+  "reponse": "Le plan de l’application est prêt : 4 pages (Accueil, Catalogue, Commande, Contact) selon le cahier des charges.  \nTu veux que je le construise tel quel ?",
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "id": "n2",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": []
+        }
+      ]
+    }
+  },
+  "modifie": false,
+  "actions": [
+    {
+      "outil": "proposer_plan",
+      "instruction": "plan de 4 page(s)",
+      "succes": true,
+      "resume": "plan de 4 page(s) : Accueil, Catalogue, Commande, Contact.",
+      "erreurs": [],
+      "tours": 0,
+      "dureeMs": 0,
+      "api": null,
+      "changements": []
+    }
+  ],
+  "dureeMs": 42649
+}

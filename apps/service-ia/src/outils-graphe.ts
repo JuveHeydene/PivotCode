@@ -12,6 +12,7 @@ import { z } from 'zod';
 import type { Demande, ResultatAgent } from './agent';
 import { estTitre } from './cahier';
 import type { Partie } from './cahier';
+import type { PagePlan } from './construction';
 
 export const NOM_VALIDER = 'valider_document';
 export const NOM_MODIFIER = 'modifier_document';
@@ -106,6 +107,10 @@ export type ContexteOutil = {
   readonly historique: readonly Modification[];
   /** Le cahier des charges du fil, s'il y en a un (phase 24, étape 3). */
   readonly cahier?: CahierFil | null;
+  /** Le plan proposé dans ce fil (phase 24, étape 4). */
+  readonly plan?: readonly PagePlan[] | null;
+  /** L'auteur a arrêté la demande : un outil long (construire) s'arrête entre deux étapes. */
+  readonly signal?: AbortSignal;
 };
 
 /** Ce qui a été fait, pour la réponse HTTP et le journal (jamais le document lui-même). */
@@ -130,6 +135,8 @@ export type ResultatOutil = {
   readonly action: Action;
   /** Vrai si l'outil a ANNULÉ la dernière modification (le graphe la retire de l'historique). */
   readonly annule?: boolean;
+  /** Le nouveau plan du fil (proposer_plan). */
+  readonly plan?: readonly PagePlan[];
 };
 
 /** Un outil du graphe : sa description (la forme MCP) et ce qu'il fait. */

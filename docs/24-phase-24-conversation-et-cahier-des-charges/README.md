@@ -47,7 +47,7 @@ Pourquoi LangGraph ici, et pas aux phases 22 et 23 : là, la boucle « générer
 | 1 | **La conversation** : `POST /conversation` ; un fil = un historique ; chaque tour modifie le document par l'outil « modifier » (la boucle de la phase 22) | Tests ; un fil de 3 à 5 messages qui s'appuient sur les précédents |
 | 2 | **Le panneau** de l'éditeur devient un fil de discussion ; chaque réponse appliquée reste annulable d'un Ctrl+Z | ✅ Faite ([03-etape-2-le-panneau-de-conversation.md](03-etape-2-le-panneau-de-conversation.md)) : 14 tests de l'éditeur, 4 du service ; recette Chrome avec le vrai modèle 7/7 (fil gardé en base, « annule », Ctrl+Z, Arrêter) |
 | 3 | **Lire le cahier des charges** : texte des PDF et Word ; scans lus par `qwen3-vl` (pas d'OCR à part) ; découpage si le texte dépasse le contexte | ✅ Faite ([04-etape-3-lire-le-cahier-des-charges.md](04-etape-3-lire-le-cahier-des-charges.md)) : 41 tests sur de vrais fichiers (PDF, Word, scans) ; scans simulés lus à 99,9–100 % ; cahier long découpé : recherche par le code, 6/6 ; recette Chrome 4/4. Pas encore de scan papier réel |
-| 4 | **Planifier et construire** : exigences → liste de pages → une page par appel d'outil → application complète, validée par le noyau | Un cahier des charges court donne une application valide de plusieurs pages |
+| 4 | **Planifier et construire** : exigences → liste de pages → une page par appel d'outil → application complète, validée par le noyau | ✅ Faite ([05-etape-4-planifier-et-construire.md](05-etape-4-planifier-et-construire.md)) : `wax-awa.pdf` → plan de 4 pages (43 s) → 4 pages construites (695 s), **valides pour le noyau**, 18/18 éléments demandés, liens justes ; 3 retouches du code prouvées par retrait ; 20 tests ; non-régression des étapes 2 et 3 rétablie (plan d'une page refusé, sommaire sans numéros de section) ; recettes Chrome 5/5 avec le vrai modèle (progression, 4 pages enregistrées, Ctrl+Z) et 2/2 pour la progression visible |
 | 5 | **Évaluation** : des fils de conversation et des cahiers des charges écrits à l'avance ; validité, respect des demandes, durée | Le tableau, les échecs expliqués à partir des réponses brutes |
 
 Le découpage sera revu après l'étape 0, selon ce que le modèle sait vraiment faire.
@@ -67,7 +67,7 @@ Le découpage sera revu après l'étape 0, selon ce que le modèle sait vraiment
 | N° | Objectif | Preuve |
 |---|---|---|
 | O1 | Une conversation de plusieurs messages construit une interface, chaque message s'appuyant sur les précédents | Essai réel ; évaluation |
-| O2 | Un cahier des charges court donne une application valide de plusieurs pages | Essai réel ; captures |
+| O2 | ✅ Faite ([05-etape-4-planifier-et-construire.md](05-etape-4-planifier-et-construire.md)) : `wax-awa.pdf` → plan de 4 pages (43 s) → 4 pages construites (695 s), **valides pour le noyau**, 18/18 éléments demandés, liens justes ; 3 retouches du code prouvées par retrait ; 20 tests ; non-régression des étapes 2 et 3 rétablie (plan d'une page refusé, sommaire sans numéros de section) ; recettes Chrome 5/5 avec le vrai modèle (progression, 4 pages enregistrées, Ctrl+Z) et 2/2 pour la progression visible | Essai réel ; captures |
 | O3 | Tout document passe par le noyau ; tout changement s'annule | Tests |
 | O4 | `/agent` et `/vision` inchangés | Leurs tests et évaluations passent sans modification |
 | O5 | Rien ne quitte la machine | Test : traçage désactivé ; aucune adresse externe appelée hors catalogue d'API |

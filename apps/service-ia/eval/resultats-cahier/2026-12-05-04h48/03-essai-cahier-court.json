@@ -1,0 +1,7 @@
+{
+  "message": "Qu’est-ce qui est hors du périmètre ?",
+  "reponse": "Selon le cahier des charges, ce qui est **hors du périmètre** est :\n\n> **Le paiement en ligne** : la boutique ne demande pas cette fonctionnalité pour la première version, et elle rappellera chaque cliente pour confirmer la commande.",
+  "actions": [],
+  "modifie": false,
+  "dureeMs": 8175
+}

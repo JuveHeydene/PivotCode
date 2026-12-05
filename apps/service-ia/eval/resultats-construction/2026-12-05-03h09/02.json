@@ -1,0 +1,399 @@
+{
+  "succes": true,
+  "fil": "essai-construction",
+  "reponse": "L'application « Wax Awa » est maintenant construite selon le cahier des charges !  \nElle comprend les 4 pages : Accueil, Catalogue, Commande et Contact, avec tous les éléments demandés.  \nTu peux la tester ou demander des modifications si besoin.",
+  "document": {
+    "format": "pivot-imbrique",
+    "versionMetamodele": 3,
+    "racine": {
+      "composant": "Application",
+      "proprietes": {
+        "nom": "Wax Awa"
+      },
+      "enfants": [
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "nom",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "telephone",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "pagne",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "quantite",
+            "type": "nombre",
+            "valeur": "0"
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "livraison",
+            "type": "booléen",
+            "valeur": "faux"
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "courriel",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "composant": "Variable",
+          "proprietes": {
+            "nom": "message",
+            "type": "texte",
+            "valeur": ""
+          }
+        },
+        {
+          "id": "n2",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Accueil",
+            "chemin": "/"
+          },
+          "enfants": [
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Le nom de la boutique : Wax Awa",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Le wax de qualité, cousu à Dakar",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "Image",
+              "proprietes": {
+                "source": "https://example.com/wax-awa.jpg",
+                "description": "Photo de la boutique",
+                "ajustement": "couvrir",
+                "zoom": 200,
+                "x": 24,
+                "y": 128
+              }
+            },
+            {
+              "composant": "Bouton",
+              "proprietes": {
+                "libelle": "Voir le catalogue",
+                "versPage": "page-catalogue",
+                "x": 24,
+                "y": 200
+              }
+            }
+          ]
+        },
+        {
+          "id": "page-catalogue",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Catalogue",
+            "chemin": "/catalogue"
+          },
+          "enfants": [
+            {
+              "composant": "Grille",
+              "proprietes": {
+                "colonnes": 3,
+                "espacement": 12,
+                "margeInterne": 16,
+                "marge": 24
+              },
+              "enfants": [
+                {
+                  "composant": "Image",
+                  "proprietes": {
+                    "source": "https://via.placeholder.com/150",
+                    "description": "Produit 1",
+                    "ajustement": "contenir",
+                    "zoom": 100,
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "Produit 1"
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "1 500 FCFA"
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Commander",
+                    "couleur": "#2f6fde",
+                    "versPage": "page-commande",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Image",
+                  "proprietes": {
+                    "source": "https://via.placeholder.com/150",
+                    "description": "Produit 2",
+                    "ajustement": "contenir",
+                    "zoom": 100,
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "Produit 2"
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "2 000 FCFA"
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Commander",
+                    "couleur": "#2f6fde",
+                    "versPage": "page-commande",
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Image",
+                  "proprietes": {
+                    "source": "https://via.placeholder.com/150",
+                    "description": "Produit 3",
+                    "ajustement": "contenir",
+                    "zoom": 100,
+                    "marge": 8
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "Produit 3"
+                  }
+                },
+                {
+                  "composant": "Texte",
+                  "proprietes": {
+                    "contenu": "2 500 FCFA"
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Commander",
+                    "couleur": "#2f6fde",
+                    "versPage": "page-commande",
+                    "marge": 8
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "page-commande",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Commande",
+            "chemin": "/commande"
+          },
+          "enfants": [
+            {
+              "composant": "Conteneur",
+              "proprietes": {
+                "direction": "colonne",
+                "espacement": 12,
+                "largeur": 360,
+                "x": 24,
+                "y": 24
+              },
+              "enfants": [
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Nom",
+                    "lieA": "nom",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Téléphone",
+                    "genre": "telephone",
+                    "lieA": "telephone",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ListeDeroulante",
+                  "proprietes": {
+                    "libelle": "Pagne choisi",
+                    "options": "Pagne 1;Pagne 2;Pagne 3",
+                    "selection": "Pagne 1",
+                    "lieA": "pagne"
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Quantité",
+                    "genre": "nombre",
+                    "lieA": "quantite",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "CaseACocher",
+                  "proprietes": {
+                    "libelle": "Livraison à domicile",
+                    "lieA": "livraison",
+                    "coche": false
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Envoyer la commande",
+                    "couleur": "#2f6fde",
+                    "actions": "notifier \"Commande envoyée !\""
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "page-contact",
+          "composant": "Page",
+          "proprietes": {
+            "titre": "Contact",
+            "chemin": "/contact"
+          },
+          "enfants": [
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Marché HLM, Dakar",
+                "x": 24,
+                "y": 24
+              }
+            },
+            {
+              "composant": "Texte",
+              "proprietes": {
+                "contenu": "Du lundi au samedi, de 9 h à 19 h",
+                "x": 24,
+                "y": 64
+              }
+            },
+            {
+              "composant": "Conteneur",
+              "proprietes": {
+                "direction": "colonne",
+                "espacement": 12,
+                "x": 24,
+                "y": 128
+              },
+              "enfants": [
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Nom",
+                    "lieA": "nom",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ChampTexte",
+                  "proprietes": {
+                    "libelle": "Courriel",
+                    "genre": "email",
+                    "lieA": "courriel",
+                    "requis": true
+                  }
+                },
+                {
+                  "composant": "ZoneTexte",
+                  "proprietes": {
+                    "libelle": "Message",
+                    "lieA": "message",
+                    "lignes": 3
+                  }
+                },
+                {
+                  "composant": "Bouton",
+                  "proprietes": {
+                    "libelle": "Envoyer",
+                    "couleur": "#000000",
+                    "actions": "notifier \"Merci \" + nom + \" !\""
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "modifie": true,
+  "actions": [
+    {
+      "outil": "construire_application",
+      "instruction": "construire l’application (4 pages)",
+      "succes": true,
+      "resume": "4 page(s) construite(s) sur 4.",
+      "erreurs": [],
+      "tours": 6,
+      "dureeMs": 558111,
+      "api": null,
+      "changements": [
+        "ajouté : Variable « nom »",
+        "ajouté : Variable « telephone »",
+        "ajouté : Variable « pagne »",
+        "ajouté : Variable « quantite »",
+        "ajouté : Variable « livraison »",
+        "ajouté : Variable « courriel »",
+        "… et 35 autres changements"
+      ]
+    }
+  ],
+  "dureeMs": 579154
+}

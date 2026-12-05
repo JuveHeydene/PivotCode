@@ -18,6 +18,8 @@ import type { Recuperer } from './api';
 import { CARACTERES_MAX_CAHIER, TAILLE_MAX_CAHIER, lireCahier, lireImageAvecModele } from './cahier';
 import type { LireImageTexte } from './cahier';
 import type { Config } from './config';
+import { outilConstruireApplication, outilProposerPlan } from './construction';
+import type { Progression } from './construction';
 import { appelerOllama, cahierPourLeFil, converser, couperTracage, creerConversation, lireFil } from './conversation';
 import type { AppelerModele } from './conversation';
 import { lireImage } from './image';
@@ -93,17 +95,18 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
 
   // Phase 24 : la conversation. Son seul outil, « modifier_document », appelle la boucle de /agent.
   const memoire = options.memoire ?? new MemorySaver();
+  // Phase 24, étape 4 : où en est la construction de chaque fil (lue par l'éditeur pendant l'attente).
+  const progression = new Map<string, Progression>();
+  const journaliser = (demande: Demande, resultat: Awaited<ReturnType<typeof executerAgent>>, contexte: { readonly fil: string }) =>
+    journal.ecrire({ ...entreeJournal(demande, resultat, { modele: modele.nom, statut: 200, date: new Date() }), route: 'conversation', fil: contexte.fil });
   const conversation = creerConversation({
     memoire,
     appelerModele: options.appelerModele ?? appelerOllama(config),
     outils: [
-      outilModifierDocument(
-        catalogue,
-        (demande) => executerAgent(demande, depsAgent),
-        (demande: Demande, resultat, contexte) =>
-          journal.ecrire({ ...entreeJournal(demande, resultat, { modele: modele.nom, statut: 200, date: new Date() }), route: 'conversation', fil: contexte.fil }),
-      ),
+      outilModifierDocument(catalogue, (demande) => executerAgent(demande, depsAgent), journaliser),
       outilAnnuler(catalogue),
+      outilProposerPlan(),
+      outilConstruireApplication(catalogue, (demande) => executerAgent(demande, depsAgent), { progression, apres: journaliser }),
     ],
   });
 
@@ -285,6 +288,18 @@ export function creerApp(config: Config, modele: Modele, options: OptionsApp = {
       return c.json({ succes: true, fil: lu, messages: await lireFil(conversation, fil) });
     }
     return c.json({ succes: true, fil: { id: fil }, messages: await lireFil(conversation, fil) });
+  });
+
+  // Phase 24, étape 4 : où en est la construction de ce fil (null : rien en cours). Mêmes règles
+  // d'accès que GET /conversations/:fil.
+  app.get('/conversations/:fil/progression', async (c) => {
+    const fil = c.req.param('fil');
+    if (acces !== undefined) {
+      const utilisateur = await qui(c);
+      if (utilisateur === null) return nonConnecte(c);
+      if ((await acces.fils.lire(utilisateur.id, fil)) === null) return c.json({ succes: false, erreurs: ['Fil de conversation introuvable.'] }, 404);
+    }
+    return c.json({ succes: true, progression: progression.get(fil) ?? null });
   });
 
   // Phase 24 bis : supprimer un de MES fils, et tout son contenu (messages, documents gardés).

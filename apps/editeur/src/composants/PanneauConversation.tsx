@@ -11,8 +11,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Catalogue, DocumentPivot } from '@plateforme/noyau';
 import type { Recuperer } from '../outils-assistant';
-import { FORMATS_CAHIER, decrireCahier, deposerCahier, envoyerMessage, lireFil, listerFils, supprimerFil } from '../outils-conversation';
-import type { CahierLu, MessageFil, ReponseConversation, ResumeFil } from '../outils-conversation';
+import { FORMATS_CAHIER, decrireCahier, deposerCahier, envoyerMessage, lireFil, lireProgression, listerFils, supprimerFil } from '../outils-conversation';
+import type { CahierLu, MessageFil, Progression, ReponseConversation, ResumeFil } from '../outils-conversation';
 
 type Props = {
   document: DocumentPivot;
@@ -36,7 +36,17 @@ type Etat =
   | { etape: 'echec'; erreurs: readonly string[] };
 
 const secondes = (ms: number) => `${Math.round(ms / 1000)} s`;
-const NOMS_OUTILS: Record<string, string> = { modifier_document: 'Modification', annuler_derniere_modification: 'Annulation', lire_cahier: 'Lecture du cahier' };
+const NOMS_OUTILS: Record<string, string> = {
+  modifier_document: 'Modification',
+  annuler_derniere_modification: 'Annulation',
+  lire_cahier: 'Lecture du cahier',
+  chercher_dans_cahier: 'Recherche dans le cahier',
+  proposer_plan: 'Plan',
+  construire_application: 'Construction',
+};
+/** Toutes les combien de millisecondes l'éditeur demande où en est une construction. */
+export const INTERVALLE_PROGRESSION_MS = 3000;
+const duree = (ms: number) => (ms < 60_000 ? secondes(ms) : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 /** Le message envoyé avec un cahier quand l'auteur n'a rien écrit. */
 const messageParDefaut = (nom: string) => `Lis le cahier des charges « ${nom} » et dis-moi ce qu’il demande.`;
 
@@ -52,6 +62,8 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
   const [maintenant, setMaintenant] = useState(() => Date.now());
   /** Le cahier des charges lu, qui partira avec le prochain message. */
   const [cahier, setCahier] = useState<CahierLu | null>(null);
+  /** Phase 24, étape 4 : où en est la construction en cours (null : rien, ou pas encore commencée). */
+  const [progression, setProgression] = useState<Progression | null>(null);
   const choixFichier = useRef<HTMLInputElement | null>(null);
   /** Le cahier parti avec le message en cours : il revient si l'auteur arrête la demande. */
   const cahierEnvoye = useRef<CahierLu | null>(null);
@@ -94,10 +106,28 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
     return () => clearInterval(minuteur);
   }, [etat.etape]);
   useEffect(() => () => annulation.current?.abort(), []);
+  // Pendant l'attente d'une réponse dans un fil existant : où en est une construction ? (une
+  // construction de 4 pages dure 5 à 10 minutes ; l'auteur voit la page en cours).
+  useEffect(() => {
+    if (etat.etape !== 'attente' || fil === null) return;
+    let actif = true;
+    const minuteur = setInterval(() => {
+      void lireProgression(recupererCourant.current, service, fil).then((p) => {
+        if (actif) setProgression(p);
+      });
+    }, INTERVALLE_PROGRESSION_MS);
+    return () => {
+      actif = false;
+      clearInterval(minuteur);
+      setProgression(null);
+    };
+  }, [etat.etape, fil, service]);
   useEffect(() => {
     const l = liste.current;
     if (l !== null) l.scrollTop = l.scrollHeight;
-  }, [messages.length, etat.etape]);
+    // La progression allonge la bulle d'attente : sans ce défilement, « page X sur N » restait coupé
+    // en bas de la liste (recette Chrome, phase 24 étape 4).
+  }, [messages.length, etat.etape, progression]);
 
   async function ouvrir(id: string | null) {
     annulation.current?.abort();
@@ -270,7 +300,8 @@ export function PanneauConversation({ document, catalogue, recuperer, service, a
           ))}
           {etat.etape === 'attente' && (
             <li className="message assistant attente" role="status">
-              L’assistant travaille… {secondes(maintenant - etat.depuis)}
+              L’assistant travaille… {duree(maintenant - etat.depuis)}
+              {progression !== null && ` — construction : page ${progression.page} sur ${progression.total} (« ${progression.titre} »)`}
             </li>
           )}
         </ol>

@@ -19,6 +19,8 @@ import { ChatOllama } from '@langchain/ollama';
 import type { DocumentImbrique, NoeudImbrique } from '@plateforme/format-imbrique';
 import { decouper, jetonsEstimes } from './cahier';
 import type { Config } from './config';
+import { NOM_PROPOSER_PLAN } from './construction';
+import type { PagePlan } from './construction';
 import { NOM_CHERCHER_CAHIER, NOM_LIRE_CAHIER, outilChercherCahier, outilLireCahier, resumeNoeud } from './outils-graphe';
 import type { Action, CahierFil, Modification, OutilPivot } from './outils-graphe';
 
@@ -41,6 +43,7 @@ Le système garde l'application : tu ne l'écris JAMAIS toi-même, et tu n'écri
 - Pour toute modification de l'application, appelle l'outil modifier_document. Son instruction doit être COMPLÈTE et AUTONOME : remplace « ça », « le bouton », « comme avant », « remets-le » par ce dont il s'agit, d'après la conversation et le plan de l'application (textes exacts, couleurs, pages).
 - Dans l'instruction, GARDE les mots de l'auteur pour ce qu'il veut : « une case pour accepter les conditions » reste « une case à cocher pour accepter les conditions ». Ajoute seulement OÙ et SUR QUOI agir. N'invente JAMAIS de contenu que l'auteur n'a pas donné (numéros, adresses, noms, textes).
 - Une couleur demandée pour UN élément se change sur CET élément, jamais dans le thème de l'application, sauf si l'auteur parle du thème ou de toute l'application.
+- Pour une application de PLUSIEURS pages (d'après un cahier des charges, ou « fais-moi le site »), appelle d'abord proposer_plan, montre le plan à l'auteur et attends son accord ; ensuite seulement, appelle construire_application. Pour une seule page ou un changement, utilise modifier_document.
 - Pour annuler (« annule », « reviens en arrière », « défais ça »), appelle annuler_derniere_modification : n'essaie JAMAIS de refaire l'ancien état toi-même.
 - Une modification par appel. Si l'auteur en demande plusieurs, fais plusieurs appels.
 - Si l'auteur pose une question sur l'application, réponds d'après le plan ci-dessous, sans outil.
@@ -57,6 +60,8 @@ export const EtatConversation = Annotation.Root({
   historique: Annotation<Modification[]>({ reducer: (_a, b) => b, default: () => [] }),
   /** Phase 24, étape 3 : le cahier des charges déposé dans ce fil (le dernier remplace le précédent). */
   cahier: Annotation<CahierFil | null>({ reducer: (_a, b) => b, default: () => null }),
+  /** Phase 24, étape 4 : le dernier plan proposé dans ce fil (proposer_plan), que construire_application suit. */
+  plan: Annotation<readonly PagePlan[] | null>({ reducer: (_a, b) => b, default: () => null }),
 });
 type Etat = typeof EtatConversation.State;
 
@@ -132,6 +137,9 @@ export function cahierPourLeFil(nom: string, texte: string): CahierFil {
 const cahierDecoupe = (cahier: CahierFil | null | undefined): cahier is CahierFil => cahier !== null && cahier !== undefined && cahier.parties.length > 1;
 
 /** Ce que les consignes disent du cahier : son texte entier, ou son sommaire. */
+/** « 3. Les pages », « 3) Les pages », « III. Les pages », « 3.2 Les pages » → « Les pages » (« L Offre » reste). */
+const sansNumero = (titre: string) => titre.replace(/^\s*(?:\d+(?:\.\d+)*[.)]?|[IVXLC]+[.)])\s+(?=\S)/, '');
+
 export function sectionCahier(cahier: CahierFil): string {
   if (cahier.parties.length <= 1) {
     return `L'auteur a déposé un cahier des charges (« ${cahier.nom} »). Le voici en entier :\n<<<\n${cahier.parties[0]?.texte ?? ''}\n>>>\nQuand l'auteur en parle, appuie-toi sur lui et reprends ses mots exacts (pages, textes, exigences). N'invente rien qu'il ne dise pas.`;
@@ -140,7 +148,10 @@ export function sectionCahier(cahier: CahierFil): string {
   const sommaire = cahier.parties.map((p) => {
     // « contient » : les numéros des SECTIONS (« 3. Les pages demandées ») ne sont pas ceux des parties
     // (essai réel : le modèle lisait la partie 3 pour la section 3, qui était dans la partie 1).
-    const titres = p.titres.length > 0 ? p.titres.map((t) => `« ${t} »`).join(', ') : dernier === '' ? 'le début du document' : `la suite de « ${dernier} »`;
+    // Et les numéros de section sont RETIRÉS (« 3. Les pages demandées » → « Les pages demandées ») :
+    // phase 24, étape 4, avec deux outils de plus, le modèle relisait la partie 3 pour la section 3
+    // (3 fois sur 3), malgré « contient ».
+    const titres = p.titres.length > 0 ? p.titres.map((t) => `« ${sansNumero(t)} »`).join(', ') : dernier === '' ? 'le début du document' : `la suite de « ${dernier} »`;
     dernier = p.titres.at(-1) ?? dernier;
     return `- PARTIE ${p.numero} contient : ${titres.length > 300 ? `${titres.slice(0, 297)}…` : titres}`;
   });
@@ -182,7 +193,8 @@ export function creerConversation(deps: DependancesConversation) {
 
   const modele = async (etat: Etat, config: LangGraphRunnableConfig) => {
     const cahier = etat.cahier === null || etat.cahier === undefined ? '' : `\n\n${sectionCahier(etat.cahier)}`;
-    const systeme = new SystemMessage(`${PROMPT_CONVERSATION}\n\nL'application en ce moment :\n${planDocument(etat.document)}${cahier}`);
+    const plan = etat.plan === null || etat.plan === undefined ? '' : `\n\nLe dernier plan proposé (construire_application le suit) :\n${etat.plan.map((p, i) => `${i + 1}. ${p.titre} (${p.chemin})`).join('\n')}`;
+    const systeme = new SystemMessage(`${PROMPT_CONVERSATION}\n\nL'application en ce moment :\n${planDocument(etat.document)}${cahier}${plan}`);
     const outilsDuModele = cahierDecoupe(etat.cahier) ? avecLecture : deps.outils;
     return { messages: [await deps.appelerModele([systeme, ...fenetre(allegerLectures(etat.messages))], outilsDuModele, config.signal)] };
   };
@@ -194,6 +206,7 @@ export function creerConversation(deps: DependancesConversation) {
     const trop = toursDepuisAuteur(etat.messages) > TOURS_OUTILS_MAX;
     let document = etat.document;
     let historique = etat.historique;
+    let plan = etat.plan;
     const messages: ToolMessage[] = [];
     const actions: Action[] = [];
     // UN PAR UN : chaque outil part du document laissé par le précédent.
@@ -223,14 +236,15 @@ export function creerConversation(deps: DependancesConversation) {
           continue;
         }
       }
-      const r = await outil.executer(lu.data, { document, fil, historique, cahier: etat.cahier });
+      const r = await outil.executer(lu.data, { document, fil, historique, cahier: etat.cahier, plan, ...(config.signal === undefined ? {} : { signal: config.signal }) });
+      if (r.plan !== undefined) plan = r.plan;
       if (r.annule === true) historique = historique.slice(0, -1);
       else if (r.document !== undefined) historique = [...historique, { avant: document, apres: r.document, instruction: r.action.instruction }].slice(-HISTORIQUE_MAX);
       if (r.document !== undefined) document = r.document;
       repondre(r.texte);
       actions.push(r.action);
     }
-    return { messages, document, actions, historique };
+    return { messages, document, actions, historique, plan };
   };
 
   return new StateGraph(EtatConversation)
@@ -263,8 +277,9 @@ export type ResultatConversation = {
 const texteDe = (m: BaseMessage | undefined): string =>
   m === undefined ? '' : typeof m.content === 'string' ? m.content : m.content.map((b) => ('text' in b && typeof b.text === 'string' ? b.text : '')).join('');
 
-/** L'application a-t-elle changé ? Lire ou chercher dans le cahier ne change rien (l'éditeur n'a rien à appliquer). */
-const aModifie = (actions: readonly Action[]): boolean => actions.some((a) => a.succes && a.outil !== NOM_LIRE_CAHIER && a.outil !== NOM_CHERCHER_CAHIER);
+/** L'application a-t-elle changé ? Lire, chercher dans le cahier ou proposer un plan ne change rien (l'éditeur n'a rien à appliquer). */
+const SANS_MODIFICATION = new Set([NOM_LIRE_CAHIER, NOM_CHERCHER_CAHIER, NOM_PROPOSER_PLAN]);
+const aModifie = (actions: readonly Action[]): boolean => actions.some((a) => a.succes && !SANS_MODIFICATION.has(a.outil));
 
 /** Un message de l'auteur dans un fil : la réponse, le document, et ce qui a été fait. */
 export async function converser(

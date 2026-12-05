@@ -236,3 +236,16 @@ export function decrireCahier(c: CahierLu): string {
   const parties = c.parties > 1 ? `, lu par l’assistant en ${c.parties} parties` : '';
   return `${sorte}, ${c.caracteres.toLocaleString('fr-FR')} caractères${parties}`;
 }
+
+// --- Phase 24, étape 4 : la progression d'une construction ---------------------------------------
+
+export type Progression = { readonly page: number; readonly total: number; readonly titre: string; readonly faites: number };
+
+/** Où en est la construction de ce fil ; null si rien n'est en cours (ou en cas de panne : ce n'est qu'un affichage). */
+export async function lireProgression(recuperer: Recuperer, service: string, fil: string): Promise<Progression | null> {
+  const r = await appeler(recuperer, `${service}/conversations/${encodeURIComponent(fil)}/progression`);
+  if ('panne' in r || r.corps['succes'] !== true) return null;
+  const p = objet(r.corps['progression']);
+  if (typeof p['page'] !== 'number' || typeof p['total'] !== 'number') return null;
+  return { page: p['page'], total: p['total'], titre: String(p['titre'] ?? ''), faites: Number(p['faites'] ?? 0) };
+}

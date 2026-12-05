@@ -16,6 +16,7 @@
     "essai:graphe": "tsx src/essai-graphe.ts",
     "essai:conversation": "tsx src/essai-conversation.ts",
     "essai:cahier": "tsx src/essai-cahier.ts",
+    "essai:construction": "tsx src/essai-construction.ts",
     "eval": "tsx eval/lancer.ts",
     "eval:renoter": "tsx eval/renoter.ts",
     "eval:rejouer": "tsx eval/rejouer.ts",
